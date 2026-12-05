@@ -96,3 +96,36 @@ export const LoginValidation = Joi.object({
         "any.required": "La contraseña es obligatoria."
     }),
 }).unknown(false);
+
+export const OlvideClaveValidation = Joi.object({
+    email: Joi.string()
+    .email()
+    .required()
+    .messages({
+        "string.email": "El correo electrónico debe ser válido.",
+        "string.empty": "El correo es obligatorio.",
+        "any.required": "El correo es obligatorio.",
+    }),
+}).unknown(false);
+
+export const RestablecerClaveValidation = Joi.object({
+    token: Joi.string()
+    .hex()
+    .length(64)
+    .required()
+    .messages({
+        "string.length": "El enlace no es válido.",
+        "string.hex": "El enlace no es válido.",
+        "any.required": "El enlace no es válido.",
+    }),
+    contraseña: Joi.string()
+    .min(8)
+    .max(72)
+    .required()
+    .messages({
+        "string.empty": "La contraseña es obligatoria.",
+        "string.min": "La contraseña debe tener al menos 8 caracteres.",
+        "string.max": "La contraseña debe tener maximo 72 caracteres.",
+        "any.required": "La contraseña es obligatoria.",
+    }),
+}).unknown(false);
