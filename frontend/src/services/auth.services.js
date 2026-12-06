@@ -17,3 +17,21 @@ export const registroService = async (datosUsuario) => {
     throw error.response?.data?.message || "Error al registrar usuario";
   }
 };
+
+export const olvideClaveService = async (email) => {
+  try {
+    const response = await api.post("/auth/olvide-clave", { email });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data?.message || "No se pudo enviar la solicitud";
+  }
+};
+
+export const restablecerClaveService = async (token, contraseña) => {
+  try {
+    const response = await api.post("/auth/restablecer-clave", { token, contraseña });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data?.message || "No se pudo cambiar la contraseña";
+  }
+};

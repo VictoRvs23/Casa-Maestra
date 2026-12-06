@@ -17,6 +17,8 @@ import Estudio0Horarios from "./pages/Estudio0Horarios.jsx";
 import Estudio0Reservas from "./pages/Estudio0Reservas.jsx";
 import EstudiosArriendos from "./pages/EstudioArriendos.jsx";
 import MiAgenda from "./pages/MiAgenda.jsx";
+import OlvideClave from "./pages/OlvideClave.jsx";
+import RestablecerClave from "./pages/RestablecerClave.jsx";
 
 function App() {
   return (
@@ -30,6 +32,10 @@ function App() {
 
         {/* Ruta de Login */}
         <Route path="/login" element={<Login />} />
+
+        {/* Recuperación de contraseña */}
+        <Route path="/olvide-clave" element={<OlvideClave />} />
+        <Route path="/restablecer-clave" element={<RestablecerClave />} />
 
         {/* Ruta de Registro */}
         <Route path="/registro" element={<Registro />} />

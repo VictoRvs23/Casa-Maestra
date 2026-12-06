@@ -59,7 +59,7 @@ export const crearOActualizarParaVariosService = async (ids, datos) => {
 const limpiarAntiguas = async (id_usuario) => {
     const sobrantes = await notificacionRepository.find({
         where: { usuario: { id_usuario } },
-        select: { id_notificacion: true },
+        select: { id_notificacion: true, created_at: true },
         order: { created_at: "DESC", id_notificacion: "DESC" },
         skip: MAX_NOTIFICACIONES_POR_USUARIO,
     });
