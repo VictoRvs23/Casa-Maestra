@@ -5,6 +5,7 @@ import Footer from "../components/Footer.jsx";
 import Icono from "../components/Icono.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
+import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
 import { getEstudio0, editarEstudio0, getImagenUrl } from "../services/estudio0.services.js";
 import { User, Pencil, Ruler, CircleCheck, CircleX } from "@sketchicon/lucide";
 
@@ -19,6 +20,7 @@ const numero = (v) => Number(v).toLocaleString("es-CL", { maximumFractionDigits:
 export default function Estudio0() {
   const { user } = useAuth();
   const { alerta } = useAlerta();
+  const { recortar, modalRecorte } = useRecorteImagen();
   const navigate = useNavigate();
 
   const [estudio, setEstudio] = useState(null);
@@ -79,7 +81,7 @@ export default function Estudio0() {
     }
   };
 
-  const elegirImagen = (e) => {
+  const elegirImagen = async (e) => {
     const archivo = e.target.files?.[0];
     if (!archivo) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(archivo.type)) {
@@ -87,7 +89,13 @@ export default function Estudio0() {
       e.target.value = "";
       return;
     }
-    setImagen(archivo);
+    e.target.value = "";
+    const recortada = await recortar(archivo, {
+      aspect: 4 / 3,
+      anchoSalida: 1200,
+      titulo: "Ajusta la foto del Taller 0",
+    });
+    if (recortada) setImagen(recortada);
   };
 
   const set = (campo) => (e) => setForm({ ...form, [campo]: e.target.value });
@@ -236,6 +244,7 @@ export default function Estudio0() {
           </div>
         </div>
       )}
+      {modalRecorte}
     </div>
   );
 }
