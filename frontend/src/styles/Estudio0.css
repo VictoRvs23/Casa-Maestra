@@ -46,7 +46,6 @@
   font-size: 3rem;
   margin: 0 0 0.6rem;
   letter-spacing: 3px;
-  text-transform: uppercase;
 }
 
 .e0-hero p {
@@ -1288,4 +1287,35 @@
 @media (max-width: 640px) {
   .e0-fila-dia { grid-template-columns: 1fr; }
   .e0-bloques { width: 100%; }
+}
+
+@media (min-width: 641px) {
+  .e0-hero.e0-hero-compacto {
+    padding: 2.2rem 2rem 0;
+  }
+
+  .e0-hero-compacto h1 {
+    font-size: 2.6rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .e0-hero-compacto p {
+    max-width: none;
+  }
+}
+
+.e0-page > .e0-agenda.e0-agenda-doble {
+  flex: 1;
+  align-content: center;
+  max-width: 1320px;
+  padding-top: 1.6rem;
+  padding-bottom: 3rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .e0-page > .e0-agenda.e0-agenda-doble {
+    grid-template-columns: minmax(0, 640px);
+    align-content: start;
+  }
 }
