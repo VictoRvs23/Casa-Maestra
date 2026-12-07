@@ -4,16 +4,29 @@
 }
 
 .detalle-volver {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   margin-bottom: 1.4rem;
+  border: 2px solid var(--cafe);
+  border-radius: 50%;
+  background: transparent;
   color: var(--cafe);
-  font-weight: 700;
-  font-size: 0.92rem;
-  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .detalle-volver:hover {
-  text-decoration: underline;
+  background-color: var(--cafe);
+  color: #ffffff;
+}
+
+.detalle-volver:focus-visible {
+  outline: 3px solid var(--negro);
+  outline-offset: 2px;
 }
 
 .detalle-card {
