@@ -48,7 +48,7 @@ export const AppDataSource = new DataSource({
   ],
   synchronize: true,
   logging: false,
-  dropSchema: false,
+  dropSchema: true,
 });
 
 export async function connectDB() {
