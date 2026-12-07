@@ -362,22 +362,27 @@ body {
   flex-wrap: wrap;
 }
 
+/* Botón "Subir imagen": mismo diseño que el de la agenda (.btn-ghost .ma-subir) */
 .custom-file-upload {
   display: inline-flex;
   align-items: center;
-  padding: 0.6rem 1.2rem;
-  border-radius: 14px;
-  border: 2px dashed var(--cafe);
-  background-color: var(--beige-claro);
+  padding: 0.7rem 1.4rem;
+  border: 2px solid var(--cafe);
+  border-radius: 20px 24px 18px 22px / 24px 18px 22px 20px;
+  background: transparent;
   color: var(--cafe-oscuro);
-  font-size: 0.85rem;
+  font-family: var(--fuente-texto);
+  font-size: 0.9rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
 .custom-file-upload:hover {
-  background-color: var(--beige);
+  background-color: var(--beige-claro);
+  color: var(--cafe-oscuro);
 }
 
 .file-upload-name {
