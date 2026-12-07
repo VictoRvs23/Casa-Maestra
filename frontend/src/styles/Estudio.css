@@ -391,3 +391,53 @@
   .estudio-footer { flex-wrap: wrap; gap: 0.8rem; }
   .estudio-h .estudio-precio { font-size: 1.25rem; }
 }
+
+.estudios-lista {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3rem 2rem;
+}
+
+.estudio-clicable {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.estudio-clicable:hover {
+  transform: translateY(-3px);
+}
+
+.estudio-clicable:focus-visible {
+  outline: 3px solid var(--cafe);
+  outline-offset: 4px;
+}
+
+.estudio-clicable.estudio-h .estudio-img {
+  height: 220px;
+}
+
+.estudio-clicable .estudio-h-info {
+  padding-top: 1rem;
+}
+
+.estudio-disp-corta {
+  margin: 0.6rem 0 0;
+}
+
+.estudio-ver-mas {
+  color: var(--cafe);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.estudio-clicable:hover .estudio-ver-mas {
+  text-decoration: underline;
+}
+
+@media (max-width: 1100px) {
+  .estudios-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .estudios-lista { grid-template-columns: 1fr; }
+}
