@@ -1,0 +1,63 @@
+.detalle-wrap {
+  max-width: 1100px;
+  padding-top: 2rem;
+}
+
+.detalle-volver {
+  display: inline-block;
+  margin-bottom: 1.4rem;
+  color: var(--cafe);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+
+.detalle-volver:hover {
+  text-decoration: underline;
+}
+
+.detalle-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.detalle-card .detalle-img {
+  height: 420px;
+  justify-content: flex-end;
+}
+
+.detalle-info {
+  padding-top: 0.4rem;
+}
+
+.detalle-titulo {
+  font-family: var(--fuente-titulo);
+  color: var(--cafe);
+  font-size: 2.2rem;
+  letter-spacing: 2px;
+  margin: 0 0 1rem;
+}
+
+.detalle-card .estudio-precio {
+  font-size: 1.45rem;
+}
+
+.detalle-card .reservar-btn:disabled {
+  background-color: var(--deshabilitado);
+  border-color: var(--deshabilitado);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .detalle-card {
+    grid-template-columns: 1fr;
+  }
+
+  .detalle-card .detalle-img {
+    height: 280px;
+  }
+}
