@@ -46,7 +46,6 @@
   font-size: 3rem;
   margin: 0 0 0.6rem;
   letter-spacing: 3px;
-  text-transform: uppercase;
 }
 
 .e0-hero p {
@@ -701,19 +700,19 @@
   margin: 1rem auto 0;
 }
 
-.e0-unico .estudio-img {
+.e0-unico .taller-img {
   height: 340px;
 }
 
-.e0-unico .estudio-card {
+.e0-unico .taller-card {
   padding: 1.2rem 1.2rem 1.6rem;
 }
 
-.e0-unico .estudio-info p {
+.e0-unico .taller-info p {
   font-size: 1.05rem;
 }
 
-.e0-unico .estudio-precio {
+.e0-unico .taller-precio {
   font-size: 1.6rem;
 }
 
@@ -1208,7 +1207,7 @@
   .e0-datos { align-items: stretch; }
   .e0-botones { width: 100%; }
   .e0-botones > * { flex: 1; }
-  .e0-unico .estudio-img { height: 220px; }
+  .e0-unico .taller-img { height: 220px; }
   .e0-reserva { padding: 1rem; }
   .e0-reserva:nth-child(odd), .e0-reserva:nth-child(even) { transform: none; }
   .e0-fila-dia { flex-direction: column; }
@@ -1288,4 +1287,105 @@
 @media (max-width: 640px) {
   .e0-fila-dia { grid-template-columns: 1fr; }
   .e0-bloques { width: 100%; }
+}
+
+@media (min-width: 641px) {
+  .e0-hero.e0-hero-compacto {
+    padding: 2.2rem 2rem 0;
+  }
+
+  .e0-hero-compacto h1 {
+    font-size: 2.6rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .e0-hero-compacto p {
+    max-width: none;
+  }
+}
+
+.e0-page > .e0-agenda.e0-agenda-doble {
+  flex: 1;
+  align-content: center;
+  max-width: 1320px;
+  padding-top: 1.6rem;
+  padding-bottom: 3rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .e0-page > .e0-agenda.e0-agenda-doble {
+    grid-template-columns: minmax(0, 640px);
+    align-content: start;
+  }
+}
+
+/* ---- Editor de horarios: mismo formato en Taller 0 y Mi Agenda ---- */
+.e0-bloques {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.e0-bloque {
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: 112px auto 112px 2.6rem auto;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.e0-bloque select {
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.92rem;
+}
+
+.e0-mas {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  padding: 0.4rem 1.1rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.e0-mas:hover {
+  background-color: var(--beige-claro);
+}
+
+.e0-quitar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1.5px solid var(--error-fg);
+  border-radius: 50%;
+  background: var(--error-bg);
+  color: var(--error-fg);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.e0-quitar:hover {
+  background-color: #efc9c5;
+}
+
+.e0-quitar:focus-visible {
+  outline: 3px solid var(--cafe);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .e0-bloques { grid-template-columns: minmax(0, 1fr); }
+  .e0-bloque { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto auto; }
+  .e0-mas { grid-column: 1; grid-row: auto; justify-self: start; }
 }

@@ -1,9 +1,9 @@
 import Joi from "joi";
 
 export const CrearArriendoValidation = Joi.object({
-    id_estudio: Joi.number().integer().positive().required().messages({
-        "any.required": "Debes indicar el estudio.",
-        "number.base": "El estudio no es válido.",
+    id_taller: Joi.number().integer().positive().required().messages({
+        "any.required": "Debes indicar el taller.",
+        "number.base": "El taller no es válido.",
     }),
     mes_inicio: Joi.string()
         .pattern(/^\d{4}-(0[1-9]|1[0-2])$/)

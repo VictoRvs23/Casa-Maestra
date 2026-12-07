@@ -38,10 +38,10 @@ const ReservaEntity = new EntitySchema({
         },
     },
     relations: {
-        estudio: {
+        taller: {
             type: "many-to-one",
-            target: "Estudio",
-            joinColumn: { name: "id_estudio" },
+            target: "Taller",
+            joinColumn: { name: "id_taller" },
             nullable: false,
             onDelete: "CASCADE",
         },

@@ -1,7 +1,7 @@
 "use strict";
 import { AppDataSource } from "../config/configDb.js";
 import UsuarioEntity from "../entities/usuario.entity.js";
-import EstudioEntity from "../entities/estudio.entity.js";
+import TallerEntity from "../entities/taller.entity.js";
 import bcrypt from "bcrypt";
 
 export async function createUsuarios() {
@@ -76,19 +76,19 @@ export async function createUsuarios() {
   }
 }
 
-export async function createEstudios() {
+export async function createTalleres() {
   try {
-    const estudioRepository = AppDataSource.getRepository(EstudioEntity);
+    const tallerRepository = AppDataSource.getRepository(TallerEntity);
 
-    const count = await estudioRepository.count();
+    const count = await tallerRepository.count();
     if (count > 0) {
-      console.log("=> Estudios ya existentes en la base de datos.");
+      console.log("=> Talleres ya existentes en la base de datos.");
       return;
     }
 
-    const estudios = [
+    const talleres = [
       {
-        nombre: "Estudio 1",
+        nombre: "Taller 1",
         descripcion: "Sala pequeña para trabajo individual.",
         tipo_arriendo: "mensual",
         capacidad: 2,
@@ -97,7 +97,7 @@ export async function createEstudios() {
         precio: 150000
       },
       {
-        nombre: "Estudio 2",
+        nombre: "Taller 2",
         descripcion: "Sala mediana para pequeños equipos.",
         tipo_arriendo: "mensual",
         capacidad: 6,
@@ -106,7 +106,7 @@ export async function createEstudios() {
         precio: 250000
       },
       {
-        nombre: "Estudio 3",
+        nombre: "Taller 3",
         descripcion: "Sala grande para talleres y grupos.",
         tipo_arriendo: "mensual",
         capacidad: 10,
@@ -116,16 +116,16 @@ export async function createEstudios() {
       }
     ];
 
-    console.log("=> Creando estudios iniciales para la Casa Maestra...");
+    console.log("=> Creando talleres iniciales para la Casa Maestra...");
 
-    for (const e of estudios) {
-      const nuevoEstudio = estudioRepository.create(e);
-      await estudioRepository.save(nuevoEstudio);
-      console.log(`Estudio '${e.nombre}' creado con éxito.`);
+    for (const e of talleres) {
+      const nuevoTaller = tallerRepository.create(e);
+      await tallerRepository.save(nuevoTaller);
+      console.log(`Taller '${e.nombre}' creado con éxito.`);
     }
 
   } catch (error) {
-    console.error("=> Error al inicializar los estudios:", error);
+    console.error("=> Error al inicializar los talleres:", error);
     throw error;
   }
 }

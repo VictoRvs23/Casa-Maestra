@@ -8,18 +8,22 @@ export const getImagenUrl = (rutaImagen) => {
   return `${SERVER_ORIGIN}${rutaImagen}`;
 };
 
-export const getTalleres = async () => {
-  const { data } = await api.get("/talleres");
+export const getTalleres = async ({ tipo_arriendo = "", capacidad = "", busqueda = "", page = 1, limit = 12 } = {}) => {
+  const params = { page, limit };
+  if (tipo_arriendo) params.tipo_arriendo = tipo_arriendo;
+  if (busqueda) params.busqueda = busqueda;
+
+  const { data } = await api.get("/talleres", { params });
+
+  if (capacidad) {
+    data.talleres = data.talleres.filter((e) => e.capacidad >= Number(capacidad));
+  }
+
   return data;
 };
 
 export const getTaller = async (id_taller) => {
   const { data } = await api.get(`/talleres/${id_taller}`);
-  return data;
-};
-
-export const getArtistasDisponibles = async () => {
-  const { data } = await api.get("/talleres/artistas-disponibles");
   return data;
 };
 
@@ -39,5 +43,15 @@ export const updateTaller = async (id_taller, formData) => {
 
 export const deleteTaller = async (id_taller) => {
   const { data } = await api.delete(`/talleres/${id_taller}`);
+  return data;
+};
+
+export const getAgenda = async (id_taller) => {
+  const { data } = await api.get(`/talleres/${id_taller}/agenda`);
+  return data;
+};
+
+export const updateAgenda = async (id_taller, bloques) => {
+  const { data } = await api.put(`/talleres/${id_taller}/agenda`, { bloques });
   return data;
 };

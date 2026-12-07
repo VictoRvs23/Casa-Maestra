@@ -9,14 +9,14 @@ const crearRes = () => {
 };
 
 describe("authorizeRoles Middleware - Pruebas Unitarias", () => {
-  const GestionEstudios = authorizeRoles("Fundador/a", "Admin");
+  const GestionTalleres = authorizeRoles("Fundador/a", "Admin");
 
   it("debe permitir el paso (next) cuando el rol está autorizado", () => {
     const req = { usuario: { rol: "Admin" } };
     const res = crearRes();
     const next = vi.fn();
 
-    GestionEstudios(req, res, next);
+    GestionTalleres(req, res, next);
 
     // Expectativa 1
     expect(next).toHaveBeenCalledTimes(1);
@@ -29,7 +29,7 @@ describe("authorizeRoles Middleware - Pruebas Unitarias", () => {
     const res = crearRes();
     const next = vi.fn();
 
-    GestionEstudios(req, res, next);
+    GestionTalleres(req, res, next);
 
     // Expectativa 3
     expect(res.status).toHaveBeenCalledWith(403);
@@ -42,7 +42,7 @@ describe("authorizeRoles Middleware - Pruebas Unitarias", () => {
     const res = crearRes();
     const next = vi.fn();
 
-    GestionEstudios(req, res, next);
+    GestionTalleres(req, res, next);
 
     // Expectativa 5
     expect(res.status).toHaveBeenCalledWith(403);

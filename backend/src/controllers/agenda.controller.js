@@ -4,7 +4,7 @@ import { SemanaAgendaValidation } from "../validations/agenda.validation.js";
  
 export const getAgenda = async (req, res) => {
     try {
-        const bloques = await agendaService.getAgendaService(req.params.id_estudio);
+        const bloques = await agendaService.getAgendaService(req.params.id_taller);
         res.status(200).json(bloques);
     } catch (error) {
         if (error.status) return res.status(error.status).json({ message: error.message });
@@ -21,7 +21,7 @@ export const actualizarAgenda = async (req, res) => {
         }
  
         const bloques = await agendaService.reemplazarSemanaAgendaService(
-            req.params.id_estudio,
+            req.params.id_taller,
             value.bloques
         );
         res.status(200).json({ message: "Agenda actualizada", bloques });

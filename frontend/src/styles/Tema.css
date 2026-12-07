@@ -7,7 +7,7 @@
   --beige-claro: #ecdfc7;
   --papel: #f6f1e8;
   --papel-claro: #fffcf5;    
-  --verde: var(--negro); /* antes era verde: todo lo que usa --verde ahora se ve negro */
+  --verde: var(--negro);
   --cinta: rgba(214, 194, 160, 0.85);
   --linea: #c9b28d;           
   --deshabilitado: #cfc6b3;
@@ -61,7 +61,7 @@ body {
 .hero-btn,
 .reservar-btn,
 .create-btn,
-.talleres-create-btn,
+.rubros-create-btn,
 .residentes-create-btn,
 .soporte-create-btn,
 .residente-ver-btn,
@@ -90,7 +90,7 @@ body {
 .hero-btn:hover,
 .reservar-btn:hover,
 .create-btn:hover,
-.talleres-create-btn:hover,
+.rubros-create-btn:hover,
 .residentes-create-btn:hover,
 .soporte-create-btn:hover,
 .residente-ver-btn:hover,
@@ -107,7 +107,7 @@ body {
 .hero-btn:active,
 .reservar-btn:active,
 .create-btn:active,
-.talleres-create-btn:active,
+.rubros-create-btn:active,
 .residentes-create-btn:active,
 .soporte-create-btn:active,
 .residente-ver-btn:active,
@@ -196,7 +196,7 @@ body {
 }
 
 .category-card,
-.estudio-card,
+.taller-card,
 .residente-card,
 .artista-card,
 .ticket-card {
@@ -209,7 +209,7 @@ body {
 }
 
 .category-card::before,
-.estudio-card::before,
+.taller-card::before,
 .residente-card::before,
 .artista-card::before,
 .ticket-card::before {
@@ -227,19 +227,19 @@ body {
 }
 
 .category-card:nth-child(4n + 1),
-.estudio-card:nth-child(4n + 1),
+.taller-card:nth-child(4n + 1),
 .residente-card:nth-child(4n + 1),
 .artista-card:nth-child(4n + 1) { --giro: -1.3deg; }
 .category-card:nth-child(4n + 2),
-.estudio-card:nth-child(4n + 2),
+.taller-card:nth-child(4n + 2),
 .residente-card:nth-child(4n + 2),
 .artista-card:nth-child(4n + 2) { --giro: 1deg; }
 .category-card:nth-child(4n + 3),
-.estudio-card:nth-child(4n + 3),
+.taller-card:nth-child(4n + 3),
 .residente-card:nth-child(4n + 3),
 .artista-card:nth-child(4n + 3) { --giro: -0.7deg; }
 .category-card:nth-child(4n + 4),
-.estudio-card:nth-child(4n + 4),
+.taller-card:nth-child(4n + 4),
 .residente-card:nth-child(4n + 4),
 .artista-card:nth-child(4n + 4) { --giro: 1.4deg; }
 

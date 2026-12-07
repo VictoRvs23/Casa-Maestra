@@ -6,7 +6,7 @@ import indexRoutes from "../../routes/index.routes.js";
 import { AppDataSource } from "../../config/configDb.js";
 import { JWT_SECRET } from "../../config/configEnv.js";
 import UsuarioEntity from "../../entities/usuario.entity.js";
-import { createEstudio0 } from "../../config/InitEstudio0.js";
+import { createTaller0 } from "../../config/InitTaller0.js";
 import { ahoraEnChile, diaSemanaDe } from "../../helpers/horarios.helper.js";
 
 const app = express();
@@ -26,7 +26,7 @@ const firmar = (u) =>
 const sufijo = Date.now();
 const telefono = () => `9${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
 
-describe("Permisos y 'Mis reservas' del Estudio 0 - Pruebas de Integración", () => {
+describe("Permisos y 'Mis reservas' del Taller 0 - Pruebas de Integración", () => {
   const fecha = lunesDentroDeUnMes();
   let dueño;
   let otro;
@@ -40,7 +40,7 @@ describe("Permisos y 'Mis reservas' del Estudio 0 - Pruebas de Integración", ()
 
   beforeAll(async () => {
     if (!AppDataSource.isInitialized) await AppDataSource.initialize();
-    await createEstudio0();
+    await createTaller0();
 
     const repo = AppDataSource.getRepository(UsuarioEntity);
     const crear = (nombre, rol) =>
@@ -61,7 +61,7 @@ describe("Permisos y 'Mis reservas' del Estudio 0 - Pruebas de Integración", ()
     tokenFundador = firmar(fundador);
 
     const reserva = await request(app)
-      .post("/api/estudio0/reservas")
+      .post("/api/taller0/reservas")
       .set("Authorization", `Bearer ${tokenDueño}`)
       .send({ fecha, hora_inicio: "14:00", hora_fin: "15:00" });
     idReserva = reserva.body.reserva?.id_reserva;
@@ -81,7 +81,7 @@ describe("Permisos y 'Mis reservas' del Estudio 0 - Pruebas de Integración", ()
     expect(response.statusCode).toBe(401);
   });
 
-  it("debe mostrar la reserva a quien la hizo, con los datos del estudio", async () => {
+  it("debe mostrar la reserva a quien la hizo, con los datos del taller", async () => {
     const response = await misReservas(tokenDueño);
     const reserva = response.body.find((r) => r.id_reserva === idReserva);
 
@@ -90,7 +90,7 @@ describe("Permisos y 'Mis reservas' del Estudio 0 - Pruebas de Integración", ()
     // Expectativa 3
     expect(reserva).toBeDefined();
     // Expectativa 4
-    expect(reserva.estudio.tipo_arriendo).toBe("por_hora");
+    expect(reserva.taller.tipo_arriendo).toBe("por_hora");
   });
 
   it("no debe mostrar la reserva a otra persona", async () => {

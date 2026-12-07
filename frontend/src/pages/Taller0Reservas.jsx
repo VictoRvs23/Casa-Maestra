@@ -5,10 +5,10 @@ import Footer from "../components/Footer.jsx";
 import Icono from "../components/Icono.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
-import { getReservas, getMisReservas, cancelarReserva, hoyEnChile } from "../services/estudio0.services.js";
+import { getReservas, getMisReservas, cancelarReserva, hoyEnChile } from "../services/taller0.services.js";
 
 import { ArrowLeft } from "@sketchicon/lucide";
-import "../styles/Estudio0.css";
+import "../styles/Taller0.css";
 
 const GESTORES = ["Admin", "Fundador/a"];
 
@@ -53,12 +53,12 @@ const normalizarPropia = (r) => {
     hora_fin,
     estado: r.estado,
     horas,
-    total: horas * (r.estudio?.precio || 0),
+    total: horas * (r.taller?.precio || 0),
     usuario: null,
   };
 };
 
-export default function Estudio0Reservas() {
+export default function Taller0Reservas() {
   const { user, loading: cargandoSesion } = useAuth();
   const { alerta, confirmar } = useAlerta();
   const navigate = useNavigate();

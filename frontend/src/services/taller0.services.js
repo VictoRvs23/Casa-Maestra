@@ -8,35 +8,35 @@ export const getImagenUrl = (ruta) => {
   return `${SERVER_ORIGIN}${ruta}`;
 };
 
-export const getEstudio0 = async () => {
-  const { data } = await api.get("/estudio0");
+export const getTaller0 = async () => {
+  const { data } = await api.get("/taller0");
   return data;
 };
 
 export const getDisponibilidad = async (mes) => {
-  const { data } = await api.get("/estudio0/disponibilidad", { params: { mes } });
+  const { data } = await api.get("/taller0/disponibilidad", { params: { mes } });
   return data;
 };
 
-export const reservarEstudio0 = async (payload) => {
-  const { data } = await api.post("/estudio0/reservas", payload);
+export const reservarTaller0 = async (payload) => {
+  const { data } = await api.post("/taller0/reservas", payload);
   return data;
 };
 
-export const editarEstudio0 = async (id_estudio, formData) => {
-  const { data } = await api.put(`/estudios/${id_estudio}`, formData, {
+export const editarTaller0 = async (id_taller, formData) => {
+  const { data } = await api.put(`/talleres/${id_taller}`, formData, {
     headers: { "Content-Type": "multipart/form-data" },
   });
   return data;
 };
 
-export const getAgenda = async (id_estudio) => {
-  const { data } = await api.get(`/estudios/${id_estudio}/agenda`);
+export const getAgenda = async (id_taller) => {
+  const { data } = await api.get(`/talleres/${id_taller}/agenda`);
   return data;
 };
 
-export const updateAgenda = async (id_estudio, bloques) => {
-  const { data } = await api.put(`/estudios/${id_estudio}/agenda`, { bloques });
+export const updateAgenda = async (id_taller, bloques) => {
+  const { data } = await api.put(`/talleres/${id_taller}/agenda`, { bloques });
   return data;
 };
 

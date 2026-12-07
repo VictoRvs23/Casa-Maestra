@@ -1,7 +1,7 @@
 import { AppDataSource } from "../config/configDb.js";
 import ReservaEntity from "../entities/reserva.entity.js";
 import AgendaEntity from "../entities/agenda.entity.js";
-import EstudioEntity from "../entities/estudio.entity.js";
+import TallerEntity from "../entities/taller.entity.js";
 import {
     ahoraEnChile,
     aHora,
@@ -23,7 +23,7 @@ import {
 
 const reservaRepository = AppDataSource.getRepository(ReservaEntity);
 const agendaRepository = AppDataSource.getRepository(AgendaEntity);
-const estudioRepository = AppDataSource.getRepository(EstudioEntity);
+const tallerRepository = AppDataSource.getRepository(TallerEntity);
 
 const simplificar = (reservas) =>
     reservas.map((r) => ({ hora_inicio: normalizarHora(r.hora_inicio), hora_fin: normalizarHora(r.hora_fin) }));
@@ -35,25 +35,25 @@ const bloquesSimples = (bloques) =>
         hora_fin: normalizarHora(b.hora_fin),
     }));
 
-export const getEstudio0Service = async () => {
-    const estudio = await estudioRepository.findOneBy({ tipo_arriendo: "por_hora" });
-    if (!estudio) throw { status: 404, message: "El Taller 0 aún no está creado." };
-    return estudio;
+export const getTaller0Service = async () => {
+    const taller = await tallerRepository.findOneBy({ tipo_arriendo: "por_hora" });
+    if (!taller) throw { status: 404, message: "El Taller 0 aún no está creado." };
+    return taller;
 };
 
 export const getDisponibilidadService = async (mes) => {
-    const estudio = await getEstudio0Service();
+    const taller = await getTaller0Service();
     const fechas = fechasDelMes(mes);
 
     const bloques = bloquesSimples(
         await agendaRepository.find({
-            where: { estudio: { id_estudio: estudio.id_estudio }, activo: true },
+            where: { taller: { id_taller: taller.id_taller }, activo: true },
         })
     );
 
     const reservas = await reservaRepository
         .createQueryBuilder("r")
-        .where("r.id_estudio = :id", { id: estudio.id_estudio })
+        .where("r.id_taller = :id", { id: taller.id_taller })
         .andWhere("r.estado = :estado", { estado: "confirmada" })
         .andWhere("r.fecha BETWEEN :desde AND :hasta", { desde: fechas[0], hasta: fechas[fechas.length - 1] })
         .getMany();
@@ -67,15 +67,15 @@ export const getDisponibilidadService = async (mes) => {
         return { fecha, abierto: horas.length > 0, horas };
     });
 
-    return { id_estudio: estudio.id_estudio, precio: estudio.precio, disponible: estudio.disponible, mes, dias };
+    return { id_taller: taller.id_taller, precio: taller.precio, disponible: taller.disponible, mes, dias };
 };
 
 export const MAX_HORAS_POR_CONFIRMACION = 8;
 
 export const crearReservasService = async (id_usuario, items) => {
-    const estudio = await getEstudio0Service();
+    const taller = await getTaller0Service();
 
-    if (!estudio.disponible) {
+    if (!taller.disponible) {
         throw { status: 409, message: "El Taller 0 no está disponible por ahora." };
     }
     if (!items || items.length === 0) {
@@ -94,7 +94,7 @@ export const crearReservasService = async (id_usuario, items) => {
     }
 
     const guardadas = await AppDataSource.transaction(async (manager) => {
-        await manager.query("SELECT pg_advisory_xact_lock($1)", [estudio.id_estudio]);
+        await manager.query("SELECT pg_advisory_xact_lock($1)", [taller.id_taller]);
 
         const repo = manager.getRepository(ReservaEntity);
         const bloquesPorFecha = {};
@@ -106,12 +106,12 @@ export const crearReservasService = async (id_usuario, items) => {
             if (!bloquesPorFecha[fecha]) {
                 bloquesPorFecha[fecha] = bloquesSimples(
                     await manager.getRepository(AgendaEntity).find({
-                        where: { estudio: { id_estudio: estudio.id_estudio }, dia_semana: diaSemanaDe(fecha), activo: true },
+                        where: { taller: { id_taller: taller.id_taller }, dia_semana: diaSemanaDe(fecha), activo: true },
                     })
                 );
                 reservasPorFecha[fecha] = simplificar(
                     await repo.find({
-                        where: { estudio: { id_estudio: estudio.id_estudio }, fecha, estado: "confirmada" },
+                        where: { taller: { id_taller: taller.id_taller }, fecha, estado: "confirmada" },
                     })
                 );
             }
@@ -134,7 +134,7 @@ export const crearReservasService = async (id_usuario, items) => {
                     hora_inicio,
                     hora_fin,
                     estado: "confirmada",
-                    estudio: { id_estudio: estudio.id_estudio },
+                    taller: { id_taller: taller.id_taller },
                     usuario: { id_usuario: parseInt(id_usuario) },
                 })
             );
@@ -142,7 +142,7 @@ export const crearReservasService = async (id_usuario, items) => {
             reservasPorFecha[fecha].push({ hora_inicio, hora_fin });
 
             const horas = (aMinutos(hora_fin) - aMinutos(hora_inicio)) / 60;
-            resultado.push({ ...guardada, horas, total: horas * estudio.precio });
+            resultado.push({ ...guardada, horas, total: horas * taller.precio });
         }
         return resultado;
     });
@@ -185,7 +185,7 @@ export const cancelarReservaService = async (id_reserva, id_usuario, rolUsuario)
 export const getMisReservasService = async (id_usuario) => {
     return await reservaRepository.find({
         where: { usuario: { id_usuario: parseInt(id_usuario) } },
-        relations: ["estudio"],
+        relations: ["taller"],
         order: { fecha: "DESC", hora_inicio: "DESC" },
     });
 };
@@ -207,7 +207,7 @@ const aplicarPeriodo = (qb, periodo, hoy, hora) => {
 };
 
 export const getReservasService = async ({ periodo = "proximas", page = 1, limit = 10 }) => {
-    const estudio = await getEstudio0Service();
+    const taller = await getTaller0Service();
     const ahora = ahoraEnChile();
     const hoy = ahora.fecha;
     const hora = aHora(ahora.minutos);
@@ -228,7 +228,7 @@ export const getReservasService = async ({ periodo = "proximas", page = 1, limit
             "u.email",
             "u.telefono",
         ])
-        .where("r.id_estudio = :id", { id: estudio.id_estudio });
+        .where("r.id_taller = :id", { id: taller.id_taller });
 
     aplicarPeriodo(qb, periodo, hoy, hora);
 
@@ -243,7 +243,7 @@ export const getReservasService = async ({ periodo = "proximas", page = 1, limit
 
     const cuentas = {};
     for (const p of PERIODOS_RESERVAS) {
-        const q = reservaRepository.createQueryBuilder("r").where("r.id_estudio = :id", { id: estudio.id_estudio });
+        const q = reservaRepository.createQueryBuilder("r").where("r.id_taller = :id", { id: taller.id_taller });
         cuentas[p] = await aplicarPeriodo(q, p, hoy, hora).getCount();
     }
 
@@ -256,7 +256,7 @@ export const getReservasService = async ({ periodo = "proximas", page = 1, limit
             hora_fin: normalizarHora(r.hora_fin),
             estado: r.estado,
             horas,
-            total: horas * estudio.precio,
+            total: horas * taller.precio,
             created_at: r.created_at,
             usuario: r.usuario
                 ? {

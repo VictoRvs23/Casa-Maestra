@@ -3,7 +3,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 
-const UPLOAD_DIR = path.resolve("uploads/estudios");
+const UPLOAD_DIR = path.resolve("uploads/rubros");
 
 if (!fs.existsSync(UPLOAD_DIR)) {
     fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -13,7 +13,7 @@ const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, UPLOAD_DIR),
     filename: (req, file, cb) => {
         const ext = path.extname(file.originalname);
-        const nombreUnico = `estudio-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`;
+        const nombreUnico = `rubro-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`;
         cb(null, nombreUnico);
     },
 });
@@ -27,8 +27,8 @@ const fileFilter = (req, file, cb) => {
     }
 };
 
-export const uploadImagenEstudio = multer({
+export const uploadImagenRubro = multer({
     storage,
     fileFilter,
-    limits: { fileSize: 5 * 1024 * 1024 }, 
+    limits: { fileSize: 5 * 1024 * 1024 },
 });

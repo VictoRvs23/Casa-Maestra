@@ -70,6 +70,6 @@ describe("Reglas de reserva por hora - Pruebas Unitarias", () => {
     const cerrado = validarRango({ ...base, bloques: [], hora_inicio: "10:00", hora_fin: "11:00" });
 
     // Expectativa 13
-    expect(cerrado.message).toBe("Ese horario no está disponible en la agenda del Estudio 0.");
+    expect(cerrado.message).toBe("Ese horario no está disponible en la agenda del Taller 0.");
   });
 });

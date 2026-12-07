@@ -4,18 +4,19 @@ import Login from "./pages/Login.jsx";
 import Registro from "./pages/Registro.jsx";
 import Inicio from "./pages/Inicio.jsx";
 import Usuario from "./pages/Usuario.jsx";
-import Estudio from "./pages/Estudio.jsx";
+import Taller from "./pages/Taller.jsx";
 import Perfil from "./pages/Perfil.jsx";
 import Residente from "./pages/Residente.jsx";
-import Taller from "./pages/Taller.jsx";
+import Rubro from "./pages/Rubro.jsx";
 import Soporte from "./pages/Soporte.jsx";
 import MiPagina from "./pages/MiPagina.jsx";
 import PaginaResidente from "./pages/PaginaResidente.jsx";
-import Estudio0 from "./pages/Estudio0.jsx";
-import Estudio0Agenda from "./pages/Estudio0Agenda.jsx";
-import Estudio0Horarios from "./pages/Estudio0Horarios.jsx";
-import Estudio0Reservas from "./pages/Estudio0Reservas.jsx";
-import EstudiosArriendos from "./pages/EstudioArriendos.jsx";
+import Taller0 from "./pages/Taller0.jsx";
+import Taller0Agenda from "./pages/Taller0Agenda.jsx";
+import Taller0Horarios from "./pages/Taller0Horarios.jsx";
+import Taller0Reservas from "./pages/Taller0Reservas.jsx";
+import TalleresArriendos from "./pages/TallerArriendos.jsx";
+import TallerDetalle from "./pages/TallerDetalle.jsx";
 import MiAgenda from "./pages/MiAgenda.jsx";
 import OlvideClave from "./pages/OlvideClave.jsx";
 import RestablecerClave from "./pages/RestablecerClave.jsx";
@@ -27,8 +28,8 @@ function App() {
         {/* Ruta de Inicio */}
         <Route path="/" element={<Inicio />} />
 
-        {/* Ruta de Taller */}
-        <Route path="/talleres/:id_taller" element={<Taller />} />
+        {/* Ruta de Rubro */}
+        <Route path="/rubros/:id_rubro" element={<Rubro />} />
 
         {/* Ruta de Login */}
         <Route path="/login" element={<Login />} />
@@ -52,23 +53,16 @@ function App() {
         {/* Ruta de Mi Agenda */}
         <Route path="/mi-agenda" element={<MiAgenda />} />
 
-        {/* Rutas de Talleres (antes Estudios) */}
-        <Route path="/talleres" element={<Estudio />} />
-        <Route path="/talleres/arriendos" element={<EstudiosArriendos />} />
+        {/* Rutas de Talleres */}
+        <Route path="/talleres" element={<Taller />} />
+        <Route path="/talleres/arriendos" element={<TalleresArriendos />} />
+        <Route path="/talleres/:id_taller" element={<TallerDetalle />} />
 
-        {/* Rutas de Taller 0 (antes Estudio 0) */}
-        <Route path="/taller0" element={<Estudio0 />} />
-        <Route path="/taller0/agenda" element={<Estudio0Agenda />} />
-        <Route path="/taller0/horarios" element={<Estudio0Horarios />} />
-        <Route path="/taller0/reservas" element={<Estudio0Reservas />} />
-
-        <Route path="/estudios" element={<Navigate to="/talleres" replace />} />
-        <Route path="/estudios/arriendos" element={<Navigate to="/talleres/arriendos" replace />} />
-        <Route path="/estudios/0" element={<Navigate to="/taller0" replace />} />
-        <Route path="/estudio0" element={<Navigate to="/taller0" replace />} />
-        <Route path="/estudio0/agenda" element={<Navigate to="/taller0/agenda" replace />} />
-        <Route path="/estudio0/horarios" element={<Navigate to="/taller0/horarios" replace />} />
-        <Route path="/estudio0/reservas" element={<Navigate to="/taller0/reservas" replace />} />
+        {/* Rutas de Taller 0 */}
+        <Route path="/taller0" element={<Taller0 />} />
+        <Route path="/taller0/agenda" element={<Taller0Agenda />} />
+        <Route path="/taller0/horarios" element={<Taller0Horarios />} />
+        <Route path="/taller0/reservas" element={<Taller0Reservas />} />
 
         {/* Ruta de Soporte */}
         <Route path="/soporte" element={<Soporte />} />

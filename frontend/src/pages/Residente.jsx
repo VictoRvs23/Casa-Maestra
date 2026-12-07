@@ -109,7 +109,7 @@ export default function Residente() {
 
       <div className="residentes-hero">
         <h1>Residentes</h1>
-        <p>Conoce a los artistas que trabajan con nosotros</p>
+        <p>Conoce a los residentes que trabajan con nosotros</p>
       </div>
 
       <div className="residentes-wrap">

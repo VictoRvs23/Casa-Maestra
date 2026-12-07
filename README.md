@@ -1,6 +1,6 @@
 # Casa-Maestra
 
-Este repositorio es con el fin de desarrollar una app web para la empresa "Casa Maestra", la cual dispone de estudios/talleres (habitaciones) que son ofrecidas a los artistas, artesanos y docentes. Casa Maestra busca que las personas que quieran crear, diseñar, enseñar y compartir conocimientos, tengan un espacio para hacerlo a gusto.
+Este repositorio es con el fin de desarrollar una app web para la empresa "Casa Maestra", la cual dispone de talleres (habitaciones) que son ofrecidas a los artistas, artesanos y docentes. Casa Maestra busca que las personas que quieran crear, diseñar, enseñar y compartir conocimientos, tengan un espacio para hacerlo a gusto.
 
 # Modelo de ramificación
 Trunk-Based Development
@@ -58,7 +58,7 @@ backend/
 ├── src/
 │   ├── config/          (configDb.js, variables de entorno)
 │   ├── controllers/     (reciben la petición y responden)
-│   ├── entities/        (esquemas TypeORM: usuario, residente, estudio, cita, token de recuperación…)
+│   ├── entities/        (esquemas TypeORM: usuario, residente, taller, rubro, cita, token de recuperación…)
 │   ├── helpers/         (funciones auxiliares)
 │   ├── middleware/      (autenticación JWT, roles, módulo Talleres)
 │   ├── routes/          (index.routes.js y rutas por módulo)
@@ -98,7 +98,7 @@ frontend/
 │   ├── context/         (AuthContext, AlertaContext)
 │   ├── hooks/           (useSwitchModulo.js…)
 │   ├── pages/           (Inicio, Login, Registro, Residente, PaginaResidente, MiPagina,
-│   │                     MiAgenda, Estudio, Estudio0, Taller, Soporte, Usuario, Perfil,
+│   │                     MiAgenda, Taller, Taller0, Rubro, Soporte, Usuario, Perfil,
 │   │                     RecuperarContrasena, RestablecerContrasena…)
 |   |
 │   ├── services/        (llamadas a la API)

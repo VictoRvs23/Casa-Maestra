@@ -130,7 +130,7 @@ export default function MisTickets() {
                   onChange={handleFormChange}
                   maxLength={120}
                   minLength={5}
-                  placeholder="Ej: No puedo reservar el Estudio 2"
+                  placeholder="Ej: No puedo reservar el Taller 2"
                   required
                 />
               </div>

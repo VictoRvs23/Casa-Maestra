@@ -1,6 +1,6 @@
 import { AppDataSource } from "../config/configDb.js";
 import ArriendoEntity from "../entities/arriendo.entity.js";
-import EstudioEntity from "../entities/estudio.entity.js";
+import TallerEntity from "../entities/taller.entity.js";
 import { ahoraEnChile } from "../helpers/horarios.helper.js";
 import {
     MAX_MESES_POR_ARRIENDO,
@@ -12,7 +12,7 @@ import {
 } from "../helpers/meses.helper.js";
 
 const arriendoRepository = AppDataSource.getRepository(ArriendoEntity);
-const estudioRepository = AppDataSource.getRepository(EstudioEntity);
+const tallerRepository = AppDataSource.getRepository(TallerEntity);
 
 const mesActualEnChile = () => ahoraEnChile().fecha.slice(0, 7);
 
@@ -23,8 +23,8 @@ export const getDisponibilidadArriendosService = async (cantidad = MESES_VISIBLE
 
     const arriendos = await arriendoRepository
         .createQueryBuilder("a")
-        .innerJoin("a.estudio", "e")
-        .select(["a.id_arriendo", "a.fecha_inicio", "a.fecha_fin", "e.id_estudio"])
+        .innerJoin("a.taller", "e")
+        .select(["a.id_arriendo", "a.fecha_inicio", "a.fecha_fin", "e.id_taller"])
         .where("a.estado = 'confirmada'")
         .andWhere("e.tipo_arriendo = 'mensual'")
         .andWhere("a.fecha_inicio <= :hasta", { hasta: ultimaFecha })
@@ -33,7 +33,7 @@ export const getDisponibilidadArriendosService = async (cantidad = MESES_VISIBLE
 
     const ocupados = {};
     for (const a of arriendos) {
-        const id = a.estudio.id_estudio;
+        const id = a.taller.id_taller;
         ocupados[id] = ocupados[id] || new Set();
         mesesDelRango(a.fecha_inicio, a.fecha_fin)
             .filter((m) => meses.includes(m))
@@ -46,14 +46,14 @@ export const getDisponibilidadArriendosService = async (cantidad = MESES_VISIBLE
     };
 };
 
-export const crearArriendoService = async (id_usuario, { id_estudio, mes_inicio, meses }) => {
-    const estudio = await estudioRepository.findOneBy({ id_estudio: parseInt(id_estudio) });
-    if (!estudio) throw { status: 404, message: "Estudio no encontrado." };
-    if (estudio.tipo_arriendo !== "mensual") {
-        throw { status: 400, message: "Este estudio no se arrienda por mes." };
+export const crearArriendoService = async (id_usuario, { id_taller, mes_inicio, meses }) => {
+    const taller = await tallerRepository.findOneBy({ id_taller: parseInt(id_taller) });
+    if (!taller) throw { status: 404, message: "Taller no encontrado." };
+    if (taller.tipo_arriendo !== "mensual") {
+        throw { status: 400, message: "Este taller no se arrienda por mes." };
     }
-    if (!estudio.disponible) {
-        throw { status: 409, message: "Este estudio no está disponible por ahora." };
+    if (!taller.disponible) {
+        throw { status: 409, message: "Este taller no está disponible por ahora." };
     }
 
     const actual = mesActualEnChile();
@@ -69,13 +69,13 @@ export const crearArriendoService = async (id_usuario, { id_estudio, mes_inicio,
     const { fecha_inicio, fecha_fin } = rangoDeArriendo(mes_inicio, meses);
 
     return await AppDataSource.transaction(async (manager) => {
-        await manager.query("SELECT pg_advisory_xact_lock($1, $2)", [2, estudio.id_estudio]);
+        await manager.query("SELECT pg_advisory_xact_lock($1, $2)", [2, taller.id_taller]);
 
         const repo = manager.getRepository(ArriendoEntity);
 
         const choque = await repo
             .createQueryBuilder("a")
-            .where("a.id_estudio = :id", { id: estudio.id_estudio })
+            .where("a.id_taller = :id", { id: taller.id_taller })
             .andWhere("a.estado = 'confirmada'")
             .andWhere("a.fecha_inicio <= :fin AND a.fecha_fin >= :inicio", { inicio: fecha_inicio, fin: fecha_fin })
             .getCount();
@@ -93,14 +93,14 @@ export const crearArriendoService = async (id_usuario, { id_estudio, mes_inicio,
                 meses,
                 fecha_inicio,
                 fecha_fin,
-                total: estudio.precio * meses,
+                total: taller.precio * meses,
                 estado: "confirmada",
-                estudio: { id_estudio: estudio.id_estudio },
+                taller: { id_taller: taller.id_taller },
                 usuario: { id_usuario: parseInt(id_usuario) },
             })
         );
 
-        return { ...guardado, estudio: { id_estudio: estudio.id_estudio, nombre: estudio.nombre } };
+        return { ...guardado, taller: { id_taller: taller.id_taller, nombre: taller.nombre } };
     });
 };
 
@@ -133,7 +133,7 @@ export const cancelarArriendoService = async (id_arriendo, id_usuario, rolUsuari
 export const getMisArriendosService = async (id_usuario) => {
     return await arriendoRepository.find({
         where: { usuario: { id_usuario: parseInt(id_usuario) } },
-        relations: ["estudio"],
+        relations: ["taller"],
         order: { fecha_inicio: "DESC" },
     });
 };
@@ -159,7 +159,7 @@ export const getArriendosService = async ({ periodo = "activos", page = 1, limit
     const qb = arriendoRepository
         .createQueryBuilder("a")
         .leftJoin("a.usuario", "u")
-        .leftJoin("a.estudio", "e")
+        .leftJoin("a.taller", "e")
         .select([
             "a.id_arriendo",
             "a.mes_inicio",
@@ -174,7 +174,7 @@ export const getArriendosService = async ({ periodo = "activos", page = 1, limit
             "u.apellido",
             "u.email",
             "u.telefono",
-            "e.id_estudio",
+            "e.id_taller",
             "e.nombre",
         ]);
 

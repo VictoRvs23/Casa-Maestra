@@ -6,9 +6,9 @@ import Icono from "../components/Icono.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import { ArrowLeft } from "@sketchicon/lucide";
-import { getDisponibilidad, reservarEstudio0, hoyEnChile } from "../services/estudio0.services.js";
+import { getDisponibilidad, reservarTaller0, hoyEnChile } from "../services/taller0.services.js";
 
-import "../styles/Estudio0.css";
+import "../styles/Taller0.css";
 
 const MAX_HORAS = 8;
 const MAX_SEGUIDAS = 4;
@@ -70,7 +70,7 @@ const armarRangos = (seleccion) => {
 };
 const plata = (n) => `$${Number(n).toLocaleString("es-CL")}`;
 
-export default function Estudio0Agenda() {
+export default function Taller0Agenda() {
   const { user } = useAuth();
   const { alerta } = useAlerta();
   const navigate = useNavigate();
@@ -165,7 +165,7 @@ export default function Estudio0Agenda() {
     }
     setReservando(true);
     try {
-      await reservarEstudio0(rangos.length === 1 ? rangos[0] : { reservas: rangos });
+      await reservarTaller0(rangos.length === 1 ? rangos[0] : { reservas: rangos });
       alerta(
         rangos.length === 1
           ? `Tu reserva quedó confirmada: ${textoRango(rangos[0])}.`
@@ -190,7 +190,7 @@ export default function Estudio0Agenda() {
     <div className="e0-page">
       <Navbar />
 
-      <div className="e0-hero">
+      <div className="e0-hero e0-hero-compacto">
         <button
           type="button"
           className="e0-volver"

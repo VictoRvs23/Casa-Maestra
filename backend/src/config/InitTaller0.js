@@ -1,21 +1,21 @@
 "use strict";
 import { AppDataSource } from "./configDb.js";
-import EstudioEntity from "../entities/estudio.entity.js";
+import TallerEntity from "../entities/taller.entity.js";
 import AgendaEntity from "../entities/agenda.entity.js";
 
-export async function createEstudio0() {
-    const estudioRepository = AppDataSource.getRepository(EstudioEntity);
+export async function createTaller0() {
+    const tallerRepository = AppDataSource.getRepository(TallerEntity);
     const agendaRepository = AppDataSource.getRepository(AgendaEntity);
 
-    const existente = await estudioRepository.findOneBy({ tipo_arriendo: "por_hora" });
+    const existente = await tallerRepository.findOneBy({ tipo_arriendo: "por_hora" });
     if (existente) {
-        console.log("=> Estudio 0 ya existente en la base de datos.");
+        console.log("=> Taller 0 ya existente en la base de datos.");
         return existente;
     }
 
-    const estudio = await estudioRepository.save(
-        estudioRepository.create({
-            nombre: "Estudio 0",
+    const taller = await tallerRepository.save(
+        tallerRepository.create({
+            nombre: "Taller 0",
             descripcion: "Sala equipada para tu oficio, disponible por hora.",
             tipo_arriendo: "por_hora",
             capacidad: 5,
@@ -32,11 +32,11 @@ export async function createEstudio0() {
             hora_inicio: "10:00",
             hora_fin: "19:00",
             activo: true,
-            estudio: { id_estudio: estudio.id_estudio },
+            taller: { id_taller: taller.id_taller },
         })
     );
     await agendaRepository.save(bloques);
 
-    console.log("=> Estudio 0 creado con su horario inicial.");
-    return estudio;
+    console.log("=> Taller 0 creado con su horario inicial.");
+    return taller;
 }
