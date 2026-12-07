@@ -362,7 +362,6 @@ body {
   flex-wrap: wrap;
 }
 
-/* Botón "Subir imagen": mismo diseño que el de la agenda (.btn-ghost .ma-subir) */
 .custom-file-upload {
   display: inline-flex;
   align-items: center;
