@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import CitasLista from "../components/CitasLista.jsx";
@@ -7,6 +7,7 @@ import Icono from "../components/Icono.jsx";
 import { Pencil, Trash2 } from "@sketchicon/lucide";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
+import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
 import { getImagenUrl } from "../services/pagina.services.js";
 import {
   getMisServicios,
@@ -63,6 +64,7 @@ const FORM_VACIO = {
 export default function MiAgenda() {
   const { user, loading: cargandoSesion } = useAuth();
   const { alerta, confirmar } = useAlerta();
+  const { recortar, modalRecorte } = useRecorteImagen();
 
   const [params] = useSearchParams();
   const [pestana, setPestana] = useState(() => {
@@ -144,7 +146,7 @@ export default function MiAgenda() {
 
   const set = (campo) => (e) => setForm({ ...form, [campo]: e.target.value });
 
-  const elegirImagen = (e) => {
+  const elegirImagen = async (e) => {
     const archivo = e.target.files?.[0];
     e.target.value = "";
     if (!archivo) return;
@@ -156,7 +158,13 @@ export default function MiAgenda() {
       alerta("La imagen no puede pesar más de 5 MB.", { tipo: "advertencia" });
       return;
     }
-    setImagen(archivo);
+    const recortada = await recortar(archivo, {
+      aspect: 16 / 10,
+      anchoSalida: 1280,
+      titulo: "Ajusta la imagen",
+    });
+    if (!recortada) return;
+    setImagen(recortada);
     setQuitarImagen(false);
   };
 
@@ -283,8 +291,9 @@ export default function MiAgenda() {
       <Navbar />
 
       <div className="ma-hero">
-        <h1>Mi Agenda</h1>
+        <h1>Mi agenda</h1>
         <p>Define qué ofreces y cuándo atiendes. Tus clientes agendarán eligiendo uno de tus servicios o productos.</p>
+        <Link to="/mi-pagina" className="ma-link">Ir a Mi página</Link>
       </div>
 
       <main className="ma-main">
@@ -566,6 +575,7 @@ export default function MiAgenda() {
           </div>
         </div>
       )}
+      {modalRecorte}
     </div>
   );
 }
