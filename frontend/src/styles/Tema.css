@@ -7,7 +7,7 @@
   --beige-claro: #ecdfc7;
   --papel: #f6f1e8;
   --papel-claro: #fffcf5;    
-  --verde: #1d3d2a;
+  --verde: var(--negro); /* antes era verde: todo lo que usa --verde ahora se ve negro */
   --cinta: rgba(214, 194, 160, 0.85);
   --linea: #c9b28d;           
   --deshabilitado: #cfc6b3;
@@ -352,7 +352,7 @@ body {
 .tickets-filtros input:focus,
 .tickets-filtros select:focus {
   border-color: var(--verde);
-  box-shadow: 0 0 0 3px rgba(29, 61, 42, 0.15);
+  box-shadow: 0 0 0 3px rgba(28, 23, 20, 0.15);
 }
 
 .file-upload-container {
