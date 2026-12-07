@@ -10,6 +10,7 @@ import { User, Pencil, Ruler, CircleCheck, CircleX } from "@sketchicon/lucide";
 
 import "../styles/Estudio.css";
 import "../styles/Estudio0.css";
+import "../styles/EstudioDetalle.css";
 
 const GESTORES = ["Admin", "Fundador/a"];
 
@@ -97,29 +98,29 @@ export default function Estudio0() {
     <div className="estudios-page">
       <Navbar />
 
-      <div className="estudios-hero">
-        <h1>Taller 0</h1>
-        <p>Reserva el espacio adecuado para tu oficio: una sala equipada, por hora.</p>
-      </div>
-
-      <div className="estudios-wrap">
+      <div className="estudios-wrap detalle-wrap">
         {loading && <p className="estado-msg">Cargando Taller 0...</p>}
         {!loading && error && <p className="estado-msg estado-error">{error}</p>}
 
         {!loading && estudio && (
-          <div className="e0-unico">
-            <div className="estudio-card">
-              <div
-                className="estudio-img"
-                style={estudio.imagen ? { backgroundImage: `url(${getImagenUrl(estudio.imagen)})` } : undefined}
-              >
-                <span className="estudio-badge">Taller 0</span>
-                <span className={`estado-icono ${estudio.disponible ? "libre" : "ocupado"}`}>
-                  {estudio.disponible ? <Icono icon={CircleCheck} size={22} /> : <Icono icon={CircleX} size={22} />}
-                </span>
-              </div>
+          <article className="estudio-card detalle-card">
+            <div
+              className="estudio-img detalle-img"
+              style={estudio.imagen ? { backgroundImage: `url(${getImagenUrl(estudio.imagen)})` } : undefined}
+            >
+              <span className={`estado-icono ${estudio.disponible ? "libre" : "ocupado"}`}>
+                {estudio.disponible ? <Icono icon={CircleCheck} size={22} /> : <Icono icon={CircleX} size={22} />}
+              </span>
+            </div>
 
-              <div className="estudio-info">
+            <div className="estudio-info detalle-info">
+              <h1 className="detalle-titulo">Taller 0</h1>
+
+              <p className="estudio-h-desc">
+                {estudio.descripcion || "Sala equipada para tu oficio, disponible por hora."}
+              </p>
+
+              <div className="estudio-h-datos">
                 <p>
                   <span className="ico"><Icono icon={User} size={18} /></span>
                   Hasta {estudio.capacidad} {Number(estudio.capacidad) === 1 ? "persona" : "personas"}
@@ -129,40 +130,38 @@ export default function Estudio0() {
                   {numero(estudio.ancho_metros)} x {numero(estudio.largo_metros)} metros (
                   {numero(Number(estudio.ancho_metros) * Number(estudio.largo_metros))} m²)
                 </p>
+              </div>
 
-                {estudio.descripcion && <p className="e0-descripcion-card">{estudio.descripcion}</p>}
+              <div className="estudio-footer">
+                <span className="estudio-precio">${numero(estudio.precio)} / hora</span>
+                <button className="reservar-btn" disabled={!estudio.disponible} onClick={irAAgenda}>
+                  Ver agenda
+                </button>
+              </div>
 
-                <div className="estudio-footer">
-                  <span className="estudio-precio">${numero(estudio.precio)} / hora</span>
-                  <button className="reservar-btn" disabled={!estudio.disponible} onClick={irAAgenda}>
-                    Ver agenda
+              <p className="e0-nota-card">
+                {estudio.disponible
+                  ? "Confirmación inmediata si la hora está libre."
+                  : "No acepta reservas por ahora."}
+              </p>
+
+              <div className="admin-actions">
+                {user && (
+                  <button onClick={() => navigate("/taller0/reservas")}>
+                    {esGestor ? "Ver reservas" : "Mis reservas"}
                   </button>
-                </div>
-
-                <p className="e0-nota-card">
-                  {estudio.disponible
-                    ? "Confirmación inmediata si la hora está libre."
-                    : "No acepta reservas por ahora."}
-                </p>
-
-                <div className="admin-actions">
-                  {user && (
-                    <button onClick={() => navigate("/taller0/reservas")}>
-                      {esGestor ? "Ver reservas" : "Mis reservas"}
+                )}
+                {esGestor && (
+                  <>
+                    <button onClick={abrirEdicion}>
+                      <Icono icon={Pencil} size={18} /> Editar
                     </button>
-                  )}
-                  {esGestor && (
-                    <>
-                      <button onClick={abrirEdicion}>
-                        <Icono icon={Pencil} size={18} /> Editar
-                      </button>
-                      <button onClick={() => navigate("/taller0/horarios")}>Gestionar horarios</button>
-                    </>
-                  )}
-                </div>
+                    <button onClick={() => navigate("/taller0/horarios")}>Gestionar horarios</button>
+                  </>
+                )}
               </div>
             </div>
-          </div>
+          </article>
         )}
       </div>
 

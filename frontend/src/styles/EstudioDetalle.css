@@ -1,0 +1,115 @@
+.detalle-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 1320px;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+.detalle-wrap > .estudio-card,
+.detalle-wrap > .estado-msg {
+  width: 100%;
+}
+
+.detalle-esquina {
+  position: relative;
+  width: 100%;
+  height: 0;
+}
+
+.detalle-volver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  border: 2px solid var(--cafe);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cafe);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.detalle-volver:hover {
+  background-color: var(--cafe);
+  color: #ffffff;
+}
+
+.detalle-volver:focus-visible {
+  outline: 3px solid var(--negro);
+  outline-offset: 2px;
+}
+
+.detalle-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 2.6rem;
+  align-items: center;
+  padding: 1.4rem 1.4rem 1.8rem;
+}
+
+.detalle-card .detalle-img {
+  height: 540px;
+  justify-content: flex-end;
+}
+
+.detalle-info {
+  padding-top: 0.4rem;
+}
+
+.detalle-titulo {
+  font-family: var(--fuente-titulo);
+  color: var(--cafe);
+  font-size: 2.9rem;
+  letter-spacing: 2px;
+  margin: 0 0 1rem;
+}
+
+.detalle-info .estudio-h-desc {
+  font-size: 1.2rem;
+}
+
+.detalle-info .estudio-h-datos p {
+  font-size: 1.08rem;
+}
+
+.detalle-info .estudio-meses-titulo {
+  font-size: 1rem;
+}
+
+.detalle-info .estudio-meses li {
+  padding: 0.5rem 0;
+  font-size: 0.85rem;
+}
+
+.detalle-card .estudio-precio {
+  font-size: 1.7rem;
+}
+
+.detalle-card .reservar-btn:disabled {
+  background-color: var(--deshabilitado);
+  border-color: var(--deshabilitado);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .detalle-card {
+    grid-template-columns: 1fr;
+  }
+
+  .detalle-card .detalle-img {
+    height: 300px;
+  }
+}
+@media (max-width: 1250px) {
+  .detalle-wrap { padding-top: 4.2rem; align-items: flex-start; }
+}
