@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import CitasLista from "../components/CitasLista.jsx";
@@ -283,9 +283,8 @@ export default function MiAgenda() {
       <Navbar />
 
       <div className="ma-hero">
-        <h1>Mi agenda</h1>
+        <h1>Mi Agenda</h1>
         <p>Define qué ofreces y cuándo atiendes. Tus clientes agendarán eligiendo uno de tus servicios o productos.</p>
-        <Link to="/mi-pagina" className="ma-link">Ir a Mi página</Link>
       </div>
 
       <main className="ma-main">
