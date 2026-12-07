@@ -12,7 +12,7 @@ import {
   getImagenUrl,
 } from "../services/estudio.services.js";
 import { getDisponibilidadArriendos } from "../services/arriendo.services.js";
-import { nombreMes, plata } from "../utils/meses.js";
+import { nombreMes, plata } from "../constants/meses.js";
 import { Search, User, Pencil, Trash2, Ruler, CircleCheck, CircleX } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
 import SwitchModulo from "../components/SwitchModulo.jsx";

@@ -9,7 +9,7 @@ import { getDisponibilidadArriendos, crearArriendo } from "../services/arriendo.
 import { User, Ruler, CircleCheck, CircleX } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
 import useSwitchModulo from "../hooks/useSwitchModulo.js";
-import { nombreMes, mesCorto, mesNombreLargo, sumarMeses, plata } from "../utils/meses.js";
+import { nombreMes, mesCorto, mesNombreLargo, sumarMeses, plata } from "../constants//meses.js";
 import "../styles/Estudio.css";
 import "../styles/EstudioDetalle.css";
 
