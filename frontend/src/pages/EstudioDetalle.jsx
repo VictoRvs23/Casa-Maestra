@@ -166,7 +166,7 @@ export default function EstudioDetalle() {
     <div className="estudios-page">
       <Navbar />
 
-      <div className="estudios-wrap detalle-wrap">
+      <div className="detalle-esquina">
         <button
           type="button"
           className="detalle-volver"
@@ -176,6 +176,9 @@ export default function EstudioDetalle() {
         >
           <Icono icon={ArrowLeft} size={18} />
         </button>
+      </div>
+
+      <div className="estudios-wrap detalle-wrap">
 
         {loading && <p className="estado-msg">Cargando taller...</p>}
         {!loading && error && <p className="estado-msg estado-error">{error}</p>}
