@@ -17,6 +17,7 @@ const crearToken = (id_usuario, rol) =>
 
 describe("PUT /api/usuarios/:id_usuario - Pruebas de Integración", () => {
   let usuarioPrueba;
+  let usuarioOtro;
 
   beforeAll(async () => {
     if (!AppDataSource.isInitialized) {
@@ -36,11 +37,25 @@ describe("PUT /api/usuarios/:id_usuario - Pruebas de Integración", () => {
         rol: "Cliente",
       })
     );
+    usuarioOtro = await repo.save(
+      repo.create({
+        nombre_usuario: `otro_${sufijo}`,
+        nombre: "Otro Usuario",
+        apellido: "Apellido Prueba",
+        email: `otro_${sufijo}@ejemplo.com`,
+        contraseña: await encryptPassword("Password123!"),
+        telefono: "987654321",
+        rol: "Cliente",
+      })
+    );
   });
 
   afterAll(async () => {
     if (usuarioPrueba) {
       await AppDataSource.getRepository(UsuarioEntity).delete(usuarioPrueba.id_usuario);
+    }
+    if (usuarioOtro) {
+      await AppDataSource.getRepository(UsuarioEntity).delete(usuarioOtro.id_usuario);
     }
     if (AppDataSource.isInitialized) {
       await AppDataSource.destroy();
@@ -91,18 +106,47 @@ describe("PUT /api/usuarios/:id_usuario - Pruebas de Integración", () => {
     expect(response.body.usuario.nombre).toBe("Nombre Modificado");
   });
 
-  it("no debe cambiar la contraseña por esta ruta aunque se envíe en el body", async () => {
+  it("no debe cambiar la contraseña por esta ruta: se rechaza el campo", async () => {
     const response = await request(app)
       .put(`/api/usuarios/${usuarioPrueba.id_usuario}`)
       .set("Authorization", `Bearer ${crearToken(usuarioPrueba.id_usuario, "Cliente")}`)
       .send({ nombre: "Nombre Modificado", contraseña: "HackeoNuevo123" });
 
     // Expectativa 7
-    expect(response.statusCode).toBe(200);
+    expect(response.statusCode).toBe(400);
     // Expectativa 8
     const guardado = await AppDataSource.getRepository(UsuarioEntity).findOneBy({
       id_usuario: usuarioPrueba.id_usuario,
     });
     expect(guardado.contraseña).not.toBe("HackeoNuevo123");
+  });
+
+  it("debe responder 400 si el correo trae mayúsculas", async () => {
+    const response = await request(app)
+      .put(`/api/usuarios/${usuarioPrueba.id_usuario}`)
+      .set("Authorization", `Bearer ${crearToken(usuarioPrueba.id_usuario, "Cliente")}`)
+      .send({ email: "Mayuscula@Ejemplo.com" });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.message).toBe("El correo debe estar escrito en minúsculas.");
+  });
+
+  it("debe responder 400 si el teléfono no tiene un formato válido", async () => {
+    const response = await request(app)
+      .put(`/api/usuarios/${usuarioPrueba.id_usuario}`)
+      .set("Authorization", `Bearer ${crearToken(usuarioPrueba.id_usuario, "Cliente")}`)
+      .send({ telefono: "12345" });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  it("debe responder 409 si el teléfono ya pertenece a otro usuario", async () => {
+    const response = await request(app)
+      .put(`/api/usuarios/${usuarioPrueba.id_usuario}`)
+      .set("Authorization", `Bearer ${crearToken(usuarioPrueba.id_usuario, "Cliente")}`)
+      .send({ telefono: "987654321" });
+
+    expect(response.statusCode).toBe(409);
+    expect(response.body.message).toBe("El teléfono ya está registrado.");
   });
 });
