@@ -412,7 +412,8 @@
 }
 
 .estudio-clicable.estudio-h .estudio-img {
-  height: 220px;
+  height: auto;
+  aspect-ratio: 4 / 3;
 }
 
 .estudio-clicable .estudio-h-info {
