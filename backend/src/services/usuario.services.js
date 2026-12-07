@@ -7,6 +7,20 @@ import { notificarCambioContrasena, notificarCambioCorreo, notificarCambioRol } 
 
 const usuarioRepository = AppDataSource.getRepository(UsuarioEntity);
 
+const CAMPOS_UNICOS = [
+    { campo: "email", mensaje: "El correo ya está registrado." },
+    { campo: "nombre_usuario", mensaje: "El nombre de usuario ya está en uso." },
+    { campo: "telefono", mensaje: "El teléfono ya está registrado." },
+];
+ 
+const verificarUnicos = async (datos, idExcluido = null) => {
+    for (const { campo, mensaje } of CAMPOS_UNICOS) {
+        if (!datos[campo]) continue;
+        const existente = await usuarioRepository.findOneBy({ [campo]: datos[campo] });
+        if (existente && existente.id_usuario !== idExcluido) throw { status: 409, message: mensaje };
+    }
+};
+
 export const getUsuarioService = async (id_usuario) => {
     const usuario = await usuarioRepository.findOneBy({ id_usuario: parseInt(id_usuario) });
 
@@ -56,11 +70,7 @@ export const getUsuariosService = async (query) => {
 };
 
 export const createUsuarioService = async ({ nombre_usuario, nombre, apellido, email, telefono, contraseña, rol }) => {
-    const correoExistente = await usuarioRepository.findOneBy({ email });
-    if (correoExistente) throw { status: 409, message: "El correo ya está registrado." };
-
-    const nombreExistente = await usuarioRepository.findOneBy({ nombre_usuario });
-    if (nombreExistente) throw { status: 409, message: "El nombre de usuario ya está en uso." };
+    await verificarUnicos({ email, nombre_usuario, telefono });
 
     const contraseñaEncriptada = await bcrypt.hash(contraseña, 10);
 
@@ -89,6 +99,8 @@ export const updateUsuarioService = async (id_usuario, data) => {
     if (!usuario) throw { status: 404, message: "Usuario no encontrado" };
 
     delete data.contraseña;
+
+    await verificarUnicos(data, usuario.id_usuario);
 
     if (data.fecha_nacimiento === "") data.fecha_nacimiento = null;
 

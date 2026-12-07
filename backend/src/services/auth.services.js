@@ -52,6 +52,11 @@ export const registroService = async ({ nombre_usuario, nombre, apellido, email,
         throw { status: 409, message: "El nombre de usuario ya está en uso" };
     }
 
+    const telefonoExistente = await usuarioRepository.findOneBy({ telefono });
+    if (telefonoExistente) {
+        throw { status: 409, message: "El teléfono ya está registrado" };
+    }
+
     const salt = await bcrypt.genSalt(10);
     const contraseñaEncriptada = await bcrypt.hash(contraseña, salt);
 

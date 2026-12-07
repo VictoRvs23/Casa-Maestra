@@ -42,6 +42,7 @@ const UsuarioEntity = new EntitySchema({
             type: "varchar",
             length: 20,
             nullable: true,
+            unique: true,
         },
         fecha_nacimiento: {
             type: "date",
