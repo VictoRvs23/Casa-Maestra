@@ -16,6 +16,7 @@ import Estudio0Agenda from "./pages/Estudio0Agenda.jsx";
 import Estudio0Horarios from "./pages/Estudio0Horarios.jsx";
 import Estudio0Reservas from "./pages/Estudio0Reservas.jsx";
 import EstudiosArriendos from "./pages/EstudioArriendos.jsx";
+import EstudioDetalle from "./pages/EstudioDetalle.jsx";
 import MiAgenda from "./pages/MiAgenda.jsx";
 import OlvideClave from "./pages/OlvideClave.jsx";
 import RestablecerClave from "./pages/RestablecerClave.jsx";
@@ -55,6 +56,7 @@ function App() {
         {/* Rutas de Talleres (antes Estudios) */}
         <Route path="/talleres" element={<Estudio />} />
         <Route path="/talleres/arriendos" element={<EstudiosArriendos />} />
+        <Route path="/talleres/estudio/:id_estudio" element={<EstudioDetalle />} />
 
         {/* Rutas de Taller 0 (antes Estudio 0) */}
         <Route path="/taller0" element={<Estudio0 />} />
