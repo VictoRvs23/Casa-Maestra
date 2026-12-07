@@ -24,6 +24,10 @@ export async function registro(req, res) {
   } catch (error) {
 
     if (error.status) return res.status(error.status).json({ message: error.message });
+
+    if ((error.code || error.driverError?.code) === "23505") {
+      return res.status(409).json({ message: "El correo, el nombre de usuario o el teléfono ya está en uso." });
+    }
     console.error("Error en el registro:", error);
 
     const status = error.status || 500;
