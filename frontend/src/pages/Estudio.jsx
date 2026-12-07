@@ -204,7 +204,7 @@ export default function Estudios() {
 
       <div className="estudios-hero">
         <h1>Talleres</h1>
-        <p>Reserva el espacio adecuado para tu oficio: salas equipadas por hora, día o espacio completo.</p>
+        <p>Reserva el espacio adecuado para tu oficio: salas equipadas mensualmente.</p>
       </div>
 
       <div className="estudios-wrap">
