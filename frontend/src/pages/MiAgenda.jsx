@@ -7,6 +7,7 @@ import Icono from "../components/Icono.jsx";
 import { Pencil, Trash2 } from "@sketchicon/lucide";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
+import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
 import { getImagenUrl } from "../services/pagina.services.js";
 import {
   getMisServicios,
@@ -63,6 +64,7 @@ const FORM_VACIO = {
 export default function MiAgenda() {
   const { user, loading: cargandoSesion } = useAuth();
   const { alerta, confirmar } = useAlerta();
+  const { recortar, modalRecorte } = useRecorteImagen();
 
   const [params] = useSearchParams();
   const [pestana, setPestana] = useState(() => {
@@ -144,7 +146,7 @@ export default function MiAgenda() {
 
   const set = (campo) => (e) => setForm({ ...form, [campo]: e.target.value });
 
-  const elegirImagen = (e) => {
+  const elegirImagen = async (e) => {
     const archivo = e.target.files?.[0];
     e.target.value = "";
     if (!archivo) return;
@@ -156,7 +158,13 @@ export default function MiAgenda() {
       alerta("La imagen no puede pesar más de 5 MB.", { tipo: "advertencia" });
       return;
     }
-    setImagen(archivo);
+    const recortada = await recortar(archivo, {
+      aspect: 16 / 10,
+      anchoSalida: 1280,
+      titulo: "Ajusta la imagen",
+    });
+    if (!recortada) return;
+    setImagen(recortada);
     setQuitarImagen(false);
   };
 
@@ -567,6 +575,7 @@ export default function MiAgenda() {
           </div>
         </div>
       )}
+      {modalRecorte}
     </div>
   );
 }

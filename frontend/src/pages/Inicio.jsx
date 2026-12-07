@@ -15,6 +15,7 @@ import {
 } from "../services/taller.services.js";
 import { Pencil, Trash2 } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
+import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
 import "../styles/Inicio.css";
 import "../styles/Taller.css";
 
@@ -24,6 +25,7 @@ const Inicio = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { alerta, confirmar } = useAlerta();
+  const { recortar, modalRecorte } = useRecorteImagen();
   const puedeGestionar = user?.rol === "Fundador/a" || user?.rol === "Admin";
 
   const [talleres, setTalleres] = useState([]);
@@ -102,9 +104,16 @@ const Inicio = () => {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files[0];
-    if (file) setImagenArchivo(file);
+    e.target.value = "";
+    if (!file) return;
+    const recortada = await recortar(file, {
+      aspect: 16 / 10,
+      anchoSalida: 1000,
+      titulo: "Ajusta la imagen del rubro",
+    });
+    if (recortada) setImagenArchivo(recortada);
   };
 
   const toggleArtista = (id) => {
@@ -312,6 +321,7 @@ const Inicio = () => {
           </div>
         </div>
       )}
+      {modalRecorte}
     </div>
   );
 };

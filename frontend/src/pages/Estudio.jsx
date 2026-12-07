@@ -17,6 +17,7 @@ import { Search, User, Pencil, Trash2, Ruler, CircleCheck, CircleX } from "@sket
 import Icono from "../components/Icono.jsx";
 import SwitchModulo from "../components/SwitchModulo.jsx";
 import useSwitchModulo from "../hooks/useSwitchModulo.js";
+import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
 import "../styles/Estudio.css";
 
 const ESTADO_INICIAL_FORM = {
@@ -33,6 +34,7 @@ export default function Estudios() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { alerta, confirmar } = useAlerta();
+  const { recortar, modalRecorte } = useRecorteImagen();
   const puedeGestionar = user?.rol === "Fundador/a" || user?.rol === "Admin";
   const { cargado: switchesCargados, talleresHabilitado } = useSwitchModulo();
 
@@ -128,11 +130,16 @@ export default function Estudios() {
     setForm((f) => ({ ...f, [name]: type === "checkbox" ? checked : value }));
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files[0];
-    if (file) {
-      setImagenArchivo(file);
-    }
+    e.target.value = "";
+    if (!file) return;
+    const recortada = await recortar(file, {
+      aspect: 4 / 3,
+      anchoSalida: 1200,
+      titulo: "Ajusta la imagen del taller",
+    });
+    if (recortada) setImagenArchivo(recortada);
   };
 
   const handleGuardar = async (e) => {
@@ -204,7 +211,7 @@ export default function Estudios() {
 
       <div className="estudios-hero">
         <h1>Talleres</h1>
-        <p>Reserva el espacio adecuado para tu oficio: salas equipadas por hora, día o espacio completo.</p>
+        <p>Reserva el espacio adecuado para tu oficio: salas equipadas mensualmente.</p>
       </div>
 
       <div className="estudios-wrap">
@@ -406,6 +413,7 @@ export default function Estudios() {
         </div>
       )}
 
+      {modalRecorte}
     </div>
   );
 }

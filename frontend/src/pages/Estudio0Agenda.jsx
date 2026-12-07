@@ -190,7 +190,7 @@ export default function Estudio0Agenda() {
     <div className="e0-page">
       <Navbar />
 
-      <div className="e0-hero">
+      <div className="e0-hero e0-hero-compacto">
         <button
           type="button"
           className="e0-volver"

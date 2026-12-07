@@ -37,7 +37,6 @@
   font-family: var(--fuente-titulo);
   font-size: 3rem;
   letter-spacing: 3px;
-  text-transform: uppercase;
   color: var(--cafe);
 }
 

@@ -107,7 +107,7 @@ export default function AvatarCropper({
         <div
           ref={viewportRef}
           className={`cropper-viewport ${circular ? "" : "rectangular"}`}
-          style={{ aspectRatio: aspect, maxWidth: aspect > 1 ? `min(100%, ${Math.round(aspect * 50)}vh)` : 340 }}
+          style={{ aspectRatio: aspect, maxWidth: `min(100%, ${Math.round(aspect * 50)}vh)` }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
