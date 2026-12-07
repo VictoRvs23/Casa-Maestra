@@ -1,12 +1,12 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import { getEstudio, getImagenUrl } from "../services/estudio.services.js";
 import { getDisponibilidadArriendos, crearArriendo } from "../services/arriendo.services.js";
-import { User, Ruler, CircleCheck, CircleX } from "@sketchicon/lucide";
+import { User, Ruler, CircleCheck, CircleX, ArrowLeft } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
 import useSwitchModulo from "../hooks/useSwitchModulo.js";
 import { nombreMes, mesCorto, mesNombreLargo, sumarMeses, plata } from "../constants//meses.js";
@@ -167,7 +167,15 @@ export default function EstudioDetalle() {
       <Navbar />
 
       <div className="estudios-wrap detalle-wrap">
-        <Link to="/talleres" className="detalle-volver">← Volver a talleres</Link>
+        <button
+          type="button"
+          className="detalle-volver"
+          aria-label="Volver a talleres"
+          title="Volver a talleres"
+          onClick={() => navigate("/talleres")}
+        >
+          <Icono icon={ArrowLeft} size={18} />
+        </button>
 
         {loading && <p className="estado-msg">Cargando taller...</p>}
         {!loading && error && <p className="estado-msg estado-error">{error}</p>}
