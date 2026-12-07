@@ -191,6 +191,8 @@ export default function PaginaResidente() {
         "--texto-acento": textoSobre(acento),
         "--tinta": tinta,
         "--texto-boton": textoBoton,
+        "--texto-pagina": textoSobre(datos.pagina.color_fondo),
+        "--detalle-pagina": detalleLegible(acento, datos.pagina.color_fondo),
       }
     : undefined;
 

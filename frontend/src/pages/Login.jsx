@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout";
 import CampoContrasena from "../components/CampoContrasena.jsx";
 import "../styles/Login.css";
@@ -72,7 +72,7 @@ const Login = () => {
               />
               <span>Recordarme</span>
             </label>
-            <a href="#" className="forgot-password">¿Olvidaste tu contraseña?</a>
+            <Link to="/olvide-clave" className="forgot-password">¿Olvidaste tu contraseña?</Link>
           </div>
 
           <button type="submit" className="login-btn">

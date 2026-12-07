@@ -10,6 +10,7 @@ import { createUsuarios } from "./config/InitDb.js";
 import { iniciarRecordatorios } from "./services/notificacion.recordatorios.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 app.use(cors({ 
   origin: true,

@@ -2,8 +2,10 @@ import { AppDataSource } from "../config/configDb.js";
 import UsuarioEntity from "../entities/usuario.entity.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { JWT_SECRET } from "../config/configEnv.js";
-import { notificarBienvenida } from "./notificacion.eventos.js";
+import crypto from "crypto";
+import { JWT_SECRET, FRONTEND_URL } from "../config/configEnv.js";
+import { notificarBienvenida, notificarCambioContrasena } from "./notificacion.eventos.js";
+import { enviarCorreo, plantillaRecuperacion } from "./correo.services.js";
 
 const usuarioRepository = AppDataSource.getRepository(UsuarioEntity);
 
@@ -50,6 +52,11 @@ export const registroService = async ({ nombre_usuario, nombre, apellido, email,
         throw { status: 409, message: "El nombre de usuario ya está en uso" };
     }
 
+    const telefonoExistente = await usuarioRepository.findOneBy({ telefono });
+    if (telefonoExistente) {
+        throw { status: 409, message: "El teléfono ya está registrado" };
+    }
+
     const salt = await bcrypt.genSalt(10);
     const contraseñaEncriptada = await bcrypt.hash(contraseña, salt);
 
@@ -93,4 +100,62 @@ export const registroService = async ({ nombre_usuario, nombre, apellido, email,
             rol: usuarioGuardado.rol,
         },
     };
+};
+
+export const MINUTOS_TOKEN_RECUPERACION = 60;
+const ESPERA_ENTRE_SOLICITUDES_MIN = 2;
+
+const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
+
+export const urlRecuperacion = (token) =>
+    `${FRONTEND_URL.replace(/\/$/, "")}/restablecer-clave?token=${token}`;
+
+export const generarEnlaceRecuperacion = async (id_usuario) => {
+    const token = crypto.randomBytes(32).toString("hex");
+    await usuarioRepository.update(id_usuario, {
+        reset_token_hash: hashToken(token),
+        reset_expira: new Date(Date.now() + MINUTOS_TOKEN_RECUPERACION * 60 * 1000),
+    });
+    return urlRecuperacion(token);
+};
+
+export const solicitarRecuperacionService = async ({ email }) => {
+    const usuario = await usuarioRepository
+        .createQueryBuilder("u")
+        .addSelect("u.reset_expira")
+        .where("u.email = :email", { email })
+        .getOne();
+    if (!usuario) return;
+
+    const emitidoHaceMin = usuario.reset_expira
+        ? MINUTOS_TOKEN_RECUPERACION - (usuario.reset_expira - Date.now()) / 60000
+        : null;
+    if (emitidoHaceMin !== null && emitidoHaceMin >= 0 && emitidoHaceMin < ESPERA_ENTRE_SOLICITUDES_MIN) return;
+
+    const url = await generarEnlaceRecuperacion(usuario.id_usuario);
+    enviarCorreo({
+        para: usuario.email,
+        asunto: "Restablece tu contraseña de Casa Maestra",
+        ...plantillaRecuperacion({ nombre: usuario.nombre, url, minutos: MINUTOS_TOKEN_RECUPERACION }),
+    });
+};
+
+export const restablecerClaveService = async ({ token, contraseña }) => {
+    const usuario = await usuarioRepository
+        .createQueryBuilder("u")
+        .addSelect("u.reset_expira")
+        .where("u.reset_token_hash = :hash", { hash: hashToken(token) })
+        .getOne();
+
+    if (!usuario || !usuario.reset_expira || new Date(usuario.reset_expira) < new Date()) {
+        throw { status: 400, message: "El enlace no es válido o ya venció. Solicita uno nuevo." };
+    }
+
+    await usuarioRepository.update(usuario.id_usuario, {
+        contraseña: await bcrypt.hash(contraseña, 10),
+        reset_token_hash: null,
+        reset_expira: null,
+    });
+
+    await notificarCambioContrasena(usuario.id_usuario);
 };

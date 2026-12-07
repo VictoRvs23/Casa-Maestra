@@ -158,11 +158,11 @@
 
 .pagina-publica-pie {
   background-color: transparent;
-  color: #2b1f15;
+  color: var(--texto-pagina, #2b1f15);
 }
 
 .pagina-publica-pie .divisor-hojas {
-  background: var(--acento, var(--verde));
+  background: var(--detalle-pagina, var(--acento, var(--verde)));
   -webkit-mask: url("../../assets/separador.png") repeat-x center / auto 100%;
   mask: url("../../assets/separador.png") repeat-x center / auto 100%;
 }
@@ -172,11 +172,21 @@
   padding-top: 0.6rem;
 }
 
-.pagina-publica-page.cabecera-clara .navbar-container {
+.pagina-publica-pie .pie-pagina-enlace,
+.pagina-publica-pie .pie-pagina-enlace:hover,
+.pagina-publica-pie .pie-pagina-enlace:focus-visible {
+  color: var(--texto-pagina, #1a1a1a);
+}
+
+.pagina-publica-pie .pie-pagina-enlace:focus-visible {
+  outline-color: var(--texto-pagina, #1a1a1a);
+}
+
+.pagina-publica-page.con-pagina .navbar-container {
   background-color: transparent;
 }
 
-.pagina-publica-page.cabecera-clara .navbar-container::before {
+.pagina-publica-page.con-pagina .navbar-container::before {
   display: none;
 }
 @media (max-width: 1100px) {

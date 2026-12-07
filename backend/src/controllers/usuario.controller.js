@@ -35,7 +35,7 @@ export const createUsuario = async (req, res) => {
         if (error.status) return res.status(error.status).json({ message: error.message });
 
         if ((error.code || error.driverError?.code) === "23505") {
-            return res.status(409).json({ message: "El correo o el nombre de usuario ya está en uso." });
+            return res.status(409).json({ message: "El correo, el nombre de usuario o el teléfono ya está en uso." });
         }
 
         console.error("Error en createUsuario:", error);
@@ -57,7 +57,7 @@ export const updateUsuario = async (req, res) => {
         if (error.status) return res.status(error.status).json({ message: error.message });
 
         if ((error.code || error.driverError?.code) === "23505") {
-            return res.status(409).json({ message: "El correo o el nombre de usuario ya está en uso." });
+            return res.status(409).json({ message: "El correo, el nombre de usuario o el teléfono ya está en uso." });
         }
 
         console.error("Error en updateUsuario:", error);

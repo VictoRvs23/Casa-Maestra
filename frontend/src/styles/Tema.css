@@ -2,11 +2,12 @@
   --cafe: #845736;
   --cafe-oscuro: #5e3b22;    
   --cafe-hover: #694328;
+  --negro: #1c1714;
   --beige: #e6d8c0;
   --beige-claro: #ecdfc7;
   --papel: #f6f1e8;
   --papel-claro: #fffcf5;    
-  --verde: #1d3d2a;
+  --verde: var(--negro); /* antes era verde: todo lo que usa --verde ahora se ve negro */
   --cinta: rgba(214, 194, 160, 0.85);
   --linea: #c9b28d;           
   --deshabilitado: #cfc6b3;
@@ -81,7 +82,7 @@ body {
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  box-shadow: 3px 3px 0 var(--verde);
+  box-shadow: 3px 3px 0 var(--negro);
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
 }
 
@@ -99,7 +100,7 @@ body {
 .registro-btn:hover {
   background-color: var(--cafe-hover);
   transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--verde);
+  box-shadow: 4px 4px 0 var(--negro);
 }
 
 .btn-primary:active,
@@ -115,7 +116,7 @@ body {
 .login-btn:active,
 .registro-btn:active {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--verde);
+  box-shadow: 1px 1px 0 var(--negro);
 }
 
 .btn-primary:disabled,
@@ -351,7 +352,7 @@ body {
 .tickets-filtros input:focus,
 .tickets-filtros select:focus {
   border-color: var(--verde);
-  box-shadow: 0 0 0 3px rgba(29, 61, 42, 0.15);
+  box-shadow: 0 0 0 3px rgba(28, 23, 20, 0.15);
 }
 
 .file-upload-container {
@@ -364,19 +365,23 @@ body {
 .custom-file-upload {
   display: inline-flex;
   align-items: center;
-  padding: 0.6rem 1.2rem;
-  border-radius: 14px;
-  border: 2px dashed var(--cafe);
-  background-color: var(--beige-claro);
+  padding: 0.7rem 1.4rem;
+  border: 2px solid var(--cafe);
+  border-radius: 20px 24px 18px 22px / 24px 18px 22px 20px;
+  background: transparent;
   color: var(--cafe-oscuro);
-  font-size: 0.85rem;
+  font-family: var(--fuente-texto);
+  font-size: 0.9rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
 .custom-file-upload:hover {
-  background-color: var(--beige);
+  background-color: var(--beige-claro);
+  color: var(--cafe-oscuro);
 }
 
 .file-upload-name {
@@ -423,12 +428,12 @@ body {
   font-family: var(--fuente-texto);
   font-weight: 600;
   font-size: 0.9rem;
-  box-shadow: 3px 3px 0 var(--verde);
+  box-shadow: 3px 3px 0 var(--negro);
 }
 
 .btn-primary.btn-primary:not(:disabled):hover {
   background-color: var(--cafe-hover);
-  box-shadow: 4px 4px 0 var(--verde);
+  box-shadow: 4px 4px 0 var(--negro);
 }
 
 .btn-ghost.btn-ghost {

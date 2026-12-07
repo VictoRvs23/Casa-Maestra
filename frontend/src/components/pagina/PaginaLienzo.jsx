@@ -33,6 +33,7 @@ export default function PaginaLienzo({
     "--detalle": detalle,
     "--texto-detalle": textoSobre(detalle),
     "--fondo-pagina": estilo.color_fondo,
+    "--texto-pagina": textoSobre(estilo.color_fondo),
     fontFamily: fuente.family,
   };
 

@@ -42,6 +42,7 @@ const UsuarioEntity = new EntitySchema({
             type: "varchar",
             length: 20,
             nullable: true,
+            unique: true,
         },
         fecha_nacimiento: {
             type: "date",
@@ -56,6 +57,17 @@ const UsuarioEntity = new EntitySchema({
             type: "varchar",
             length: 20,
             nullable: false,
+        },
+        reset_token_hash: {
+            type: "varchar",
+            length: 64,
+            nullable: true,
+            select: false,
+        },
+        reset_expira: {
+            type: "timestamp",
+            nullable: true,
+            select: false,
         },
         created_at: {
             type: "timestamp",
