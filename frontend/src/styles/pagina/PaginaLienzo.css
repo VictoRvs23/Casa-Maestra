@@ -1,6 +1,6 @@
 .pagina-lienzo {
   background-color: var(--fondo-pagina, var(--papel));
-  color: #2b1f15;
+  color: var(--texto-pagina, #2b1f15);
 }
 
 .pagina-portada {
@@ -63,7 +63,7 @@
   font-size: 2.1rem;
   font-weight: 700;
   line-height: 1.15;
-  color: #2b1f15;
+  color: var(--texto-pagina, #2b1f15);
   overflow-wrap: anywhere;
 }
 
@@ -78,7 +78,7 @@
   margin: 0.2rem 0 0;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #2b1f15;
+  color: var(--texto-pagina, #2b1f15);
   opacity: 0.75;
 }
 
