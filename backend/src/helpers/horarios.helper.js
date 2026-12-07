@@ -96,7 +96,7 @@ export const validarRango = ({ fecha, hora_inicio, hora_fin, bloques, reservas, 
 
     for (let t = inicio; t < fin; t += 60) {
         const estado = estados.get(t);
-        if (!estado) return { status: 400, message: "Ese horario no está disponible en la agenda del Estudio 0." };
+        if (!estado) return { status: 400, message: "Ese horario no está disponible en la agenda del Taller 0." };
         if (estado === "pasada") return { status: 400, message: "No puedes reservar una hora que ya pasó." };
         if (estado === "ocupada") return { status: 409, message: "Alguna de esas horas ya fue reservada por otra persona." };
     }

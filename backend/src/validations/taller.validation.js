@@ -2,33 +2,67 @@ import Joi from "joi";
 
 export const CrearTallerValidation = Joi.object({
     nombre: Joi.string()
-        .trim()
-        .min(2)
-        .max(80)
+        .min(3)
+        .max(50)
         .required()
         .messages({
             "string.empty": "El nombre del taller es obligatorio.",
-            "string.min": "El nombre debe tener al menos 2 caracteres.",
-            "string.max": "El nombre debe tener máximo 80 caracteres.",
+            "string.min": "El nombre debe tener al menos 3 caracteres.",
+            "string.max": "El nombre debe tener máximo 50 caracteres.",
             "any.required": "El nombre del taller es obligatorio.",
         }),
     descripcion: Joi.string()
-        .trim()
         .allow("", null)
-        .max(1500)
+        .max(1000)
         .messages({
-            "string.max": "La descripción debe tener máximo 1500 caracteres.",
+            "string.max": "La descripción debe tener máximo 1000 caracteres.",
         }),
-    artistas: Joi.string()
-        .trim()
-        .allow("")
-        .pattern(/^\d+(,\d+)*$/)
+    tipo_arriendo: Joi.string()
+        .valid("mensual", "por_hora")
+        .required()
         .messages({
-            "string.pattern.base": "La lista de artistas no es válida.",
+            "any.only": "El tipo de arriendo debe ser 'mensual' o 'por_hora'.",
+            "any.required": "El tipo de arriendo es obligatorio.",
         }),
+    capacidad: Joi.number()
+        .integer()
+        .min(1)
+        .required()
+        .messages({
+            "number.base": "La capacidad debe ser un número.",
+            "number.min": "La capacidad debe ser al menos 1 persona.",
+            "any.required": "La capacidad es obligatoria.",
+        }),
+    ancho_metros: Joi.number()
+        .positive()
+        .required()
+        .messages({
+            "number.base": "El ancho debe ser un número.",
+            "number.positive": "El ancho debe ser mayor a 0.",
+            "any.required": "El ancho en metros es obligatorio.",
+        }),
+    largo_metros: Joi.number()
+        .positive()
+        .required()
+        .messages({
+            "number.base": "El largo debe ser un número.",
+            "number.positive": "El largo debe ser mayor a 0.",
+            "any.required": "El largo en metros es obligatorio.",
+        }),
+    precio: Joi.number()
+        .integer()
+        .min(0)
+        .required()
+        .messages({
+            "number.base": "El precio debe ser un número.",
+            "number.min": "El precio no puede ser negativo.",
+            "any.required": "El precio es obligatorio.",
+        }),
+    imagen: Joi.string().allow("", null),
+    disponible: Joi.boolean().optional(),
 }).unknown(false);
 
 export const ActualizarTallerValidation = CrearTallerValidation.fork(
-    ["nombre"],
+    ["nombre", "tipo_arriendo", "capacidad", "ancho_metros", "largo_metros", "precio"],
     (schema) => schema.optional()
 );

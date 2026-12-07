@@ -62,7 +62,7 @@
   border-radius: 12px;
 }
 
-.estudios-admin-barra {
+.talleres-admin-barra {
   display: flex;
   justify-content: center;   
   margin-top: -1rem;       
@@ -70,7 +70,7 @@
 }
 
 @media (max-width: 700px) {
-  .estudios-admin-barra {
+  .talleres-admin-barra {
     justify-content: center;
   }
 }

@@ -13,17 +13,47 @@ const TallerEntity = new EntitySchema({
         },
         nombre: {
             type: "varchar",
-            length: 80,
+            length: 50,
             nullable: false,
         },
         descripcion: {
             type: "text",
             nullable: true,
         },
+        tipo_arriendo: {
+            type: "varchar",
+            length: 20,
+            nullable: false,
+            default: "mensual",
+        },
+        capacidad: {
+            type: "int",
+            nullable: false,
+        },
+        ancho_metros: {
+            type: "decimal",
+            precision: 5,
+            scale: 2,
+            nullable: false,
+        },
+        largo_metros: {
+            type: "decimal",
+            precision: 5,
+            scale: 2,
+            nullable: false,
+        },
+        precio: {
+            type: "int",
+            nullable: false,
+        },
         imagen: {
             type: "varchar",
             length: 255,
             nullable: true,
+        },
+        disponible: {
+            type: "boolean",
+            default: true,
         },
         created_at: {
             type: "timestamp",
@@ -32,17 +62,6 @@ const TallerEntity = new EntitySchema({
         updated_at: {
             type: "timestamp",
             updateDate: true,
-        },
-    },
-    relations: {
-        artistas: {
-            type: "many-to-many",
-            target: "Usuario",
-            joinTable: {
-                name: "taller_artistas",
-                joinColumn: { name: "id_taller", referencedColumnName: "id_taller" },
-                inverseJoinColumn: { name: "id_usuario", referencedColumnName: "id_usuario" },
-            },
         },
     },
 });

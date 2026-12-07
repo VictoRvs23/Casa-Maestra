@@ -6,9 +6,9 @@ import Icono from "../components/Icono.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import { getArriendos, getMisArriendos, cancelarArriendo } from "../services/arriendo.services.js";
-import { hoyEnChile } from "../services/estudio0.services.js";
+import { hoyEnChile } from "../services/taller0.services.js";
 import { ArrowLeft } from "@sketchicon/lucide";
-import "../styles/Estudio0.css";
+import "../styles/Taller0.css";
 
 const GESTORES = ["Admin", "Fundador/a"];
 
@@ -43,7 +43,7 @@ const coincide = (a, periodo, hoy) => {
   return periodo === "activos" ? a.fecha_fin >= hoy : a.fecha_fin < hoy;
 };
 
-export default function EstudiosArriendos() {
+export default function TalleresArriendos() {
   const { user, loading: cargandoSesion } = useAuth();
   const { alerta, confirmar } = useAlerta();
   const navigate = useNavigate();
@@ -102,7 +102,7 @@ export default function EstudiosArriendos() {
 
   const cancelar = async (a) => {
     const ok = await confirmar(
-      `¿Cancelar el arriendo de ${a.estudio?.nombre || "este taller"} desde ${nombreMes(a.fecha_inicio)}? Los meses quedarán libres.`,
+      `¿Cancelar el arriendo de ${a.taller?.nombre || "este taller"} desde ${nombreMes(a.fecha_inicio)}? Los meses quedarán libres.`,
       { textoConfirmar: "Cancelar arriendo" }
     );
     if (!ok) return;
@@ -200,7 +200,7 @@ export default function EstudiosArriendos() {
 
                       <div className="e0-reserva-datos">
                         <strong>
-                          {a.estudio?.nombre} · {a.meses} {a.meses === 1 ? "mes" : "meses"}
+                          {a.taller?.nombre} · {a.meses} {a.meses === 1 ? "mes" : "meses"}
                         </strong>
                         <span>
                           {nombreMes(a.fecha_inicio)}

@@ -8,7 +8,7 @@
   padding-bottom: 3rem;
 }
 
-.detalle-wrap > .estudio-card,
+.detalle-wrap > .taller-card,
 .detalle-wrap > .estado-msg {
   width: 100%;
 }
@@ -73,24 +73,24 @@
   margin: 0 0 1rem;
 }
 
-.detalle-info .estudio-h-desc {
+.detalle-info .taller-h-desc {
   font-size: 1.2rem;
 }
 
-.detalle-info .estudio-h-datos p {
+.detalle-info .taller-h-datos p {
   font-size: 1.08rem;
 }
 
-.detalle-info .estudio-meses-titulo {
+.detalle-info .taller-meses-titulo {
   font-size: 1rem;
 }
 
-.detalle-info .estudio-meses li {
+.detalle-info .taller-meses li {
   padding: 0.5rem 0;
   font-size: 0.85rem;
 }
 
-.detalle-card .estudio-precio {
+.detalle-card .taller-precio {
   font-size: 1.7rem;
 }
 

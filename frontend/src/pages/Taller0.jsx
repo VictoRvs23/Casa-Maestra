@@ -6,24 +6,24 @@ import Icono from "../components/Icono.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
-import { getEstudio0, editarEstudio0, getImagenUrl } from "../services/estudio0.services.js";
+import { getTaller0, editarTaller0, getImagenUrl } from "../services/taller0.services.js";
 import { User, Pencil, Ruler, CircleCheck, CircleX } from "@sketchicon/lucide";
 
-import "../styles/Estudio.css";
-import "../styles/Estudio0.css";
-import "../styles/EstudioDetalle.css";
+import "../styles/Taller.css";
+import "../styles/Taller0.css";
+import "../styles/TallerDetalle.css";
 
 const GESTORES = ["Admin", "Fundador/a"];
 
 const numero = (v) => Number(v).toLocaleString("es-CL", { maximumFractionDigits: 2 });
 
-export default function Estudio0() {
+export default function Taller0() {
   const { user } = useAuth();
   const { alerta } = useAlerta();
   const { recortar, modalRecorte } = useRecorteImagen();
   const navigate = useNavigate();
 
-  const [estudio, setEstudio] = useState(null);
+  const [taller, setTaller] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -34,8 +34,8 @@ export default function Estudio0() {
   const esGestor = GESTORES.includes(user?.rol);
 
   useEffect(() => {
-    getEstudio0()
-      .then(setEstudio)
+    getTaller0()
+      .then(setTaller)
       .catch((err) => {
         console.error(err);
         setError(err.response?.data?.message || "No se pudo cargar el Taller 0.");
@@ -46,12 +46,12 @@ export default function Estudio0() {
   const abrirEdicion = () => {
     setImagen(null);
     setForm({
-      descripcion: estudio.descripcion || "",
-      capacidad: String(estudio.capacidad),
-      ancho_metros: String(Number(estudio.ancho_metros)),
-      largo_metros: String(Number(estudio.largo_metros)),
-      precio: String(estudio.precio),
-      disponible: estudio.disponible,
+      descripcion: taller.descripcion || "",
+      capacidad: String(taller.capacidad),
+      ancho_metros: String(Number(taller.ancho_metros)),
+      largo_metros: String(Number(taller.largo_metros)),
+      precio: String(taller.precio),
+      disponible: taller.disponible,
     });
   };
 
@@ -69,8 +69,8 @@ export default function Estudio0() {
     if (imagen) fd.append("imagen", imagen);
 
     try {
-      const { estudio: actualizado } = await editarEstudio0(estudio.id_estudio, fd);
-      setEstudio(actualizado);
+      const { taller: actualizado } = await editarTaller0(taller.id_taller, fd);
+      setTaller(actualizado);
       setForm(null);
       alerta("El Taller 0 se actualizó correctamente.", { tipo: "exito" });
     } catch (err) {
@@ -103,52 +103,52 @@ export default function Estudio0() {
   const irAAgenda = () => navigate("/taller0/agenda");
 
   return (
-    <div className="estudios-page">
+    <div className="talleres-page">
       <Navbar />
 
-      <div className="estudios-wrap detalle-wrap">
+      <div className="talleres-wrap detalle-wrap">
         {loading && <p className="estado-msg">Cargando Taller 0...</p>}
         {!loading && error && <p className="estado-msg estado-error">{error}</p>}
 
-        {!loading && estudio && (
-          <article className="estudio-card detalle-card">
+        {!loading && taller && (
+          <article className="taller-card detalle-card">
             <div
-              className="estudio-img detalle-img"
-              style={estudio.imagen ? { backgroundImage: `url(${getImagenUrl(estudio.imagen)})` } : undefined}
+              className="taller-img detalle-img"
+              style={taller.imagen ? { backgroundImage: `url(${getImagenUrl(taller.imagen)})` } : undefined}
             >
-              <span className={`estado-icono ${estudio.disponible ? "libre" : "ocupado"}`}>
-                {estudio.disponible ? <Icono icon={CircleCheck} size={22} /> : <Icono icon={CircleX} size={22} />}
+              <span className={`estado-icono ${taller.disponible ? "libre" : "ocupado"}`}>
+                {taller.disponible ? <Icono icon={CircleCheck} size={22} /> : <Icono icon={CircleX} size={22} />}
               </span>
             </div>
 
-            <div className="estudio-info detalle-info">
+            <div className="taller-info detalle-info">
               <h1 className="detalle-titulo">Taller 0</h1>
 
-              <p className="estudio-h-desc">
-                {estudio.descripcion || "Sala equipada para tu oficio, disponible por hora."}
+              <p className="taller-h-desc">
+                {taller.descripcion || "Sala equipada para tu oficio, disponible por hora."}
               </p>
 
-              <div className="estudio-h-datos">
+              <div className="taller-h-datos">
                 <p>
                   <span className="ico"><Icono icon={User} size={18} /></span>
-                  Hasta {estudio.capacidad} {Number(estudio.capacidad) === 1 ? "persona" : "personas"}
+                  Hasta {taller.capacidad} {Number(taller.capacidad) === 1 ? "persona" : "personas"}
                 </p>
                 <p>
                   <span className="ico"><Icono icon={Ruler} size={18} /></span>
-                  {numero(estudio.ancho_metros)} x {numero(estudio.largo_metros)} metros (
-                  {numero(Number(estudio.ancho_metros) * Number(estudio.largo_metros))} m²)
+                  {numero(taller.ancho_metros)} x {numero(taller.largo_metros)} metros (
+                  {numero(Number(taller.ancho_metros) * Number(taller.largo_metros))} m²)
                 </p>
               </div>
 
-              <div className="estudio-footer">
-                <span className="estudio-precio">${numero(estudio.precio)} / hora</span>
-                <button className="reservar-btn" disabled={!estudio.disponible} onClick={irAAgenda}>
+              <div className="taller-footer">
+                <span className="taller-precio">${numero(taller.precio)} / hora</span>
+                <button className="reservar-btn" disabled={!taller.disponible} onClick={irAAgenda}>
                   Ver agenda
                 </button>
               </div>
 
               <p className="e0-nota-card">
-                {estudio.disponible
+                {taller.disponible
                   ? "Confirmación inmediata si la hora está libre."
                   : "No acepta reservas por ahora."}
               </p>

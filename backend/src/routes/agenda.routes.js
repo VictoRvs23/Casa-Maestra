@@ -6,10 +6,10 @@ import { authorizeRoles } from "../middleware/authorization.middleware.js";
 
 const router = Router({ mergeParams: true });
 
-const puedeGestionarEstudios = authorizeRoles("Fundador/a", "Admin");
+const puedeGestionarTalleres = authorizeRoles("Fundador/a", "Admin");
 
 router.get("/", getAgenda);
 
-router.put("/", verifyToken, puedeGestionarEstudios, actualizarAgenda);
+router.put("/", verifyToken, puedeGestionarTalleres, actualizarAgenda);
 
 export default router;

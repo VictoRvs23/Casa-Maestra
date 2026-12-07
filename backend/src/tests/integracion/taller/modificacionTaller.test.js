@@ -16,15 +16,15 @@ const crearToken = (rol) =>
 const tokenAdmin = crearToken("Admin");
 const tokenCliente = crearToken("Cliente");
 
-const putEstudio = (id, token, campos) => {
-  const req = request(app).put(`/api/estudios/${id}`);
+const putTaller = (id, token, campos) => {
+  const req = request(app).put(`/api/talleres/${id}`);
   if (token) req.set("Authorization", `Bearer ${token}`);
   Object.entries(campos).forEach(([k, v]) => req.field(k, v));
   return req;
 };
 
-describe("PUT /api/estudios/:id_estudio - Pruebas de Integración", () => {
-  let idEstudio;
+describe("PUT /api/talleres/:id_taller - Pruebas de Integración", () => {
+  let idTaller;
 
   beforeAll(async () => {
     if (!AppDataSource.isInitialized) {
@@ -32,21 +32,21 @@ describe("PUT /api/estudios/:id_estudio - Pruebas de Integración", () => {
     }
 
     const creado = await request(app)
-      .post("/api/estudios")
+      .post("/api/talleres")
       .set("Authorization", `Bearer ${tokenAdmin}`)
-      .field("nombre", "Estudio original")
+      .field("nombre", "Taller original")
       .field("tipo_arriendo", "mensual")
       .field("capacidad", "2")
       .field("ancho_metros", "4")
       .field("largo_metros", "5")
       .field("precio", "100000");
-    idEstudio = creado.body.estudio?.id_estudio;
+    idTaller = creado.body.taller?.id_taller;
   });
 
   afterAll(async () => {
-    if (idEstudio) {
+    if (idTaller) {
       await request(app)
-        .delete(`/api/estudios/${idEstudio}`)
+        .delete(`/api/talleres/${idTaller}`)
         .set("Authorization", `Bearer ${tokenAdmin}`);
     }
     if (AppDataSource.isInitialized) {
@@ -55,21 +55,21 @@ describe("PUT /api/estudios/:id_estudio - Pruebas de Integración", () => {
   });
 
   it("debe responder 401 si no se envía token", async () => {
-    const response = await putEstudio(idEstudio, null, { nombre: "Nuevo nombre" });
+    const response = await putTaller(idTaller, null, { nombre: "Nuevo nombre" });
 
     // Expectativa 1
     expect(response.statusCode).toBe(401);
   });
 
   it("debe responder 403 si el rol es Cliente", async () => {
-    const response = await putEstudio(idEstudio, tokenCliente, { nombre: "Nuevo nombre" });
+    const response = await putTaller(idTaller, tokenCliente, { nombre: "Nuevo nombre" });
 
     // Expectativa 2
     expect(response.statusCode).toBe(403);
   });
 
   it("debe responder 400 si la capacidad es inválida", async () => {
-    const response = await putEstudio(idEstudio, tokenAdmin, { capacidad: "0" });
+    const response = await putTaller(idTaller, tokenAdmin, { capacidad: "0" });
 
     // Expectativa 3
     expect(response.statusCode).toBe(400);
@@ -77,21 +77,21 @@ describe("PUT /api/estudios/:id_estudio - Pruebas de Integración", () => {
     expect(response.body.message).toBe("La capacidad debe ser al menos 1 persona.");
   });
 
-  it("debe responder 404 si el estudio no existe", async () => {
-    const response = await putEstudio(999999, tokenAdmin, { nombre: "Nuevo nombre" });
+  it("debe responder 404 si el taller no existe", async () => {
+    const response = await putTaller(999999, tokenAdmin, { nombre: "Nuevo nombre" });
 
     // Expectativa 5
     expect(response.statusCode).toBe(404);
   });
 
-  it("debe modificar el estudio con 200 cuando un Admin envía datos válidos", async () => {
-    const response = await putEstudio(idEstudio, tokenAdmin, { nombre: "Estudio modificado", precio: "150000" });
+  it("debe modificar el taller con 200 cuando un Admin envía datos válidos", async () => {
+    const response = await putTaller(idTaller, tokenAdmin, { nombre: "Taller modificado", precio: "150000" });
 
     // Expectativa 6
     expect(response.statusCode).toBe(200);
     // Expectativa 7
-    expect(response.body.estudio.nombre).toBe("Estudio modificado");
+    expect(response.body.taller.nombre).toBe("Taller modificado");
     // Expectativa 8
-    expect(response.body.estudio.precio).toBe(150000);
+    expect(response.body.taller.precio).toBe(150000);
   });
 });

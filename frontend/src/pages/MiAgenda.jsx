@@ -422,9 +422,7 @@ export default function MiAgenda() {
                               <option key={h} value={h}>{h}</option>
                             ))}
                           </select>
-                          <button type="button" className="ma-quitar" onClick={() => quitarBloque(b.i)} aria-label="Quitar bloque">
-                            ×
-                          </button>
+                          <button type="button" className="ma-quitar" onClick={() => quitarBloque(b.i)} aria-label="Quitar bloque"><Icono icon={Trash2} size={16} /></button>
                         </div>
                       ))}
                       <button type="button" className="ma-mas" onClick={() => agregarBloque(d.n)}>

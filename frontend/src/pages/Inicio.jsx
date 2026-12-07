@@ -5,19 +5,19 @@ import Footer from "../components/Footer.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import {
-  getTalleres,
-  getTaller,
-  createTaller,
-  updateTaller,
-  deleteTaller,
+  getRubros,
+  getRubro,
+  createRubro,
+  updateRubro,
+  deleteRubro,
   getArtistasDisponibles,
   getImagenUrl,
-} from "../services/taller.services.js";
+} from "../services/rubro.services.js";
 import { Pencil, Trash2 } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
 import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
 import "../styles/Inicio.css";
-import "../styles/Taller.css";
+import "../styles/Rubro.css";
 
 const FORM_INICIAL = { nombre: "", descripcion: "" };
 
@@ -28,7 +28,7 @@ const Inicio = () => {
   const { recortar, modalRecorte } = useRecorteImagen();
   const puedeGestionar = user?.rol === "Fundador/a" || user?.rol === "Admin";
 
-  const [talleres, setTalleres] = useState([]);
+  const [rubros, setRubros] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -40,23 +40,23 @@ const Inicio = () => {
   const [artistasElegidos, setArtistasElegidos] = useState([]);
   const [guardando, setGuardando] = useState(false);
 
-  const fetchTalleres = useCallback(async () => {
+  const fetchRubros = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await getTalleres();
-      setTalleres(data.talleres);
+      const data = await getRubros();
+      setRubros(data.rubros);
     } catch (err) {
       console.error(err);
-      setError("No se pudieron cargar los talleres.");
+      setError("No se pudieron cargar los rubros.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchTalleres();
-  }, [fetchTalleres]);
+    fetchRubros();
+  }, [fetchRubros]);
 
   const cargarArtistas = async () => {
     try {
@@ -77,10 +77,10 @@ const Inicio = () => {
     cargarArtistas();
   };
 
-  const abrirEditar = async (taller) => {
+  const abrirEditar = async (rubro) => {
     try {
-      const detalle = await getTaller(taller.id_taller);
-      setEditandoId(taller.id_taller);
+      const detalle = await getRubro(rubro.id_rubro);
+      setEditandoId(rubro.id_rubro);
       setForm({ nombre: detalle.nombre, descripcion: detalle.descripcion || "" });
       setImagenArchivo(null);
       setArtistasElegidos(detalle.artistas.map((a) => a.id_usuario));
@@ -88,7 +88,7 @@ const Inicio = () => {
       cargarArtistas();
     } catch (err) {
       console.error(err);
-      alerta("No se pudo abrir el taller para editarlo.", { tipo: "error" });
+      alerta("No se pudo abrir el rubro para editarlo.", { tipo: "error" });
     }
   };
 
@@ -136,36 +136,36 @@ const Inicio = () => {
 
     try {
       if (editandoId) {
-        await updateTaller(editandoId, formData);
+        await updateRubro(editandoId, formData);
       } else {
-        await createTaller(formData);
+        await createRubro(formData);
       }
       cerrarModal();
-      fetchTalleres();
+      fetchRubros();
       alerta(
-        editandoId ? "El taller se actualizó correctamente." : "El taller se creó correctamente.",
+        editandoId ? "El rubro se actualizó correctamente." : "El rubro se creó correctamente.",
         { tipo: "exito" }
       );
     } catch (err) {
       console.error(err);
-      alerta(err.response?.data?.message || "No se pudo guardar el taller.", { tipo: "error" });
+      alerta(err.response?.data?.message || "No se pudo guardar el rubro.", { tipo: "error" });
     } finally {
       setGuardando(false);
     }
   };
 
-  const handleEliminar = async (taller) => {
-    const ok = await confirmar(`¿Eliminar el taller "${taller.nombre}"? Esta acción no se puede deshacer.`, {
+  const handleEliminar = async (rubro) => {
+    const ok = await confirmar(`¿Eliminar el rubro "${rubro.nombre}"? Esta acción no se puede deshacer.`, {
       textoConfirmar: "Eliminar",
     });
     if (!ok) return;
     try {
-      await deleteTaller(taller.id_taller);
-      fetchTalleres();
-      alerta("El taller se eliminó correctamente.", { tipo: "exito" });
+      await deleteRubro(rubro.id_rubro);
+      fetchRubros();
+      alerta("El rubro se eliminó correctamente.", { tipo: "exito" });
     } catch (err) {
       console.error(err);
-      alerta(err.response?.data?.message || "No se pudo eliminar el taller.", { tipo: "error" });
+      alerta(err.response?.data?.message || "No se pudo eliminar el rubro.", { tipo: "error" });
     }
   };
 
@@ -176,10 +176,10 @@ const Inicio = () => {
       <section className="hero-section">
         <div className="hero-content">
           <h1 className="hero-title">CASA MAESTRA</h1>
-          <p className="hero-subtitle">Explora talleres, modificaciones corporales y más</p>
+          <p className="hero-subtitle">Explora rubros, modificaciones corporales y más</p>
           <div className="hero-buttons">
             <button className="hero-btn" onClick={() => navigate("/residentes")}>
-              Conoce a nuestros artistas
+              Conoce a nuestros residentes
             </button>
           </div>
         </div>
@@ -187,45 +187,45 @@ const Inicio = () => {
 
       <section className="categories-section">
         {puedeGestionar && (
-          <div className="talleres-toolbar">
-            <button className="talleres-create-btn" onClick={abrirCrear}>
-              + Crear taller
+          <div className="rubros-toolbar">
+            <button className="rubros-create-btn" onClick={abrirCrear}>
+              + Crear rubro
             </button>
           </div>
         )}
 
-        {loading && <p className="empty-categories">Cargando talleres...</p>}
+        {loading && <p className="empty-categories">Cargando rubros...</p>}
         {!loading && error && <p className="empty-categories estado-error">{error}</p>}
 
-        {!loading && !error && talleres.length === 0 && (
+        {!loading && !error && rubros.length === 0 && (
           <div className="empty-categories">
             <p>
               {puedeGestionar
-                ? "Todavía no hay talleres. Crea el primero con el botón de arriba."
-                : "Próximamente nuevos talleres disponibles. ¡Mantente atento!"}
+                ? "Todavía no hay rubros. Crea el primero con el botón de arriba."
+                : "Próximamente nuevos rubros disponibles. ¡Mantente atento!"}
             </p>
           </div>
         )}
 
-        {!loading && !error && talleres.length > 0 && (
+        {!loading && !error && rubros.length > 0 && (
           <div className="categories-grid">
-            {talleres.map((taller) => {
-              const imagen = getImagenUrl(taller.imagen);
+            {rubros.map((rubro) => {
+              const imagen = getImagenUrl(rubro.imagen);
               return (
-                <div className="category-card" key={taller.id_taller}>
-                  <Link to={`/talleres/${taller.id_taller}`} className="category-link">
+                <div className="category-card" key={rubro.id_rubro}>
+                  <Link to={`/rubros/${rubro.id_rubro}`} className="category-link">
                     <div className="category-img-wrapper">
-                      {imagen && <img src={imagen} alt={taller.nombre} className="category-img" />}
+                      {imagen && <img src={imagen} alt={rubro.nombre} className="category-img" />}
                     </div>
-                    <h3 className="category-title">{taller.nombre}</h3>
+                    <h3 className="category-title">{rubro.nombre}</h3>
                   </Link>
 
                   {puedeGestionar && (
                     <div className="category-admin-actions">
-                      <button onClick={() => abrirEditar(taller)}>
+                      <button onClick={() => abrirEditar(rubro)}>
                         <Icono icon={Pencil} size={16} /> Editar
                       </button>
-                      <button className="danger" onClick={() => handleEliminar(taller)}>
+                      <button className="danger" onClick={() => handleEliminar(rubro)}>
                         <Icono icon={Trash2} size={16} /> Eliminar
                       </button>
                     </div>
@@ -242,7 +242,7 @@ const Inicio = () => {
       {modalAbierto && (
         <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && cerrarModal()}>
           <div className="modal-box">
-            <h2>{editandoId ? "Editar taller" : "Crear taller"}</h2>
+            <h2>{editandoId ? "Editar rubro" : "Crear rubro"}</h2>
             <form onSubmit={handleGuardar}>
               <div className="form-group">
                 <label>Nombre</label>
@@ -264,7 +264,7 @@ const Inicio = () => {
                   onChange={handleFormChange}
                   maxLength={1500}
                   rows={5}
-                  placeholder="Cuenta en qué consiste el taller"
+                  placeholder="Cuenta en qué consiste el rubro"
                 />
               </div>
 

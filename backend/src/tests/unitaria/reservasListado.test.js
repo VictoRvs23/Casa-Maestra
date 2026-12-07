@@ -6,7 +6,7 @@ import indexRoutes from "../../routes/index.routes.js";
 import { AppDataSource } from "../../config/configDb.js";
 import { JWT_SECRET } from "../../config/configEnv.js";
 import UsuarioEntity from "../../entities/usuario.entity.js";
-import { createEstudio0 } from "../../config/InitEstudio0.js";
+import { createTaller0 } from "../../config/InitTaller0.js";
 import { ahoraEnChile, diaSemanaDe } from "../../helpers/horarios.helper.js";
 
 const app = express();
@@ -23,13 +23,13 @@ const lunesLejano = () => {
 const firmar = (u, rol) =>
   jwt.sign({ id_usuario: u.id_usuario, email: u.email, nombre: u.nombre, rol }, JWT_SECRET, { expiresIn: "1h" });
 
-describe("Listado de reservas del Estudio 0 - Pruebas de Integración", () => {
+describe("Listado de reservas del Taller 0 - Pruebas de Integración", () => {
   let tokenCliente;
   let tokenFundador;
 
   beforeAll(async () => {
     if (!AppDataSource.isInitialized) await AppDataSource.initialize();
-    await createEstudio0();
+    await createTaller0();
 
     const repo = AppDataSource.getRepository(UsuarioEntity);
     const cliente = await repo.save({
@@ -54,7 +54,7 @@ describe("Listado de reservas del Estudio 0 - Pruebas de Integración", () => {
     tokenFundador = firmar(fundador, "Fundador/a");
 
     await request(app)
-      .post("/api/estudio0/reservas")
+      .post("/api/taller0/reservas")
       .set("Authorization", `Bearer ${tokenCliente}`)
       .send({ fecha: lunesLejano(), hora_inicio: "17:00", hora_fin: "18:00" });
   });

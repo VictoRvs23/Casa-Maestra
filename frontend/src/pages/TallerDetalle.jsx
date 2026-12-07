@@ -4,24 +4,24 @@ import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
-import { getEstudio, getImagenUrl } from "../services/estudio.services.js";
+import { getTaller, getImagenUrl } from "../services/taller.services.js";
 import { getDisponibilidadArriendos, crearArriendo } from "../services/arriendo.services.js";
 import { User, Ruler, CircleCheck, CircleX, ArrowLeft } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
 import useSwitchModulo from "../hooks/useSwitchModulo.js";
-import { nombreMes, mesCorto, mesNombreLargo, sumarMeses, plata } from "../constants//meses.js";
-import "../styles/Estudio.css";
-import "../styles/EstudioDetalle.css";
+import { nombreMes, mesCorto, mesNombreLargo, sumarMeses, plata } from "../constants/meses.js";
+import "../styles/Taller.css";
+import "../styles/TallerDetalle.css";
 
-export default function EstudioDetalle() {
-  const { id_estudio } = useParams();
+export default function TallerDetalle() {
+  const { id_taller } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
   const { alerta } = useAlerta();
   const puedeGestionar = user?.rol === "Fundador/a" || user?.rol === "Admin";
   const { cargado: switchesCargados, talleresHabilitado } = useSwitchModulo();
 
-  const [estudio, setEstudio] = useState(null);
+  const [taller, setTaller] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -34,9 +34,9 @@ export default function EstudioDetalle() {
     let activo = true;
     setLoading(true);
     setError(null);
-    getEstudio(id_estudio)
+    getTaller(id_taller)
       .then((data) => {
-        if (activo) setEstudio(data);
+        if (activo) setTaller(data);
       })
       .catch((err) => {
         console.error(err);
@@ -50,7 +50,7 @@ export default function EstudioDetalle() {
     return () => {
       activo = false;
     };
-  }, [id_estudio]);
+  }, [id_taller]);
 
   const fetchDisponibilidad = useCallback(async () => {
     try {
@@ -65,7 +65,7 @@ export default function EstudioDetalle() {
     fetchDisponibilidad();
   }, [fetchDisponibilidad]);
 
-  const idNum = estudio?.id_estudio;
+  const idNum = taller?.id_taller;
 
   const libres = useMemo(() => {
     if (!disp || idNum == null) return [];
@@ -108,13 +108,13 @@ export default function EstudioDetalle() {
     setEnviandoArriendo(true);
     try {
       await crearArriendo({
-        id_estudio: estudio.id_estudio,
+        id_taller: taller.id_taller,
         mes_inicio: arriendoForm.mes_inicio,
         meses: Number(arriendoForm.meses),
       });
       setArrendando(false);
       alerta(
-        `Tu arriendo de ${estudio.nombre} quedó confirmado desde ${nombreMes(arriendoForm.mes_inicio)}.`,
+        `Tu arriendo de ${taller.nombre} quedó confirmado desde ${nombreMes(arriendoForm.mes_inicio)}.`,
         { tipo: "exito", titulo: "Arriendo confirmado" }
       );
     } catch (err) {
@@ -127,19 +127,19 @@ export default function EstudioDetalle() {
   };
 
   const resumenArriendo = useMemo(() => {
-    if (!arrendando || !estudio || !arriendoForm.mes_inicio) return null;
+    if (!arrendando || !taller || !arriendoForm.mes_inicio) return null;
     const n = Number(arriendoForm.meses);
     return {
       desde: mesNombreLargo(arriendoForm.mes_inicio),
       hasta: mesNombreLargo(sumarMeses(arriendoForm.mes_inicio, n - 1)),
-      total: estudio.precio * n,
+      total: taller.precio * n,
       max: maxMesesDesde(arriendoForm.mes_inicio),
     };
-  }, [arrendando, estudio, arriendoForm, maxMesesDesde]);
+  }, [arrendando, taller, arriendoForm, maxMesesDesde]);
 
   if (switchesCargados && !talleresHabilitado && !puedeGestionar) {
     return (
-      <div className="estudios-page">
+      <div className="talleres-page">
         <Navbar />
         <div className="modulo-deshabilitado" role="status">
           <h1>Talleres</h1>
@@ -150,9 +150,9 @@ export default function EstudioDetalle() {
     );
   }
 
-  const textoDisp = !estudio
+  const textoDisp = !taller
     ? ""
-    : !estudio.disponible
+    : !taller.disponible
       ? "No disponible por ahora"
       : !disp
         ? ""
@@ -163,7 +163,7 @@ export default function EstudioDetalle() {
             : `Libre desde ${nombreMes(libres[0])}`;
 
   return (
-    <div className="estudios-page">
+    <div className="talleres-page">
       <Navbar />
 
       <div className="detalle-esquina">
@@ -178,42 +178,42 @@ export default function EstudioDetalle() {
         </button>
       </div>
 
-      <div className="estudios-wrap detalle-wrap">
+      <div className="talleres-wrap detalle-wrap">
 
         {loading && <p className="estado-msg">Cargando taller...</p>}
         {!loading && error && <p className="estado-msg estado-error">{error}</p>}
 
-        {!loading && !error && estudio && (
-          <article className="estudio-card detalle-card">
+        {!loading && !error && taller && (
+          <article className="taller-card detalle-card">
             <div
-              className="estudio-img detalle-img"
-              style={estudio.imagen ? { backgroundImage: `url(${getImagenUrl(estudio.imagen)})` } : undefined}
+              className="taller-img detalle-img"
+              style={taller.imagen ? { backgroundImage: `url(${getImagenUrl(taller.imagen)})` } : undefined}
             >
-              <span className={`estado-icono ${estudio.disponible ? "libre" : "ocupado"}`}>
-                {estudio.disponible ? <Icono icon={CircleCheck} size={22} /> : <Icono icon={CircleX} size={22} />}
+              <span className={`estado-icono ${taller.disponible ? "libre" : "ocupado"}`}>
+                {taller.disponible ? <Icono icon={CircleCheck} size={22} /> : <Icono icon={CircleX} size={22} />}
               </span>
             </div>
 
-            <div className="estudio-info detalle-info">
-              <h1 className="detalle-titulo">{estudio.nombre}</h1>
+            <div className="taller-info detalle-info">
+              <h1 className="detalle-titulo">{taller.nombre}</h1>
 
-              <p className="estudio-h-desc">
-                {estudio.descripcion || "Espacio de trabajo para arriendo mensual."}
+              <p className="taller-h-desc">
+                {taller.descripcion || "Espacio de trabajo para arriendo mensual."}
               </p>
 
-              <div className="estudio-h-datos">
+              <div className="taller-h-datos">
                 <p>
-                  <span className="ico"><Icono icon={User} size={18} /></span> {estudio.capacidad} Personas
+                  <span className="ico"><Icono icon={User} size={18} /></span> {taller.capacidad} Personas
                 </p>
                 <p>
-                  <span className="ico"><Icono icon={Ruler} size={18} /></span> {estudio.ancho_metros} x {estudio.largo_metros} metros
-                  {" "}({(estudio.ancho_metros * estudio.largo_metros).toFixed(0)} m²)
+                  <span className="ico"><Icono icon={Ruler} size={18} /></span> {taller.ancho_metros} x {taller.largo_metros} metros
+                  {" "}({(taller.ancho_metros * taller.largo_metros).toFixed(0)} m²)
                 </p>
               </div>
 
-              {disp && estudio.disponible && (
-                <div className="estudio-meses">
-                  <span className="estudio-meses-titulo">{textoDisp}</span>
+              {disp && taller.disponible && (
+                <div className="taller-meses">
+                  <span className="taller-meses-titulo">{textoDisp}</span>
                   <ul aria-label="Disponibilidad de los próximos meses">
                     {disp.meses.map((m) => (
                       <li
@@ -228,15 +228,15 @@ export default function EstudioDetalle() {
                 </div>
               )}
 
-              {(!disp || !estudio.disponible) && textoDisp && (
-                <p className="estudio-meses-titulo">{textoDisp}</p>
+              {(!disp || !taller.disponible) && textoDisp && (
+                <p className="taller-meses-titulo">{textoDisp}</p>
               )}
 
-              <div className="estudio-footer">
-                <span className="estudio-precio">{plata(estudio.precio)} / mensuales</span>
+              <div className="taller-footer">
+                <span className="taller-precio">{plata(taller.precio)} / mensuales</span>
                 <button
                   className="reservar-btn"
-                  disabled={!estudio.disponible || (disp && libres.length === 0)}
+                  disabled={!taller.disponible || (disp && libres.length === 0)}
                   onClick={handleReservar}
                 >
                   {user ? "Arrendar" : "Inicia sesión para arrendar"}
@@ -252,7 +252,7 @@ export default function EstudioDetalle() {
       {arrendando && resumenArriendo && (
         <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && setArrendando(false)}>
           <div className="modal-box">
-            <h2>Arrendar {estudio.nombre}</h2>
+            <h2>Arrendar {taller.nombre}</h2>
             <form onSubmit={confirmarArriendo}>
               <div className="form-row">
                 <div className="form-group">
@@ -288,7 +288,7 @@ export default function EstudioDetalle() {
                     : <>Desde <b>{resumenArriendo.desde}</b> hasta <b>{resumenArriendo.hasta}</b></>}
                 </p>
                 <p className="arriendo-total">
-                  {plata(estudio.precio)} x {arriendoForm.meses} = <b>{plata(resumenArriendo.total)}</b>
+                  {plata(taller.precio)} x {arriendoForm.meses} = <b>{plata(resumenArriendo.total)}</b>
                 </p>
                 <small>
                   Los meses se arriendan completos. La confirmación es inmediata si siguen libres. El pago se

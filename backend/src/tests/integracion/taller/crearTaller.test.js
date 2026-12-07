@@ -16,8 +16,8 @@ const crearToken = (rol) =>
 const tokenAdmin = crearToken("Admin");
 const tokenCliente = crearToken("Cliente");
 
-const estudioValido = {
-  nombre: "Estudio de prueba",
+const tallerValido = {
+  nombre: "Taller de prueba",
   descripcion: "Creado por una prueba de integración",
   tipo_arriendo: "mensual",
   capacidad: "2",
@@ -26,14 +26,14 @@ const estudioValido = {
   precio: "100000",
 };
 
-const postEstudio = (token, campos) => {
-  const req = request(app).post("/api/estudios");
+const postTaller = (token, campos) => {
+  const req = request(app).post("/api/talleres");
   if (token) req.set("Authorization", `Bearer ${token}`);
   Object.entries(campos).forEach(([k, v]) => req.field(k, v));
   return req;
 };
 
-describe("POST /api/estudios - Pruebas de Integración", () => {
+describe("POST /api/talleres - Pruebas de Integración", () => {
   let idCreado;
 
   beforeAll(async () => {
@@ -45,7 +45,7 @@ describe("POST /api/estudios - Pruebas de Integración", () => {
   afterAll(async () => {
     if (idCreado) {
       await request(app)
-        .delete(`/api/estudios/${idCreado}`)
+        .delete(`/api/talleres/${idCreado}`)
         .set("Authorization", `Bearer ${tokenAdmin}`);
     }
     if (AppDataSource.isInitialized) {
@@ -54,14 +54,14 @@ describe("POST /api/estudios - Pruebas de Integración", () => {
   });
 
   it("debe responder 401 si no se envía token", async () => {
-    const response = await postEstudio(null, estudioValido);
+    const response = await postTaller(null, tallerValido);
 
     // Expectativa 1
     expect(response.statusCode).toBe(401);
   });
 
   it("debe responder 403 si el rol no es Admin ni Fundador/a", async () => {
-    const response = await postEstudio(tokenCliente, estudioValido);
+    const response = await postTaller(tokenCliente, tallerValido);
 
     // Expectativa 2
     expect(response.statusCode).toBe(403);
@@ -69,8 +69,8 @@ describe("POST /api/estudios - Pruebas de Integración", () => {
     expect(response.body.message).toContain("Fundador/a o Admin");
   });
 
-  it("debe responder 400 si los datos del estudio son inválidos", async () => {
-    const response = await postEstudio(tokenAdmin, { ...estudioValido, tipo_arriendo: "semanal" });
+  it("debe responder 400 si los datos del taller son inválidos", async () => {
+    const response = await postTaller(tokenAdmin, { ...tallerValido, tipo_arriendo: "semanal" });
 
     // Expectativa 4
     expect(response.statusCode).toBe(400);
@@ -78,15 +78,15 @@ describe("POST /api/estudios - Pruebas de Integración", () => {
     expect(response.body.message).toBe("El tipo de arriendo debe ser 'mensual' o 'por_hora'.");
   });
 
-  it("debe crear el estudio con status 201 cuando un Admin envía datos válidos", async () => {
-    const response = await postEstudio(tokenAdmin, estudioValido);
-    idCreado = response.body.estudio?.id_estudio;
+  it("debe crear el taller con status 201 cuando un Admin envía datos válidos", async () => {
+    const response = await postTaller(tokenAdmin, tallerValido);
+    idCreado = response.body.taller?.id_taller;
 
     // Expectativa 6
     expect(response.statusCode).toBe(201);
     // Expectativa 7
-    expect(response.body.estudio).toHaveProperty("id_estudio");
+    expect(response.body.taller).toHaveProperty("id_taller");
     // Expectativa 8
-    expect(response.body.estudio.nombre).toBe("Estudio de prueba");
+    expect(response.body.taller.nombre).toBe("Taller de prueba");
   });
 });

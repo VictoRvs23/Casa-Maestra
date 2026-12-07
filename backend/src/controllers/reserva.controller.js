@@ -7,14 +7,14 @@ import {
     ListadoReservasQueryValidation,
 } from "../validations/reserva.validation.js";
 
-export const getEstudio0 = async (req, res) => {
+export const getTaller0 = async (req, res) => {
     try {
-        const estudio = await reservaService.getEstudio0Service();
-        res.status(200).json(estudio);
+        const taller = await reservaService.getTaller0Service();
+        res.status(200).json(taller);
     } catch (error) {
         if (error.status) return res.status(error.status).json({ message: error.message });
-        console.error("Error en getEstudio0:", error);
-        res.status(500).json({ message: "Error interno al obtener el Estudio 0" });
+        console.error("Error en getTaller0:", error);
+        res.status(500).json({ message: "Error interno al obtener el Taller 0" });
     }
 };
 

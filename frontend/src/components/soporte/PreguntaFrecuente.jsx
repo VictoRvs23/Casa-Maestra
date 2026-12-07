@@ -221,7 +221,7 @@ export default function PreguntasFrecuentes({ puedeGestionar = false }) {
                   onChange={handleFormChange}
                   maxLength={200}
                   minLength={5}
-                  placeholder="Ej: ¿Cómo reservo un estudio?"
+                  placeholder="Ej: ¿Cómo reservo un taller?"
                   required
                 />
               </div>

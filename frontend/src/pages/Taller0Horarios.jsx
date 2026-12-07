@@ -5,9 +5,9 @@ import Footer from "../components/Footer.jsx";
 import Icono from "../components/Icono.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
-import { getEstudio0, getAgenda, updateAgenda } from "../services/estudio0.services.js";
-import { ArrowLeft } from "@sketchicon/lucide";
-import "../styles/Estudio0.css";
+import { getTaller0, getAgenda, updateAgenda } from "../services/taller0.services.js";
+import { ArrowLeft, Trash2 } from "@sketchicon/lucide";
+import "../styles/Taller0.css";
 
 const GESTORES = ["Admin", "Fundador/a"];
 
@@ -45,12 +45,12 @@ const errorDelDia = (bloques) => {
   return null;
 };
 
-export default function Estudio0Horarios() {
+export default function Taller0Horarios() {
   const { user, loading: cargandoSesion } = useAuth();
   const { alerta } = useAlerta();
   const navigate = useNavigate();
 
-  const [estudio, setEstudio] = useState(null);
+  const [taller, setTaller] = useState(null);
   const [porDia, setPorDia] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -62,9 +62,9 @@ export default function Estudio0Horarios() {
     if (cargandoSesion || !esGestor) return;
     (async () => {
       try {
-        const e = await getEstudio0();
-        setEstudio(e);
-        setPorDia(agruparPorDia(await getAgenda(e.id_estudio)));
+        const e = await getTaller0();
+        setTaller(e);
+        setPorDia(agruparPorDia(await getAgenda(e.id_taller)));
       } catch (err) {
         console.error(err);
         setError(err.response?.data?.message || "No se pudo cargar el horario.");
@@ -120,7 +120,7 @@ export default function Estudio0Horarios() {
 
     setGuardando(true);
     try {
-      await updateAgenda(estudio.id_estudio, bloques);
+      await updateAgenda(taller.id_taller, bloques);
       alerta("El horario se guardó correctamente.", { tipo: "exito" });
     } catch (err) {
       console.error(err);
@@ -200,13 +200,11 @@ export default function Estudio0Horarios() {
                               ))}
                             </select>
                             <small>{Math.max(0, hh(b.hora_fin) - hh(b.hora_inicio))} h</small>
-                            <button type="button" className="e0-quitar" onClick={() => quitarBloque(d.valor, i)} aria-label={`Quitar bloque de ${d.nombre}`}>
-                              ✕
-                            </button>
+                            <button type="button" className="e0-quitar" onClick={() => quitarBloque(d.valor, i)} aria-label={`Quitar bloque de ${d.nombre}`}><Icono icon={Trash2} size={16} /></button>
                           </div>
                         ))}
                         <button type="button" className="e0-mas" onClick={() => agregarBloque(d.valor)}>
-                          + bloque
+                          + Otro bloque
                         </button>
                       </div>
                     )}
