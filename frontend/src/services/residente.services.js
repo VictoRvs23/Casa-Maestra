@@ -45,3 +45,22 @@ export const getCuentasDisponibles = async (id_residente) => {
   const { data } = await api.get("/residentes/cuentas-disponibles", { params });
   return data;
 };
+
+export const getMiTarjeta = async () => {
+  const { data } = await api.get("/residentes/mi-tarjeta");
+  return data;
+};
+
+export const subirImagenTarjeta = async (archivo) => {
+  const formData = new FormData();
+  formData.append("imagen", archivo);
+  const { data } = await api.put("/residentes/mi-tarjeta/imagen", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return data.residente;
+};
+
+export const quitarImagenTarjeta = async () => {
+  const { data } = await api.delete("/residentes/mi-tarjeta/imagen");
+  return data.residente;
+};
