@@ -122,7 +122,6 @@ export const ActualizarPaginaValidation = Joi.object({
     }),
     portada: urlImagen.allow(null),
     foto: urlImagen.allow(null),
-    imagen_tarjeta: urlImagen.allow(null),
     bloques: Joi.array()
         .items(Joi.alternatives().try(bloqueTexto, bloqueImagen, bloqueGaleria, bloqueSeparador, bloqueRedes, bloqueVideo))
         .max(MAX_BLOQUES)
