@@ -1,7 +1,7 @@
 import { AppDataSource } from "../config/configDb.js";
 import UsuarioEntity from "../entities/usuario.entity.js";
 import bcrypt from "bcrypt";
-import { ILike } from "typeorm";
+import { ILike, In } from "typeorm";
 import { sincronizarTarjetaConRol, ocultarTarjetaDeUsuario } from "./tarjeta.services.js";
 import { notificarCambioContrasena, notificarCambioCorreo, notificarCambioRol } from "./notificacion.eventos.js";
 
@@ -26,6 +26,26 @@ export const getUsuarioService = async (id_usuario) => {
 
     if (!usuario) throw { status: 404, message: "Usuario no encontrado" };
     return usuario;
+};
+
+const ROLES_GESTION = ["Admin", "Fundador/a"];
+
+export const validarCambioRolService = async (id_objetivo, rolNuevo, id_solicitante) => {
+    const objetivo = await usuarioRepository.findOneBy({ id_usuario: parseInt(id_objetivo) });
+    if (!objetivo) throw { status: 404, message: "Usuario no encontrado" };
+
+    if (objetivo.rol === rolNuevo) return;
+
+    if (String(objetivo.id_usuario) === String(id_solicitante)) {
+        throw { status: 403, message: "No puedes cambiar tu propio rol." };
+    }
+
+    if (ROLES_GESTION.includes(objetivo.rol) && !ROLES_GESTION.includes(rolNuevo)) {
+        const gestores = await usuarioRepository.count({ where: { rol: In(ROLES_GESTION) } });
+        if (gestores <= 1) {
+            throw { status: 409, message: "Debe quedar al menos un Admin o Fundador/a en el sistema." };
+        }
+    }
 };
 
 export const getUsuariosService = async (query) => {

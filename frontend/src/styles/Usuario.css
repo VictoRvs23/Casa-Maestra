@@ -309,3 +309,117 @@ table.usuarios-table tbody td.celda-email {
   table.usuarios-table { min-width: 640px; }
   .filter-popover { width: min(280px, calc(100vw - 2rem)); }
 }
+
+.usuario-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: -0.3rem 0 1.3rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--beige-claro);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  color: var(--cafe-oscuro);
+  overflow-wrap: anywhere;
+}
+
+.usuario-resumen strong {
+  font-size: 0.98rem;
+  color: var(--cafe-oscuro);
+}
+
+.rol-combo {
+  position: relative;
+}
+
+.rol-combo-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0.9rem;
+  border: 2px solid var(--cafe);
+  border-radius: 14px 12px 15px 13px / 13px 15px 12px 14px;
+  background: var(--papel-claro);
+  color: var(--cafe-oscuro);
+  font-family: var(--fuente-texto);
+  cursor: pointer;
+}
+
+.rol-combo-btn:focus-visible {
+  outline: 3px solid var(--negro);
+  outline-offset: 2px;
+}
+
+.rol-combo.deshabilitado .rol-combo-btn {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rol-combo-flecha {
+  display: inline-flex;
+  color: var(--cafe);
+}
+
+.rol-combo-lista {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--papel-claro);
+  border: 2px solid var(--cafe);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--cafe);
+}
+
+.rol-combo-op {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.rol-combo-op.activo {
+  background: var(--beige-claro);
+}
+
+.rol-combo-marca {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cafe);
+}
+
+.usuario-reset {
+  width: 100%;
+}
+
+.usuario-resumen ~ form .modal-field {
+  margin-bottom: 1.4rem;
+}
+
+.usuario-resumen ~ form .modal-field > label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.usuario-resumen ~ form .modal-ayuda {
+  margin: 0.6rem 0 0;
+  line-height: 1.45;
+}
+
+.usuario-resumen ~ form .modal-actions {
+  margin-top: 1.8rem;
+}
+
+.usuario-reset:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

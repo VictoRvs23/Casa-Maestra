@@ -35,7 +35,7 @@ export const createUsuario = async (req, res) => {
         if (error.status) return res.status(error.status).json({ message: error.message });
 
         if ((error.code || error.driverError?.code) === "23505") {
-            return res.status(409).json({ message: "El correo, el nombre de usuario o el teléfono ya está en uso." });
+            return res.status(409).json({ message: "El correo o el nombre de usuario ya está en uso." });
         }
 
         console.error("Error en createUsuario:", error);
@@ -45,9 +45,23 @@ export const createUsuario = async (req, res) => {
 
 export const updateUsuario = async (req, res) => {
     try {
-        const data = { ...req.body };
-        
-        if (!["Admin", "Fundador/a"].includes(req.usuario.rol)) delete data.rol;
+        let data = { ...req.body };
+
+        const esGestor = ["Admin", "Fundador/a"].includes(req.usuario.rol);
+        const esPropio = String(req.usuario.id_usuario) === String(req.params.id_usuario);
+
+        if (!esGestor) delete data.rol;
+
+        if (esGestor && !esPropio) {
+            data = data.rol !== undefined ? { rol: data.rol } : {};
+            if (Object.keys(data).length === 0) {
+                return res.status(400).json({ message: "Desde aquí solo se puede cambiar el rol." });
+            }
+        }
+
+        if (data.rol !== undefined) {
+            await usuarioService.validarCambioRolService(req.params.id_usuario, data.rol, req.usuario.id_usuario);
+        }
 
         const usuario = await usuarioService.updateUsuarioService(req.params.id_usuario, data);
         res.status(200).json({ message: "Usuario actualizado", usuario });
@@ -57,7 +71,7 @@ export const updateUsuario = async (req, res) => {
         if (error.status) return res.status(error.status).json({ message: error.message });
 
         if ((error.code || error.driverError?.code) === "23505") {
-            return res.status(409).json({ message: "El correo, el nombre de usuario o el teléfono ya está en uso." });
+            return res.status(409).json({ message: "El correo o el nombre de usuario ya está en uso." });
         }
 
         console.error("Error en updateUsuario:", error);
