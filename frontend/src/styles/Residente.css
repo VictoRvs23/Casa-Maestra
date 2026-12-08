@@ -101,11 +101,18 @@
   color: var(--cafe-oscuro);
 }
 
-.residente-ver-btn {
-  flex-shrink: 0;
-  text-decoration: none;
-  padding: 0.45rem 1.3rem;
-  font-size: 0.82rem;
+.residente-clicable {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.residente-clicable:hover {
+  transform: translateY(-3px);
+}
+
+.residente-clicable:focus-visible {
+  outline: 3px solid var(--cafe-oscuro);
+  outline-offset: 4px;
 }
 
 .residente-admin-actions {
@@ -194,7 +201,7 @@
   background: #5e3b22;
 }
 
-.residente-editar-img:focus-within {
+.residente-editar-img:has(input:focus-visible) {
   outline: 3px solid #3b2a1a;
   outline-offset: 2px;
 }
