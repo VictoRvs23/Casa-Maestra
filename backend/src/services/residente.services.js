@@ -36,7 +36,7 @@ const conDatosDePagina = async (residentes) => {
         return {
             ...publico,
             publicada: Boolean(pagina?.publicada),
-            imagen: pagina?.foto || r.imagen || null,
+            imagen: r.imagen || pagina?.foto || null,
         };
     });
 };
