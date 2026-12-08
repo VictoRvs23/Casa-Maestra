@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import { useAuth } from "../context/AuthContext";
@@ -27,6 +27,7 @@ const estadoDe = (r) => {
 
 export default function Residente() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const { alerta, confirmar } = useAlerta();
   const puedeGestionar = user?.rol === "Fundador/a" || user?.rol === "Admin";
   const esResidente = user?.rol === "Residente";
@@ -187,8 +188,27 @@ export default function Residente() {
         <div className="residentes-grid">
           {!loading && !error && residentes.map((residente) => {
             const estado = puedeGestionar ? estadoDe(residente) : null;
+            const verPagina = () => navigate(`/residentes/${residente.slug}`);
+            const clicable = !estado;
             return (
-              <div className={`residente-card ${estado ? "no-visible" : ""}`} key={residente.id_residente}>
+              <div
+                className={`residente-card ${estado ? "no-visible" : "residente-clicable"}`}
+                key={residente.id_residente}
+                {...(clicable && {
+                  role: "link",
+                  tabIndex: 0,
+                  "aria-label": `Ver la página de ${residente.nombre}`,
+                  onClick: (e) => {
+                    if (!e.target.closest("button, a, label, input")) verPagina();
+                  },
+                  onKeyDown: (e) => {
+                    if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      verPagina();
+                    }
+                  },
+                })}
+              >
                 <div
                   className="residente-img"
                   style={residente.imagen ? { backgroundImage: `url(${getImagenUrl(residente.imagen)})` } : undefined}
@@ -217,11 +237,6 @@ export default function Residente() {
                       <h3 className="residente-nombre">{residente.nombre}</h3>
                       {residente.descripcion && <p className="residente-descripcion">{residente.descripcion}</p>}
                     </div>
-                    {!estado && (
-                      <Link to={`/residentes/${residente.slug}`} className="residente-ver-btn">
-                        Ver
-                      </Link>
-                    )}
                   </div>
 
                   {puedeGestionar && (
