@@ -9,7 +9,6 @@ import {
   getImagenUrl,
   getMiTarjeta,
   subirImagenTarjeta,
-  quitarImagenTarjeta,
 } from "../services/residente.services.js";
 import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
 import { Pencil, Eye, EyeOff } from "@sketchicon/lucide";
@@ -105,20 +104,6 @@ export default function Residente() {
     }
   };
 
-  const handleQuitarImagen = async () => {
-    const ok = await confirmar("Tu tarjeta volverá a usar la foto de tu página. ¿Continuar?", {
-      textoConfirmar: "Continuar",
-    });
-    if (!ok) return;
-    try {
-      setMiTarjeta(await quitarImagenTarjeta());
-      fetchResidentes();
-    } catch (err) {
-      console.error(err);
-      alerta(err.response?.data?.message || "No se pudo quitar la foto.", { tipo: "error" });
-    }
-  };
-
   const esMiTarjeta = (residente) => esResidente && residente.id_residente === miTarjeta?.id_residente;
 
   const abrirEditar = (residente) => {
@@ -187,38 +172,6 @@ export default function Residente() {
             Las tarjetas se crean solas cuando una cuenta recibe el rol Residente. Cada artista elige su nombre y su
             descripción desde «Mi página» y la publica. Aquí puedes corregirlas u ocultarlas.
           </p>
-        )}
-
-        {esResidente && miTarjeta && (
-          <div className="mi-tarjeta-aviso" role="note">
-            {miTarjeta.imagen_propia ? (
-              <>
-                <p>
-                  <strong>Tu tarjeta ya tiene su propia foto.</strong>
-                  Puedes cambiarla cuando quieras con el lápiz de tu tarjeta.
-                </p>
-                <button type="button" className="mi-tarjeta-boton" onClick={handleQuitarImagen}>
-                  Usar la de mi página
-                </button>
-              </>
-            ) : (
-              <>
-                <p>
-                  <strong>Tu tarjeta usa la foto de tu página y puede verse deformada.</strong>
-                  Sube una imagen horizontal solo para tu tarjeta con el lápiz de tu tarjeta o con este botón.
-                </p>
-                <label className="mi-tarjeta-boton">
-                  {subiendoImagen ? "Subiendo..." : "Subir foto de tarjeta"}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    disabled={subiendoImagen}
-                    onChange={handleCambiarImagen}
-                  />
-                </label>
-              </>
-            )}
-          </div>
         )}
 
         {loading && <p className="estado-msg">Cargando residentes...</p>}
