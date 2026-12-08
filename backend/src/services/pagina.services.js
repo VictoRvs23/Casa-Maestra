@@ -112,7 +112,7 @@ export const updateMiPaginaService = async (id_usuario, data) => {
     const residente = await getResidenteDeUsuario(id_usuario);
     const pagina = await getOCrearPagina(residente);
 
-    const { nombre, descripcion, imagen_tarjeta, ...cambiosPagina } = data;
+    const { nombre, descripcion, ...cambiosPagina } = data;
 
     const resultado = { ...pagina, ...cambiosPagina };
     const despues = urlsDePagina(resultado);
@@ -121,17 +121,12 @@ export const updateMiPaginaService = async (id_usuario, data) => {
     if (despues.some((url) => !url.startsWith(prefijoPropio))) {
         throw { status: 400, message: "Una de las imágenes no pertenece a tu cuenta." };
     }
-    if (imagen_tarjeta && !imagen_tarjeta.startsWith(prefijoPropio)) {
-        throw { status: 400, message: "La imagen de la tarjeta no pertenece a tu cuenta." };
-    }
 
     const cambiosTarjeta = {};
     if (nombre !== undefined) Object.assign(cambiosTarjeta, await cambiosPorNombre(residente, nombre));
     if (descripcion !== undefined) cambiosTarjeta.descripcion = String(descripcion).trim() || null;
 
-    if (imagen_tarjeta !== undefined) {
-        cambiosTarjeta.imagen = imagen_tarjeta || null;
-    } else if ("foto" in cambiosPagina && residente.imagen === pagina.foto) {
+    if ("foto" in cambiosPagina && residente.imagen && residente.imagen === pagina.foto) {
         if (cambiosPagina.foto) {
             cambiosTarjeta.imagen = null;
         } else {
@@ -150,8 +145,7 @@ export const updateMiPaginaService = async (id_usuario, data) => {
         }
     }
 
-    const antes = [...urlsDePagina(pagina), residente.imagen].filter(Boolean);
-    const imagenFinal = "imagen" in cambiosTarjeta ? cambiosTarjeta.imagen : residente.imagen;
+    const antes = urlsDePagina(pagina);
 
     if (Object.keys(cambiosTarjeta).length > 0) {
         await residenteRepository.update(residente.id_residente, cambiosTarjeta);
@@ -160,16 +154,13 @@ export const updateMiPaginaService = async (id_usuario, data) => {
     Object.assign(pagina, cambiosPagina);
     const guardada = await paginaRepository.save(pagina);
 
-    antes.filter((url) => !despues.includes(url) && url !== imagenFinal).forEach(borrarImagenLocal);
+    antes.filter((url) => !despues.includes(url)).forEach(borrarImagenLocal);
 
     const residenteActual = await residenteRepository.findOneBy({ id_residente: residente.id_residente });
     return { pagina: guardada, residente: datosDeResidente(residenteActual) };
 };
 
 export const limpiarImagenesDeResidenteService = async (id_residente) => {
-    const residente = await residenteRepository.findOneBy({ id_residente: parseInt(id_residente) });
-    borrarImagenLocal(residente?.imagen);
-
     const pagina = await paginaRepository.findOneBy({ id_residente: parseInt(id_residente) });
     if (!pagina) return;
     urlsDePagina(pagina).forEach(borrarImagenLocal);
