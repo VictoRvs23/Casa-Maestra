@@ -5,12 +5,20 @@ import Footer from "../components/Footer.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import api from "../services/api";
-import { getImagenUrl } from "../services/residente.services.js";
+import {
+  getImagenUrl,
+  getMiTarjeta,
+  subirImagenTarjeta,
+  quitarImagenTarjeta,
+} from "../services/residente.services.js";
+import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
 import { Pencil, Eye, EyeOff } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
 import "../styles/Residente.css";
 
 const FORM_INICIAL = { nombre: "", descripcion: "" };
+const TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp"];
+const MAX_BYTES = 5 * 1024 * 1024;
 
 const estadoDe = (r) => {
   if (!r.activa) return { texto: "Oculta", clase: "oculta" };
@@ -22,6 +30,10 @@ export default function Residente() {
   const { user } = useAuth();
   const { alerta, confirmar } = useAlerta();
   const puedeGestionar = user?.rol === "Fundador/a" || user?.rol === "Admin";
+  const esResidente = user?.rol === "Residente";
+  const { recortar, modalRecorte } = useRecorteImagen();
+  const [miTarjeta, setMiTarjeta] = useState(null);
+  const [subiendoImagen, setSubiendoImagen] = useState(false);
 
   const [residentes, setResidentes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -51,6 +63,63 @@ export default function Residente() {
   useEffect(() => {
     fetchResidentes();
   }, [fetchResidentes]);
+
+  useEffect(() => {
+    if (!esResidente) return;
+    getMiTarjeta()
+      .then(setMiTarjeta)
+      .catch((err) => console.error(err));
+  }, [esResidente]);
+
+  const handleCambiarImagen = async (e) => {
+    const archivo = e.target.files?.[0];
+    e.target.value = "";
+    if (!archivo) return;
+
+    if (!TIPOS_IMAGEN.includes(archivo.type)) {
+      alerta("Solo se permiten imágenes JPG, PNG o WEBP.", { tipo: "advertencia" });
+      return;
+    }
+    if (archivo.size > MAX_BYTES) {
+      alerta("La imagen pesa más de 5 MB. Elige una más liviana.", { tipo: "advertencia" });
+      return;
+    }
+
+    const recortada = await recortar(archivo, {
+      aspect: 16 / 9,
+      anchoSalida: 1280,
+      titulo: "Ajusta la foto de tu tarjeta",
+    });
+    if (!recortada) return;
+
+    setSubiendoImagen(true);
+    try {
+      setMiTarjeta(await subirImagenTarjeta(recortada));
+      fetchResidentes();
+      alerta("La foto de tu tarjeta se actualizó.", { tipo: "exito" });
+    } catch (err) {
+      console.error(err);
+      alerta(err.response?.data?.message || "No se pudo subir la foto.", { tipo: "error" });
+    } finally {
+      setSubiendoImagen(false);
+    }
+  };
+
+  const handleQuitarImagen = async () => {
+    const ok = await confirmar("Tu tarjeta volverá a usar la foto de tu página. ¿Continuar?", {
+      textoConfirmar: "Continuar",
+    });
+    if (!ok) return;
+    try {
+      setMiTarjeta(await quitarImagenTarjeta());
+      fetchResidentes();
+    } catch (err) {
+      console.error(err);
+      alerta(err.response?.data?.message || "No se pudo quitar la foto.", { tipo: "error" });
+    }
+  };
+
+  const esMiTarjeta = (residente) => esResidente && residente.id_residente === miTarjeta?.id_residente;
 
   const abrirEditar = (residente) => {
     setEditandoId(residente.id_residente);
@@ -120,6 +189,38 @@ export default function Residente() {
           </p>
         )}
 
+        {esResidente && miTarjeta && (
+          <div className="mi-tarjeta-aviso" role="note">
+            {miTarjeta.imagen_propia ? (
+              <>
+                <p>
+                  <strong>Tu tarjeta ya tiene su propia foto.</strong>
+                  Puedes cambiarla cuando quieras con el lápiz de tu tarjeta.
+                </p>
+                <button type="button" className="mi-tarjeta-boton" onClick={handleQuitarImagen}>
+                  Usar la de mi página
+                </button>
+              </>
+            ) : (
+              <>
+                <p>
+                  <strong>Tu tarjeta usa la foto de tu página y puede verse deformada.</strong>
+                  Sube una imagen horizontal solo para tu tarjeta con el lápiz de tu tarjeta o con este botón.
+                </p>
+                <label className="mi-tarjeta-boton">
+                  {subiendoImagen ? "Subiendo..." : "Subir foto de tarjeta"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={subiendoImagen}
+                    onChange={handleCambiarImagen}
+                  />
+                </label>
+              </>
+            )}
+          </div>
+        )}
+
         {loading && <p className="estado-msg">Cargando residentes...</p>}
         {!loading && error && <p className="estado-msg estado-error">{error}</p>}
         {!loading && !error && residentes.length === 0 && (
@@ -140,6 +241,21 @@ export default function Residente() {
                   style={residente.imagen ? { backgroundImage: `url(${getImagenUrl(residente.imagen)})` } : undefined}
                 >
                   {estado && <span className={`residente-estado ${estado.clase}`}>{estado.texto}</span>}
+                  {esMiTarjeta(residente) && (
+                    <label
+                      className="residente-editar-img"
+                      title="Cambiar la foto de tu tarjeta"
+                      aria-label="Cambiar la foto de tu tarjeta"
+                    >
+                      <Icono icon={Pencil} size={16} />
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        disabled={subiendoImagen}
+                        onChange={handleCambiarImagen}
+                      />
+                    </label>
+                  )}
                 </div>
 
                 <div className="residente-info">
@@ -174,6 +290,8 @@ export default function Residente() {
       </div>
 
       <Footer />
+
+      {modalRecorte}
 
       {modalAbierto && (
         <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && cerrarModal()}>
