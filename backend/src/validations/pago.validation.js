@@ -1,0 +1,45 @@
+"use strict";
+import Joi from "joi";
+
+const fecha = Joi.string()
+    .pattern(/^\d{4}-\d{2}-\d{2}$/)
+    .messages({ "string.pattern.base": "La fecha debe tener el formato AAAA-MM-DD." });
+
+export const AsignarTallerValidation = Joi.object({
+    id_usuario: Joi.number().integer().positive().required().messages({
+        "any.required": "Elige a la persona residente.",
+    }),
+    id_taller: Joi.number().integer().positive().required().messages({
+        "any.required": "Elige un taller.",
+    }),
+    monto_mensual: Joi.number().integer().min(1).max(100000000).messages({
+        "number.min": "El monto mensual debe ser mayor a 0.",
+    }),
+    dia_vencimiento: Joi.number().integer().min(1).max(31).required().messages({
+        "number.min": "El día de vencimiento debe estar entre 1 y 31.",
+        "number.max": "El día de vencimiento debe estar entre 1 y 31.",
+        "any.required": "Indica el día de vencimiento.",
+    }),
+    fecha_inicio: fecha.required().messages({ "any.required": "Indica la fecha de inicio." }),
+}).unknown(false);
+
+export const RevisionPagoValidation = Joi.object({
+    accion: Joi.string().valid("aprobar", "rechazar").required(),
+    motivo: Joi.when("accion", {
+        is: "rechazar",
+        then: Joi.string().trim().min(3).max(200).required().messages({
+            "any.required": "Escribe el motivo del rechazo.",
+            "string.empty": "Escribe el motivo del rechazo.",
+            "string.min": "El motivo es demasiado corto.",
+        }),
+        otherwise: Joi.any().strip(),
+    }),
+}).unknown(false);
+
+export const ListadoPagosQueryValidation = Joi.object({
+    mes: Joi.string().pattern(/^\d{4}-\d{2}$/).allow(""),
+    estado: Joi.string().valid("", "pendiente", "por_revisar", "pagado", "vencido").default(""),
+    q: Joi.string().trim().max(60).allow("").default(""),
+    page: Joi.number().integer().min(1).default(1),
+    limit: Joi.number().integer().min(1).max(50).default(10),
+});
