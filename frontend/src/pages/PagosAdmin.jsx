@@ -1,0 +1,362 @@
+import React, { useEffect, useState, useCallback } from "react";
+import Navbar from "../components/Navbar.jsx";
+import Footer from "../components/Footer.jsx";
+import { useAlerta } from "../context/AlertaContext.jsx";
+import {
+  getPagosAdmin,
+  getAsignaciones,
+  getOpcionesAsignacion,
+  asignarTaller,
+  terminarAsignacion,
+  revisarPago,
+  abrirArchivoPago,
+} from "../services/pago.services.js";
+import { plata, Estado } from "./Pagos.jsx";
+import "../styles/Pagos.css";
+
+const mesActual = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+const hoyISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+export default function PagosAdmin() {
+  const { alerta, confirmar } = useAlerta();
+  const [pestana, setPestana] = useState("pagos");
+  const [mes, setMes] = useState(mesActual());
+  const [estado, setEstado] = useState("");
+  const [q, setQ] = useState("");
+  const [busqueda, setBusqueda] = useState("");
+  const [page, setPage] = useState(1);
+  const [datos, setDatos] = useState(null);
+  const [asignaciones, setAsignaciones] = useState([]);
+  const [error, setError] = useState("");
+
+  const [revisando, setRevisando] = useState(null);
+  const [rechazando, setRechazando] = useState(false);
+  const [motivo, setMotivo] = useState("");
+  const [guardando, setGuardando] = useState(false);
+
+  const [asignando, setAsignando] = useState(false);
+  const [opciones, setOpciones] = useState({ residentes: [], talleres: [] });
+  const [form, setForm] = useState({ id_usuario: "", id_taller: "", monto_mensual: "", dia_vencimiento: 5, fecha_inicio: hoyISO() });
+
+  const cargarPagos = useCallback(async () => {
+    try {
+      setDatos(await getPagosAdmin({ mes, estado, q, page, limit: 10 }));
+      setError("");
+    } catch (err) {
+      setError(err.response?.data?.message || "No se pudieron cargar los pagos.");
+    }
+  }, [mes, estado, q, page]);
+
+  const cargarAsignaciones = useCallback(async () => {
+    try {
+      setAsignaciones(await getAsignaciones());
+    } catch (err) {
+      alerta(err.response?.data?.message || "No se pudieron cargar las asignaciones.", { tipo: "error" });
+    }
+  }, [alerta]);
+
+  useEffect(() => { cargarPagos(); }, [cargarPagos]);
+  useEffect(() => { if (pestana === "asignaciones") cargarAsignaciones(); }, [pestana, cargarAsignaciones]);
+
+  useEffect(() => {
+    const t = setTimeout(() => { setQ(busqueda.trim()); setPage(1); }, 350);
+    return () => clearTimeout(t);
+  }, [busqueda]);
+
+  const verArchivo = async (ruta) => {
+    try { await abrirArchivoPago(ruta); } catch { alerta("No se pudo abrir el archivo.", { tipo: "error" }); }
+  };
+
+  const abrirRevision = (p) => { setRevisando(p); setRechazando(false); setMotivo(""); };
+  const cerrarRevision = () => { if (!guardando) setRevisando(null); };
+
+  const resolver = async (accion) => {
+    if (accion === "rechazar" && motivo.trim().length < 3) {
+      alerta("Escribe el motivo del rechazo.", { tipo: "advertencia" });
+      return;
+    }
+    setGuardando(true);
+    try {
+      const r = await revisarPago(revisando.id_pago, { accion, motivo: motivo.trim() || undefined });
+      alerta(r.message, { tipo: "exito" });
+      setRevisando(null);
+      await cargarPagos();
+    } catch (err) {
+      alerta(err.response?.data?.message || "No se pudo guardar la revisión.", { tipo: "error" });
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const abrirAsignar = async () => {
+    try {
+      setOpciones(await getOpcionesAsignacion());
+      setForm({ id_usuario: "", id_taller: "", monto_mensual: "", dia_vencimiento: 5, fecha_inicio: hoyISO() });
+      setAsignando(true);
+    } catch (err) {
+      alerta(err.response?.data?.message || "No se pudieron cargar las opciones.", { tipo: "error" });
+    }
+  };
+
+  const cambiarTaller = (id) => {
+    const t = opciones.talleres.find((x) => String(x.id_taller) === id);
+    setForm((f) => ({ ...f, id_taller: id, monto_mensual: t ? t.precio : "" }));
+  };
+
+  const guardarAsignacion = async (e) => {
+    e.preventDefault();
+    setGuardando(true);
+    try {
+      await asignarTaller({
+        id_usuario: Number(form.id_usuario),
+        id_taller: Number(form.id_taller),
+        monto_mensual: Number(form.monto_mensual),
+        dia_vencimiento: Number(form.dia_vencimiento),
+        fecha_inicio: form.fecha_inicio,
+      });
+      alerta("Taller asignado.", { tipo: "exito" });
+      setAsignando(false);
+      await Promise.all([cargarPagos(), cargarAsignaciones()]);
+    } catch (err) {
+      alerta(err.response?.data?.message || "No se pudo asignar el taller.", { tipo: "error" });
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const terminar = async (a) => {
+    const ok = await confirmar(
+      `¿Terminar la asignación de ${a.usuario.nombre} ${a.usuario.apellido} en ${a.taller.nombre}? Se borrarán sus cuotas futuras sin pagar.`
+    );
+    if (!ok) return;
+    try {
+      await terminarAsignacion(a.id_asignacion);
+      alerta("Asignación terminada.", { tipo: "exito" });
+      await Promise.all([cargarPagos(), cargarAsignaciones()]);
+    } catch (err) {
+      alerta(err.response?.data?.message || "No se pudo terminar la asignación.", { tipo: "error" });
+    }
+  };
+
+  const k = datos?.kpis;
+
+  return (
+    <div className="pg-page">
+      <Navbar />
+      <div className="pg-hero">
+        <h1>Pagos</h1>
+        <p>Controla los arriendos mensuales de los talleres.</p>
+      </div>
+
+      <main className="pg-main">
+        <div className="pg-tabs" role="tablist">
+          <button type="button" role="tab" className={`pg-tab ${pestana === "pagos" ? "activo" : ""}`} onClick={() => setPestana("pagos")}>
+            Pagos de talleres
+          </button>
+          <button type="button" role="tab" className={`pg-tab ${pestana === "asignaciones" ? "activo" : ""}`} onClick={() => setPestana("asignaciones")}>
+            Asignaciones
+          </button>
+        </div>
+
+        {pestana === "pagos" && (
+          <>
+            {k && (
+              <div className="pg-kpis">
+                <div className="pg-kpi"><span>Recaudado</span><strong>{plata(k.recaudado)}</strong></div>
+                <div className="pg-kpi"><span>Pendiente</span><strong>{plata(k.pendiente)}</strong></div>
+                <div className="pg-kpi vencido"><span>Vencido</span><strong>{plata(k.vencido)}</strong></div>
+                <div className="pg-kpi"><span>Por revisar</span><strong>{k.por_revisar}</strong></div>
+              </div>
+            )}
+
+            <div className="pg-filtros">
+              <input type="search" placeholder="Buscar residente o taller" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+              <input type="month" value={mes} onChange={(e) => { setMes(e.target.value); setPage(1); }} aria-label="Mes" />
+              <select value={estado} onChange={(e) => { setEstado(e.target.value); setPage(1); }} aria-label="Estado">
+                <option value="">Todos los estados</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="vencido">Vencido</option>
+                <option value="por_revisar">Por revisar</option>
+                <option value="pagado">Pagado</option>
+              </select>
+              <button type="button" className="btn-primary" onClick={abrirAsignar}>Asignar taller</button>
+            </div>
+
+            {error && <p className="pg-estado-msg pg-error">{error}</p>}
+
+            <section className="pg-panel">
+              {datos && datos.pagos.length === 0 ? (
+                <p className="pg-nota">No hay pagos con esos filtros.</p>
+              ) : (
+                <div className="pg-tabla-wrap">
+                  <table className="pg-tabla">
+                    <thead>
+                      <tr>
+                        <th>Residente</th>
+                        <th>Taller</th>
+                        <th>Periodo</th>
+                        <th>Vence</th>
+                        <th>Monto</th>
+                        <th>Estado</th>
+                        <th aria-label="Acciones" />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {datos?.pagos.map((p) => (
+                        <tr key={p.id_pago}>
+                          <td>{p.usuario.nombre} {p.usuario.apellido}</td>
+                          <td>{p.concepto}</td>
+                          <td>{p.periodo_nombre}</td>
+                          <td>{p.vence_texto}</td>
+                          <td>{plata(p.monto)}</td>
+                          <td><Estado valor={p.estado_visible} /></td>
+                          <td className="pg-acciones">
+                            {p.estado === "por_revisar" && (
+                              <button type="button" className="btn-primary pg-mini" onClick={() => abrirRevision(p)}>Revisar</button>
+                            )}
+                            {p.estado === "pagado" && (
+                              <button type="button" className="btn-ghost pg-mini" onClick={() => verArchivo(`/pagos/${p.id_pago}/boleta`)}>PDF</button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {datos && datos.totalPages > 1 && (
+                <div className="pg-paginas">
+                  <button type="button" className="btn-ghost pg-mini" disabled={page <= 1} onClick={() => setPage(page - 1)}>Anterior</button>
+                  <span>Página {page} de {datos.totalPages}</span>
+                  <button type="button" className="btn-ghost pg-mini" disabled={page >= datos.totalPages} onClick={() => setPage(page + 1)}>Siguiente</button>
+                </div>
+              )}
+            </section>
+          </>
+        )}
+
+        {pestana === "asignaciones" && (
+          <>
+            <div className="pg-filtros">
+              <button type="button" className="btn-primary" onClick={abrirAsignar}>Asignar taller</button>
+            </div>
+            <section className="pg-panel">
+              {asignaciones.length === 0 ? (
+                <p className="pg-nota">No hay talleres asignados.</p>
+              ) : (
+                <div className="pg-tabla-wrap">
+                  <table className="pg-tabla">
+                    <thead>
+                      <tr><th>Taller</th><th>Residente</th><th>Mensual</th><th>Vence el día</th><th>Desde</th><th aria-label="Acciones" /></tr>
+                    </thead>
+                    <tbody>
+                      {asignaciones.map((a) => (
+                        <tr key={a.id_asignacion}>
+                          <td>{a.taller.nombre}</td>
+                          <td>{a.usuario.nombre} {a.usuario.apellido}</td>
+                          <td>{plata(a.monto_mensual)}</td>
+                          <td>{a.dia_vencimiento}</td>
+                          <td>{a.fecha_inicio}</td>
+                          <td className="pg-acciones">
+                            <button type="button" className="btn-ghost pg-mini" onClick={() => terminar(a)}>Terminar</button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </>
+        )}
+      </main>
+
+      {revisando && (
+        <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && cerrarRevision()}>
+          <div className="modal-box">
+            <h2>Revisar comprobante</h2>
+            <p className="pg-nota">
+              {revisando.usuario.nombre} {revisando.usuario.apellido} · {revisando.concepto} · {revisando.periodo_nombre} ·{" "}
+              <strong>{plata(revisando.monto)}</strong>
+            </p>
+            <button type="button" className="btn-ghost" onClick={() => verArchivo(`/pagos/${revisando.id_pago}/archivo`)}>
+              Ver comprobante
+            </button>
+
+            {rechazando && (
+              <div className="modal-field" style={{ marginTop: "1.2rem" }}>
+                <label htmlFor="pg-motivo">Motivo del rechazo</label>
+                <textarea id="pg-motivo" rows={3} maxLength={300} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+              </div>
+            )}
+
+            <div className="modal-actions" style={{ marginTop: "1.6rem" }}>
+              <button type="button" className="btn-ghost" onClick={cerrarRevision} disabled={guardando}>Cerrar</button>
+              {rechazando ? (
+                <button type="button" className="btn-primary" onClick={() => resolver("rechazar")} disabled={guardando}>Confirmar rechazo</button>
+              ) : (
+                <>
+                  <button type="button" className="btn-ghost" onClick={() => setRechazando(true)} disabled={guardando}>Rechazar</button>
+                  <button type="button" className="btn-primary" onClick={() => resolver("aprobar")} disabled={guardando}>Aprobar</button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {asignando && (
+        <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && !guardando && setAsignando(false)}>
+          <div className="modal-box">
+            <h2>Asignar taller</h2>
+            <form onSubmit={guardarAsignacion}>
+              <div className="modal-field">
+                <label htmlFor="pg-res">Residente</label>
+                <select id="pg-res" required value={form.id_usuario} onChange={(e) => setForm({ ...form, id_usuario: e.target.value })}>
+                  <option value="">Elige un residente</option>
+                  {opciones.residentes.map((r) => (
+                    <option key={r.id_usuario} value={r.id_usuario}>{r.nombre} {r.apellido}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="modal-field">
+                <label htmlFor="pg-tal">Taller</label>
+                <select id="pg-tal" required value={form.id_taller} onChange={(e) => cambiarTaller(e.target.value)}>
+                  <option value="">Elige un taller</option>
+                  {opciones.talleres.map((t) => (
+                    <option key={t.id_taller} value={t.id_taller}>{t.nombre}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="modal-field">
+                <label htmlFor="pg-monto">Monto mensual (CLP)</label>
+                <input id="pg-monto" type="number" min="1" required value={form.monto_mensual} onChange={(e) => setForm({ ...form, monto_mensual: e.target.value })} />
+              </div>
+              <div className="modal-field">
+                <label htmlFor="pg-dia">Día de vencimiento (1 a 31)</label>
+                <input id="pg-dia" type="number" min="1" max="31" required value={form.dia_vencimiento} onChange={(e) => setForm({ ...form, dia_vencimiento: e.target.value })} />
+              </div>
+              <div className="modal-field">
+                <label htmlFor="pg-ini">Fecha de inicio</label>
+                <input id="pg-ini" type="date" required value={form.fecha_inicio} onChange={(e) => setForm({ ...form, fecha_inicio: e.target.value })} />
+              </div>
+              <div className="modal-actions">
+                <button type="button" className="btn-ghost" onClick={() => setAsignando(false)} disabled={guardando}>Cancelar</button>
+                <button type="submit" className="btn-primary" disabled={guardando}>{guardando ? "Guardando..." : "Asignar"}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <Footer />
+    </div>
+  );
+}
