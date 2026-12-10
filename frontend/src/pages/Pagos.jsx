@@ -1,0 +1,257 @@
+import React, { useEffect, useState, useCallback } from "react";
+import { Navigate } from "react-router-dom";
+import Navbar from "../components/Navbar.jsx";
+import Footer from "../components/Footer.jsx";
+import { useAuth } from "../context/AuthContext";
+import { useAlerta } from "../context/AlertaContext.jsx";
+import { getMisPagos, enviarComprobante, abrirArchivoPago } from "../services/pago.services.js";
+import PagosAdmin from "./PagosAdmin.jsx";
+import "../styles/Pagos.css";
+
+export const plata = (n) => `$${Number(n || 0).toLocaleString("es-CL")}`;
+
+export const ETIQUETAS = {
+  pendiente: "Pendiente",
+  vencido: "Vencido",
+  por_revisar: "Por revisar",
+  pagado: "Pagado",
+};
+
+export function Estado({ valor }) {
+  return <span className={`pg-estado ${valor}`}>{ETIQUETAS[valor] || valor}</span>;
+}
+
+const METODOS = { transferencia: "Transferencia", credito: "Tarjeta de crédito", debito: "Tarjeta de débito" };
+
+function PagosResidente() {
+  const { alerta } = useAlerta();
+  const [datos, setDatos] = useState(null);
+  const [error, setError] = useState("");
+  const [pagando, setPagando] = useState(false);
+  const [archivo, setArchivo] = useState(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const cargar = useCallback(async () => {
+    try {
+      setDatos(await getMisPagos());
+      setError("");
+    } catch (err) {
+      setError(err.response?.data?.message || "No se pudieron cargar tus pagos.");
+    }
+  }, []);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  const verArchivo = async (ruta) => {
+    try {
+      await abrirArchivoPago(ruta);
+    } catch {
+      alerta("No se pudo abrir el documento.", { tipo: "error" });
+    }
+  };
+
+  const elegirArchivo = (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(f.type)) {
+      alerta("Sube una imagen (JPG, PNG, WEBP) o un PDF.", { tipo: "advertencia" });
+      return;
+    }
+    if (f.size > 5 * 1024 * 1024) {
+      alerta("El archivo pesa más de 5 MB.", { tipo: "advertencia" });
+      return;
+    }
+    setArchivo(f);
+  };
+
+  const cerrar = () => {
+    if (enviando) return;
+    setPagando(false);
+    setArchivo(null);
+  };
+
+  const enviar = async () => {
+    if (!archivo) return;
+    setEnviando(true);
+    try {
+      await enviarComprobante(datos.cuota_actual.id_pago, archivo);
+      alerta("Comprobante enviado. Lo revisaremos pronto.", { tipo: "exito" });
+      setPagando(false);
+      setArchivo(null);
+      await cargar();
+    } catch (err) {
+      alerta(err.response?.data?.message || "No se pudo enviar el comprobante.", { tipo: "error" });
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const { asignacion, cuota_actual: cuota, historial = [], datos_transferencia: banco } = datos || {};
+
+  return (
+    <div className="pg-page">
+      <Navbar />
+      <div className="pg-hero">
+        <h1>Pagos</h1>
+        <p>Paga el arriendo mensual de tu taller y revisa tu historial.</p>
+      </div>
+
+      <main className="pg-main">
+        {!datos && !error && <p className="pg-estado-msg">Cargando tus pagos...</p>}
+        {error && <p className="pg-estado-msg pg-error">{error}</p>}
+
+        {datos && !asignacion && (
+          <div className="pg-panel pg-vacio">
+            <h2>Aún no tienes un taller asignado</h2>
+            <p>Cuando la administración te asigne uno, tus pagos mensuales aparecerán aquí.</p>
+          </div>
+        )}
+
+        {datos && asignacion && (
+          <>
+            <section className="pg-panel pg-taller">
+              <div className="pg-taller-info">
+                <span className="pg-etiqueta">Tu taller</span>
+                <h2>{asignacion.taller.nombre}</h2>
+                <p>
+                  Arriendo mensual de <strong>{plata(asignacion.monto_mensual)}</strong>, vence el día{" "}
+                  {asignacion.dia_vencimiento} de cada mes.
+                </p>
+              </div>
+
+              {cuota ? (
+                <div className="pg-cuota">
+                  <span className="pg-etiqueta">Próximo pago · {cuota.periodo_nombre}</span>
+                  <div className="pg-monto">{plata(cuota.monto)}</div>
+                  <p className="pg-vence">Vence el {cuota.vence_texto}</p>
+                  <Estado valor={cuota.estado_visible} />
+
+                  {cuota.motivo_rechazo && cuota.estado === "pendiente" && (
+                    <p className="pg-rechazo">Tu comprobante anterior fue rechazado: {cuota.motivo_rechazo}</p>
+                  )}
+
+                  {cuota.estado === "por_revisar" ? (
+                    <p className="pg-nota">Recibimos tu comprobante. Te avisaremos cuando lo confirmemos.</p>
+                  ) : cuota.habilitado ? (
+                    <button type="button" className="btn-primary" onClick={() => setPagando(true)}>
+                      Pagar ahora
+                    </button>
+                  ) : (
+                    <p className="pg-nota">
+                      Podrás pagar desde {datos.dias_habilitado} días antes del vencimiento.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="pg-cuota">
+                  <p className="pg-nota">No tienes pagos pendientes por ahora.</p>
+                </div>
+              )}
+            </section>
+
+            <section className="pg-panel">
+              <h2>Métodos de pago</h2>
+              <ul className="pg-metodos">
+                <li className="activo">
+                  <strong>Transferencia</strong>
+                  <span>Transfiere y sube tu comprobante.</span>
+                </li>
+                <li className="proximo">
+                  <strong>Tarjeta de crédito o débito</strong>
+                  <span>Próximamente con Webpay.</span>
+                </li>
+              </ul>
+            </section>
+          </>
+        )}
+
+        {datos && (
+          <section className="pg-panel">
+            <h2>Historial de pagos</h2>
+            {historial.length === 0 ? (
+              <p className="pg-nota">Todavía no tienes pagos registrados.</p>
+            ) : (
+              <div className="pg-tabla-wrap">
+                <table className="pg-tabla">
+                  <thead>
+                    <tr>
+                      <th>Periodo</th>
+                      <th>Concepto</th>
+                      <th>Método</th>
+                      <th>Monto</th>
+                      <th>Estado</th>
+                      <th aria-label="Documento" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {historial.map((p) => (
+                      <tr key={p.id_pago}>
+                        <td>{p.periodo_nombre}</td>
+                        <td>{p.concepto}</td>
+                        <td>{METODOS[p.metodo] || "—"}</td>
+                        <td>{plata(p.monto)}</td>
+                        <td><Estado valor={p.estado_visible} /></td>
+                        <td>
+                          {p.estado === "pagado" && (
+                            <button type="button" className="btn-ghost pg-mini" onClick={() => verArchivo(`/pagos/${p.id_pago}/boleta`)}>
+                              Ver PDF
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
+      </main>
+
+      {pagando && cuota && (
+        <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && cerrar()}>
+          <div className="modal-box">
+            <h2>Pagar por transferencia</h2>
+            <p className="pg-nota">
+              Transfiere <strong>{plata(cuota.monto)}</strong> a esta cuenta y sube el comprobante.
+            </p>
+            <dl className="pg-banco">
+              <dt>Banco</dt><dd>{banco.banco}</dd>
+              <dt>Tipo de cuenta</dt><dd>{banco.tipo_cuenta}</dd>
+              <dt>N° de cuenta</dt><dd>{banco.numero_cuenta}</dd>
+              <dt>Titular</dt><dd>{banco.titular}</dd>
+              <dt>RUT</dt><dd>{banco.rut}</dd>
+              <dt>Correo</dt><dd>{banco.correo}</dd>
+            </dl>
+
+            <div className="modal-field">
+              <label>Comprobante (imagen o PDF, máx. 5 MB)</label>
+              <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={elegirArchivo} />
+              {archivo && <p className="pg-nota">Archivo: {archivo.name}</p>}
+            </div>
+
+            <div className="modal-actions">
+              <button type="button" className="btn-ghost" onClick={cerrar} disabled={enviando}>Cancelar</button>
+              <button type="button" className="btn-primary" onClick={enviar} disabled={!archivo || enviando}>
+                {enviando ? "Enviando..." : "Enviar comprobante"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Footer />
+    </div>
+  );
+}
+
+export default function Pagos() {
+  const { user } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.rol === "Admin" || user.rol === "Fundador/a") return <PagosAdmin />;
+  if (user.rol === "Residente") return <PagosResidente />;
+  return <Navigate to="/" replace />;
+}
