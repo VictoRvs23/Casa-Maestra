@@ -1,0 +1,381 @@
+.pg-page {
+  background-color: var(--papel);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--fuente-texto);
+  color: var(--cafe-oscuro);
+  position: relative;
+  overflow-x: clip;
+}
+
+.pg-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("../assets/hojaArrugada.jpg");
+  background-color: var(--papel);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.13;
+  pointer-events: none;
+}
+
+.pg-page > * {
+  position: relative;
+}
+
+.pg-page > .pie-pagina {
+  margin-top: auto;
+}
+
+.pg-hero {
+  padding: 3rem 2rem 1.2rem;
+  text-align: center;
+}
+
+.pg-hero h1 {
+  margin: 0 0 0.6rem;
+  font-family: var(--fuente-titulo);
+  font-size: 3rem;
+  letter-spacing: 3px;
+  color: var(--cafe);
+}
+
+.pg-hero p {
+  margin: 0 auto;
+  max-width: 560px;
+  line-height: 1.5;
+}
+
+.pg-main {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 3rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.pg-panel {
+  background: var(--papel-claro);
+  border: 2px solid var(--cafe);
+  border-radius: var(--radio-papel);
+  box-shadow: var(--sombra-suave);
+  padding: 1.6rem 1.8rem;
+}
+
+.pg-panel h2 {
+  margin: 0 0 1rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.5rem;
+  color: var(--cafe);
+}
+
+.pg-vacio {
+  text-align: center;
+}
+
+.pg-estado-msg {
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.pg-error {
+  color: var(--error-fg);
+}
+
+.pg-nota {
+  margin: 0.6rem 0;
+  line-height: 1.5;
+}
+
+.pg-etiqueta {
+  display: block;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cafe);
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.pg-taller {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.pg-taller-info h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.9rem;
+}
+
+.pg-cuota {
+  border-left: 2px dashed var(--linea);
+  padding-left: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.pg-monto {
+  font-family: var(--fuente-titulo);
+  font-size: 2.6rem;
+  color: var(--cafe-oscuro);
+  line-height: 1.1;
+}
+
+.pg-vence {
+  margin: 0;
+}
+
+.pg-rechazo {
+  margin: 0.4rem 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--error-bg);
+  color: var(--error-fg);
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.pg-estado {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--aviso-bg);
+  color: var(--aviso-fg);
+}
+
+.pg-estado.pagado {
+  background: var(--exito-bg);
+  color: var(--exito-fg);
+}
+
+.pg-estado.vencido {
+  background: var(--error-bg);
+  color: var(--error-fg);
+}
+
+.pg-estado.por_revisar {
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+
+.pg-metodos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.pg-metodos li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.2rem;
+  border: 2px solid var(--linea);
+  border-radius: 8px;
+}
+
+.pg-metodos li.activo {
+  border-color: var(--cafe);
+  background: var(--beige-claro);
+}
+
+.pg-metodos li.proximo {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.pg-metodos span {
+  font-size: 0.9rem;
+}
+
+.pg-tabla-wrap {
+  overflow-x: auto;
+}
+
+.pg-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.pg-tabla th {
+  text-align: left;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 2px solid var(--cafe);
+  color: var(--cafe);
+  font-family: var(--fuente-titulo);
+  white-space: nowrap;
+}
+
+.pg-tabla td {
+  padding: 0.7rem 0.8rem;
+  border-bottom: 1px dashed var(--linea);
+}
+
+.pg-acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pg-mini {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.pg-tabs {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.pg-tab {
+  background: transparent;
+  border: 2px solid var(--linea);
+  border-radius: 999px;
+  padding: 0.4rem 1.1rem;
+  font: inherit;
+  color: var(--cafe-oscuro);
+  cursor: pointer;
+}
+
+.pg-tab.activo {
+  background: var(--cafe);
+  border-color: var(--cafe);
+  color: var(--papel-claro);
+}
+
+.pg-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.pg-kpi {
+  background: var(--papel-claro);
+  border: 2px solid var(--cafe);
+  border-radius: var(--radio-papel);
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.pg-kpi span {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--cafe);
+}
+
+.pg-kpi strong {
+  font-family: var(--fuente-titulo);
+  font-size: 1.6rem;
+}
+
+.pg-kpi.vencido strong {
+  color: var(--error-fg);
+}
+
+.pg-filtros {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pg-filtros input, .pg-filtros select {
+  padding: 0.5rem 0.8rem;
+  border: 2px solid var(--linea);
+  border-radius: 6px;
+  background: var(--papel-claro);
+  font: inherit;
+  color: var(--cafe-oscuro);
+}
+
+.pg-filtros input[type="search"] {
+  flex: 1;
+  min-width: 200px;
+}
+
+.pg-filtros .btn-primary {
+  margin-left: auto;
+}
+
+.pg-paginas {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.pg-banco {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1.2rem;
+  margin: 1rem 0 1.4rem;
+  padding: 1rem 1.2rem;
+  background: var(--beige-claro);
+  border-radius: 8px;
+}
+
+.pg-banco dt {
+  font-weight: 600;
+  color: var(--cafe);
+}
+
+.pg-banco dd {
+  margin: 0;
+}
+
+.pg-page textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--linea);
+  border-radius: 6px;
+  font: inherit;
+  background: var(--papel-claro);
+  color: var(--cafe-oscuro);
+  resize: vertical;
+}
+
+@media (max-width: 760px) {
+  .pg-hero h1 {
+    font-size: 2.2rem;
+  }
+
+  .pg-taller {
+    grid-template-columns: 1fr;
+  }
+
+  .pg-cuota {
+    border-left: 0;
+    border-top: 2px dashed var(--linea);
+    padding: 1.2rem 0 0;
+  }
+
+  .pg-metodos {
+    grid-template-columns: 1fr;
+  }
+
+  .pg-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pg-filtros .btn-primary {
+    margin-left: 0;
+    width: 100%;
+  }
+}
