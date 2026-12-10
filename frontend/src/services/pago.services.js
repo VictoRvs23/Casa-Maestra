@@ -12,6 +12,7 @@ export const getPagosAdmin = async (params) => (await api.get("/pagos", { params
 export const getAsignaciones = async () => (await api.get("/pagos/asignaciones")).data;
 export const getOpcionesAsignacion = async () => (await api.get("/pagos/opciones-asignacion")).data;
 export const asignarTaller = async (datos) => (await api.post("/pagos/asignaciones", datos)).data;
+export const modificarAsignacion = async (id, datos) => (await api.patch(`/pagos/asignaciones/${id}`, datos)).data;
 export const terminarAsignacion = async (id) => (await api.delete(`/pagos/asignaciones/${id}`)).data;
 export const revisarPago = async (id_pago, datos) => (await api.patch(`/pagos/${id_pago}/revision`, datos)).data;
 
