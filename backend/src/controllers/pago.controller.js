@@ -1,0 +1,87 @@
+"use strict";
+import fs from "fs";
+import path from "path";
+import * as pagoService from "../services/pago.services.js";
+import { enviarBoletaPdf } from "../services/comprobante.pdf.js";
+import { DIRECTORIO_COMPROBANTES } from "../upload/comprobante.upload.js";
+import {
+    AsignarTallerValidation,
+    ListadoPagosQueryValidation,
+    RevisionPagoValidation,
+} from "../validations/pago.validation.js";
+
+const manejar = (nombre, mensaje, fn) => async (req, res) => {
+    try {
+        await fn(req, res);
+    } catch (error) {
+        if (error.status) return res.status(error.status).json({ message: error.message });
+        console.error(`Error en ${nombre}:`, error);
+        if (!res.headersSent) res.status(500).json({ message: mensaje });
+    }
+};
+
+export const getMisPagos = manejar("getMisPagos", "Error interno al obtener tus pagos", async (req, res) => {
+    res.status(200).json(await pagoService.getMisPagosService(req.usuario.id_usuario));
+});
+
+export const subirComprobante = async (req, res) => {
+    try {
+        const pago = await pagoService.subirComprobanteService(req.usuario.id_usuario, req.params.id_pago, req.file);
+        res.status(200).json({ message: "Comprobante enviado. Lo revisaremos pronto.", pago });
+    } catch (error) {
+        if (req.file) fs.unlink(req.file.path, () => {});
+        if (error.status) return res.status(error.status).json({ message: error.message });
+        console.error("Error en subirComprobante:", error);
+        res.status(500).json({ message: "Error interno al enviar el comprobante" });
+    }
+};
+
+export const verComprobante = manejar("verComprobante", "Error interno al obtener el comprobante", async (req, res) => {
+    const ruta = await pagoService.getComprobanteArchivoService(req.params.id_pago, req.usuario);
+    const completa = path.resolve(ruta);
+    if (!completa.startsWith(DIRECTORIO_COMPROBANTES + path.sep) || !fs.existsSync(completa)) {
+        return res.status(404).json({ message: "No encontramos el archivo del comprobante." });
+    }
+    res.sendFile(completa);
+});
+
+export const verBoleta = manejar("verBoleta", "Error interno al generar la boleta", async (req, res) => {
+    const datos = await pagoService.getDatosBoletaService(req.params.id_pago, req.usuario);
+    enviarBoletaPdf(res, datos);
+});
+
+export const getPagos = manejar("getPagos", "Error interno al obtener los pagos", async (req, res) => {
+    const { error, value } = ListadoPagosQueryValidation.validate(req.query);
+    if (error) return res.status(400).json({ message: error.details[0].message });
+    res.status(200).json(await pagoService.getPagosAdminService({ ...value, mes: req.query.mes === undefined ? undefined : value.mes }));
+});
+
+export const revisarPago = manejar("revisarPago", "Error interno al revisar el pago", async (req, res) => {
+    const { error, value } = RevisionPagoValidation.validate(req.body);
+    if (error) return res.status(400).json({ message: error.details[0].message });
+    const pago = await pagoService.revisarPagoService(req.params.id_pago, value, req.usuario.id_usuario);
+    res.status(200).json({
+        message: value.accion === "aprobar" ? "Pago confirmado" : "Comprobante rechazado",
+        pago,
+    });
+});
+
+export const getAsignaciones = manejar("getAsignaciones", "Error interno al obtener las asignaciones", async (req, res) => {
+    res.status(200).json(await pagoService.getAsignacionesService());
+});
+
+export const getOpcionesAsignacion = manejar("getOpcionesAsignacion", "Error interno al obtener las opciones", async (req, res) => {
+    res.status(200).json(await pagoService.getOpcionesAsignacionService());
+});
+
+export const asignarTaller = manejar("asignarTaller", "Error interno al asignar el taller", async (req, res) => {
+    const { error, value } = AsignarTallerValidation.validate(req.body);
+    if (error) return res.status(400).json({ message: error.details[0].message });
+    const asignacion = await pagoService.asignarTallerService(value);
+    res.status(201).json({ message: "Taller asignado", asignacion });
+});
+
+export const terminarAsignacion = manejar("terminarAsignacion", "Error interno al terminar la asignación", async (req, res) => {
+    await pagoService.terminarAsignacionService(req.params.id_asignacion);
+    res.status(200).json({ message: "Asignación terminada" });
+});
