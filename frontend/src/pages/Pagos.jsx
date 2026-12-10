@@ -252,6 +252,5 @@ export default function Pagos() {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
   if (user.rol === "Admin" || user.rol === "Fundador/a") return <PagosAdmin />;
-  if (user.rol === "Residente") return <PagosResidente />;
-  return <Navigate to="/" replace />;
+  return <PagosResidente />;
 }
