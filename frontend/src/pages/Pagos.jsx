@@ -229,8 +229,18 @@ function PagosResidente() {
 
             <div className="modal-field">
               <label>Comprobante (imagen o PDF, máx. 5 MB)</label>
-              <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={elegirArchivo} />
-              {archivo && <p className="pg-nota">Archivo: {archivo.name}</p>}
+              <div className="file-upload-container">
+                <label className="custom-file-upload">
+                  {archivo ? "Cambiar archivo" : "Subir archivo"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                    onChange={elegirArchivo}
+                    style={{ display: "none" }}
+                  />
+                </label>
+                <span className="file-upload-name">{archivo ? archivo.name : "Ningún archivo seleccionado"}</span>
+              </div>
             </div>
 
             <div className="modal-actions">
