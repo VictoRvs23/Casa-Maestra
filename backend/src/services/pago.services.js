@@ -18,7 +18,7 @@ import {
     siguienteVencimiento,
     sumarDias,
     venceEn,
-} from "../helpers/pagos.helper.js";
+} from "../helpers/pago.helper.js";
 import { borrarComprobante } from "../upload/comprobante.upload.js";
 import {
     ROLES_STAFF,
