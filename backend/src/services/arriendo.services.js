@@ -1,5 +1,6 @@
 import { AppDataSource } from "../config/configDb.js";
 import ArriendoEntity from "../entities/arriendo.entity.js";
+import AsignacionTallerEntity from "../entities/asignacionTaller.entity.js";
 import TallerEntity from "../entities/taller.entity.js";
 import { ahoraEnChile } from "../helpers/horarios.helper.js";
 import {
@@ -13,6 +14,7 @@ import {
 
 const arriendoRepository = AppDataSource.getRepository(ArriendoEntity);
 const tallerRepository = AppDataSource.getRepository(TallerEntity);
+const asignacionRepository = AppDataSource.getRepository(AsignacionTallerEntity);
 
 const mesActualEnChile = () => ahoraEnChile().fecha.slice(0, 7);
 
@@ -37,6 +39,19 @@ export const getDisponibilidadArriendosService = async (cantidad = MESES_VISIBLE
         ocupados[id] = ocupados[id] || new Set();
         mesesDelRango(a.fecha_inicio, a.fecha_fin)
             .filter((m) => meses.includes(m))
+            .forEach((m) => ocupados[id].add(m));
+    }
+
+    const asignaciones = await asignacionRepository.find({
+        where: { activa: true },
+        relations: { taller: true },
+        select: { id_asignacion: true, fecha_inicio: true, fecha_fin: true, taller: { id_taller: true } },
+    });
+    for (const s of asignaciones) {
+        const id = s.taller.id_taller;
+        ocupados[id] = ocupados[id] || new Set();
+        meses
+            .filter((m) => m >= String(s.fecha_inicio).slice(0, 7) && (!s.fecha_fin || m <= String(s.fecha_fin).slice(0, 7)))
             .forEach((m) => ocupados[id].add(m));
     }
 
@@ -85,6 +100,13 @@ export const crearArriendoService = async (id_usuario, { id_taller, mes_inicio, 
                 status: 409,
                 message: "Alguno de esos meses ya está arrendado. Elige otro período.",
             };
+        }
+
+        const asignado = await manager.getRepository(AsignacionTallerEntity).count({
+            where: { activa: true, taller: { id_taller: taller.id_taller } },
+        });
+        if (asignado > 0) {
+            throw { status: 409, message: "Este taller está asignado a un residente y no se puede arrendar." };
         }
 
         const guardado = await repo.save(
