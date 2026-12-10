@@ -18,7 +18,7 @@ import {
     siguienteVencimiento,
     sumarDias,
     venceEn,
-} from "../helpers/pago.helper.js";
+} from "../helpers/pagos.helper.js";
 import { borrarComprobante } from "../upload/comprobante.upload.js";
 import {
     ROLES_STAFF,
@@ -70,7 +70,7 @@ const rangoDelMes = (mes) => {
     return { desde: `${mes}-01`, hasta: sumarDias(venceEn(anio, m + 1, 1), -1) };
 };
 
-/* ---------- cuotas ---------- */
+{/* cuotas */}
 
 export const generarCuotasDeAsignacion = async (asignacion, fecha = hoy()) => {
     const horizonte = sumarDias(fecha, DIAS_HABILITADO + 31);
@@ -118,7 +118,7 @@ export const generarCuotasService = async () => {
     for (const a of asignaciones) await generarCuotasDeAsignacion(a);
 };
 
-/* ---------- asignaciones ---------- */
+{/* asignaciones */}
 
 export const getOpcionesAsignacionService = async () => {
     const activas = await asignacionRepository.find({
@@ -236,6 +236,48 @@ export const asignarTallerService = async ({ id_usuario, id_taller, monto_mensua
     });
 
     return guardada;
+};
+
+export const modificarAsignacionService = async (id_asignacion, { monto_mensual, dia_vencimiento }) => {
+    const asignacion = await asignacionRepository.findOne({
+        where: { id_asignacion: parseInt(id_asignacion), activa: true },
+        relations: { usuario: true, taller: true },
+    });
+    if (!asignacion) throw { status: 404, message: "No encontramos esa asignación." };
+
+    const cambios = {};
+    if (monto_mensual !== undefined && monto_mensual !== asignacion.monto_mensual) cambios.monto_mensual = monto_mensual;
+    if (dia_vencimiento !== undefined && dia_vencimiento !== asignacion.dia_vencimiento) cambios.dia_vencimiento = dia_vencimiento;
+    if (Object.keys(cambios).length === 0) return asignacion;
+
+    await asignacionRepository.update(asignacion.id_asignacion, cambios);
+
+    const fecha = hoy();
+    const pendientes = await pagoRepository.find({
+        where: { asignacion: { id_asignacion: asignacion.id_asignacion }, estado: "pendiente" },
+        select: { id_pago: true, periodo: true, vence: true },
+    });
+    for (const p of pendientes) {
+        const datos = {};
+        if (cambios.monto_mensual !== undefined) datos.monto = cambios.monto_mensual;
+        if (cambios.dia_vencimiento !== undefined && String(p.vence) >= fecha) {
+            const [anio, mes] = String(p.periodo).split("-").map(Number);
+            const nueva = venceEn(anio, mes, cambios.dia_vencimiento);
+            if (nueva >= fecha) datos.vence = nueva;
+        }
+        if (Object.keys(datos).length > 0) await pagoRepository.update(p.id_pago, datos);
+    }
+
+    if (cambios.monto_mensual !== undefined) {
+        await crearNotificacionService(asignacion.usuario.id_usuario, {
+            tipo: "taller_asignado",
+            titulo: "Cambió el valor de tu taller",
+            mensaje: `El arriendo mensual del ${asignacion.taller.nombre} ahora es de ${plata(cambios.monto_mensual)}.`,
+            enlace: "/pagos",
+        });
+    }
+
+    return { ...asignacion, ...cambios };
 };
 
 export const terminarAsignacionService = async (id_asignacion) => {
