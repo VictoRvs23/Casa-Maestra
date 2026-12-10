@@ -7,6 +7,7 @@ import {
   getAsignaciones,
   getOpcionesAsignacion,
   asignarTaller,
+  modificarAsignacion,
   terminarAsignacion,
   revisarPago,
   abrirArchivoPago,
@@ -40,6 +41,8 @@ export default function PagosAdmin() {
   const [motivo, setMotivo] = useState("");
   const [guardando, setGuardando] = useState(false);
 
+  const [editando, setEditando] = useState(null);
+  const [formEdicion, setFormEdicion] = useState({ monto_mensual: "", dia_vencimiento: "" });
   const [asignando, setAsignando] = useState(false);
   const [opciones, setOpciones] = useState({ residentes: [], talleres: [] });
   const [form, setForm] = useState({ id_usuario: "", id_taller: "", monto_mensual: "", dia_vencimiento: 5, fecha_inicio: hoyISO() });
@@ -130,6 +133,29 @@ export default function PagosAdmin() {
     }
   };
 
+  const abrirEdicion = (a) => {
+    setFormEdicion({ monto_mensual: a.monto_mensual, dia_vencimiento: a.dia_vencimiento });
+    setEditando(a);
+  };
+
+  const guardarEdicion = async (e) => {
+    e.preventDefault();
+    setGuardando(true);
+    try {
+      await modificarAsignacion(editando.id_asignacion, {
+        monto_mensual: Number(formEdicion.monto_mensual),
+        dia_vencimiento: Number(formEdicion.dia_vencimiento),
+      });
+      alerta("Asignación actualizada.", { tipo: "exito" });
+      setEditando(null);
+      await Promise.all([cargarPagos(), cargarAsignaciones()]);
+    } catch (err) {
+      alerta(err.response?.data?.message || "No se pudo actualizar la asignación.", { tipo: "error" });
+    } finally {
+      setGuardando(false);
+    }
+  };
+
   const terminar = async (a) => {
     const ok = await confirmar(
       `¿Terminar la asignación de ${a.usuario.nombre} ${a.usuario.apellido} en ${a.taller.nombre}? Se borrarán sus cuotas futuras sin pagar.`
@@ -185,7 +211,6 @@ export default function PagosAdmin() {
                 <option value="por_revisar">Por revisar</option>
                 <option value="pagado">Pagado</option>
               </select>
-              <button type="button" className="btn-primary" onClick={abrirAsignar}>Asignar taller</button>
             </div>
 
             {error && <p className="pg-estado-msg pg-error">{error}</p>}
@@ -265,6 +290,7 @@ export default function PagosAdmin() {
                           <td>{a.dia_vencimiento}</td>
                           <td>{a.fecha_inicio}</td>
                           <td className="pg-acciones">
+                            <button type="button" className="btn-ghost pg-mini" onClick={() => abrirEdicion(a)}>Editar</button>
                             <button type="button" className="btn-ghost pg-mini" onClick={() => terminar(a)}>Terminar</button>
                           </td>
                         </tr>
@@ -308,6 +334,34 @@ export default function PagosAdmin() {
                 </>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {editando && (
+        <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && !guardando && setEditando(null)}>
+          <div className="modal-box">
+            <h2>Editar asignación</h2>
+            <p className="pg-nota">
+              {editando.taller.nombre} · {editando.usuario.nombre} {editando.usuario.apellido}
+            </p>
+            <form onSubmit={guardarEdicion}>
+              <div className="modal-field">
+                <label htmlFor="pg-ed-monto">Monto mensual (CLP)</label>
+                <input id="pg-ed-monto" type="number" min="1" required value={formEdicion.monto_mensual} onChange={(e) => setFormEdicion({ ...formEdicion, monto_mensual: e.target.value })} />
+              </div>
+              <div className="modal-field">
+                <label htmlFor="pg-ed-dia">Día de vencimiento (1 a 31)</label>
+                <input id="pg-ed-dia" type="number" min="1" max="31" required value={formEdicion.dia_vencimiento} onChange={(e) => setFormEdicion({ ...formEdicion, dia_vencimiento: e.target.value })} />
+              </div>
+              <p className="pg-nota">
+                Los cambios se aplican a las cuotas que aún no se han pagado. Los pagos ya hechos o en revisión no se modifican.
+              </p>
+              <div className="modal-actions">
+                <button type="button" className="btn-ghost" onClick={() => setEditando(null)} disabled={guardando}>Cancelar</button>
+                <button type="submit" className="btn-primary" disabled={guardando}>{guardando ? "Guardando..." : "Guardar"}</button>
+              </div>
+            </form>
           </div>
         </div>
       )}
