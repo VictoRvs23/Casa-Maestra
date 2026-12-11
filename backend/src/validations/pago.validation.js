@@ -52,7 +52,8 @@ export const RevisionPagoValidation = Joi.object({
 
 export const ListadoPagosQueryValidation = Joi.object({
     mes: Joi.string().pattern(/^\d{4}-\d{2}$/).allow(""),
-    estado: Joi.string().valid("", "pendiente", "por_revisar", "pagado", "vencido").default(""),
+    tipo: Joi.string().valid("taller_mensual", "taller0").default("taller_mensual"),
+    estado: Joi.string().valid("", "pendiente", "por_revisar", "pagado", "vencido", "cancelado").default(""),
     q: Joi.string().trim().max(60).allow("").default(""),
     page: Joi.number().integer().min(1).default(1),
     limit: Joi.number().integer().min(1).max(50).default(10),
