@@ -5,7 +5,9 @@ import AsignacionTallerEntity from "../entities/asignacionTaller.entity.js";
 import ArriendoEntity from "../entities/arriendo.entity.js";
 import TallerEntity from "../entities/taller.entity.js";
 import UsuarioEntity from "../entities/usuario.entity.js";
-import { ahoraEnChile } from "../helpers/horarios.helper.js";
+import { ahoraEnChile, aHora, aMinutos, normalizarHora } from "../helpers/horarios.helper.js";
+import ReservaEntity from "../entities/reserva.entity.js";
+import { detalleReserva, notificarReservaConfirmada, notificarReservaCancelada } from "./notificacion.eventos.js";
 import {
     DIAS_HABILITADO,
     DIAS_RECORDATORIO,
@@ -15,8 +17,13 @@ import {
     numeroDeComprobante,
     periodoDe,
     primerVencimiento,
+    limiteMasTardio,
+    limiteMasTemprano,
+    minutosEntreLocal,
     siguienteVencimiento,
     sumarDias,
+    sumarMinutosLocal,
+    textoDeLimite,
     venceEn,
 } from "../helpers/pagos.helper.js";
 import { borrarComprobante } from "../upload/comprobante.upload.js";
@@ -34,24 +41,48 @@ const usuarioRepository = AppDataSource.getRepository(UsuarioEntity);
 
 const TIPO_MENSUAL = "taller_mensual";
 const hoy = () => ahoraEnChile().fecha;
+const ahoraLocal = () => {
+    const a = ahoraEnChile();
+    return `${a.fecha} ${aHora(a.minutos)}`;
+};
+const esTaller0 = (tipo) => String(tipo).startsWith("taller0");
+const ETIQUETAS_TALLER0 = { taller0_abono: "Abono 50%", taller0_saldo: "Saldo 50%", taller0_total: "Pago total" };
+const HORAS_RETENCION = 24;
+const reservaRepository = AppDataSource.getRepository(ReservaEntity);
 const plata = (n) => `$${Number(n).toLocaleString("es-CL")}`;
 const esStaff = (rol) => ROLES_STAFF.includes(rol);
 
-export const estadoVisible = (pago, fecha = hoy()) =>
-    pago.estado === "pendiente" && String(pago.vence) < fecha ? "vencido" : pago.estado;
+export const estadoVisible = (pago, fecha = hoy()) => {
+    if (pago.estado !== "pendiente") return pago.estado;
+    if (pago.limite) return String(pago.limite) < ahoraLocal() ? "vencido" : "pendiente";
+    return String(pago.vence) < fecha ? "vencido" : "pendiente";
+};
 
 const presentar = (pago, fecha = hoy()) => {
-    const { comprobante, ...resto } = pago;
+    const { comprobante, reserva, ...resto } = pago;
     const dias = diasEntre(fecha, pago.vence);
+    const taller0 = esTaller0(pago.tipo);
     return {
         ...resto,
         numero: numeroDeComprobante(pago.id_pago),
         periodo_nombre: nombreDelPeriodo(pago.periodo),
         vence_texto: fechaLarga(pago.vence),
+        limite_texto: pago.limite ? textoDeLimite(pago.limite) : null,
+        etiqueta: ETIQUETAS_TALLER0[pago.tipo] || null,
         estado_visible: estadoVisible(pago, fecha),
         dias_para_vencer: dias,
-        habilitado: pago.estado === "pendiente" && dias <= DIAS_HABILITADO,
+        habilitado: pago.estado === "pendiente" && (taller0 || dias <= DIAS_HABILITADO),
         tiene_comprobante: Boolean(comprobante),
+        reserva: reserva
+            ? {
+                  id_reserva: reserva.id_reserva,
+                  fecha: reserva.fecha,
+                  hora_inicio: normalizarHora(reserva.hora_inicio),
+                  hora_fin: normalizarHora(reserva.hora_fin),
+                  estado: reserva.estado,
+                  fecha_texto: fechaLarga(reserva.fecha),
+              }
+            : null,
     };
 };
 
@@ -252,6 +283,7 @@ export const modificarAsignacionService = async (id_asignacion, { monto_mensual,
 
     await asignacionRepository.update(asignacion.id_asignacion, cambios);
 
+    {/* solo se tocan las cuotas que aún no se pagan ni están en revisión */}
     const fecha = hoy();
     const pendientes = await pagoRepository.find({
         where: { asignacion: { id_asignacion: asignacion.id_asignacion }, estado: "pendiente" },
@@ -306,7 +338,7 @@ export const terminarAsignacionService = async (id_asignacion) => {
     return true;
 };
 
-/* ---------- residente ---------- */
+{/* residente */}
 
 export const getMisPagosService = async (id_usuario) => {
     const fecha = hoy();
@@ -317,16 +349,30 @@ export const getMisPagosService = async (id_usuario) => {
 
     const pagos = await pagoRepository.find({
         where: { usuario: { id_usuario: parseInt(id_usuario) } },
+        relations: { reserva: true },
         order: { vence: "DESC", id_pago: "DESC" },
     });
 
-    const abiertos = pagos
+    const mensuales = pagos.filter((p) => p.tipo === TIPO_MENSUAL);
+    const abiertos = mensuales
         .filter((p) => p.estado === "pendiente" || p.estado === "por_revisar")
         .sort((a, b) => String(a.vence).localeCompare(String(b.vence)));
     const cuotaActual = abiertos[0] || null;
 
+    const reservasTaller0 = pagos
+        .filter(
+            (p) =>
+                esTaller0(p.tipo) &&
+                (p.estado === "pendiente" || p.estado === "por_revisar") &&
+                p.reserva &&
+                p.reserva.estado !== "cancelada"
+        )
+        .sort((a, b) =>
+            `${a.reserva.fecha} ${a.reserva.hora_inicio}`.localeCompare(`${b.reserva.fecha} ${b.reserva.hora_inicio}`)
+        );
+
     const historial = pagos.filter(
-        (p) => p.estado === "pagado" || (p.estado === "por_revisar" && p.id_pago !== cuotaActual?.id_pago)
+        (p) => p.estado === "pagado" || (p.tipo === TIPO_MENSUAL && p.estado === "por_revisar" && p.id_pago !== cuotaActual?.id_pago)
     );
 
     return {
@@ -347,6 +393,7 @@ export const getMisPagosService = async (id_usuario) => {
               }
             : null,
         cuota_actual: cuotaActual ? presentar(cuotaActual, fecha) : null,
+        reservas_taller0: reservasTaller0.map((p) => presentar(p, fecha)),
         historial: historial.map((p) => presentar(p, fecha)),
         datos_transferencia: datosTransferencia(),
         dias_habilitado: DIAS_HABILITADO,
@@ -366,7 +413,11 @@ export const subirComprobanteService = async (id_usuario, id_pago, archivo) => {
     if (pago.estado !== "pendiente") {
         throw { status: 409, message: "Este pago ya fue enviado o confirmado." };
     }
-    if (diasEntre(hoy(), pago.vence) > DIAS_HABILITADO) {
+    if (esTaller0(pago.tipo)) {
+        if (pago.limite && String(pago.limite) < ahoraLocal()) {
+            throw { status: 409, message: "El plazo para pagar venció." };
+        }
+    } else if (diasEntre(hoy(), pago.vence) > DIAS_HABILITADO) {
         throw { status: 409, message: `El pago se habilita ${DIAS_HABILITADO} días antes del vencimiento.` };
     }
 
@@ -391,12 +442,12 @@ export const subirComprobanteService = async (id_usuario, id_pago, archivo) => {
     return presentar(await pagoRepository.findOneBy({ id_pago: pago.id_pago }));
 };
 
-/* ---------- archivos ---------- */
+{/* archivos */}
 
 const pagoConPermiso = async (id_pago, usuario) => {
     const pago = await pagoRepository.findOne({
         where: { id_pago: parseInt(id_pago) },
-        relations: { usuario: true },
+        relations: { usuario: true, reserva: true },
     });
     if (!pago) throw { status: 404, message: "No encontramos ese pago." };
     const esDueño = String(pago.usuario.id_usuario) === String(usuario.id_usuario);
@@ -415,25 +466,29 @@ export const getDatosBoletaService = async (id_pago, usuario) => {
     if (pago.estado !== "pagado") throw { status: 409, message: "La boleta estará disponible cuando se confirme el pago." };
 
     const persona = await usuarioRepository.findOneBy({ id_usuario: pago.usuario.id_usuario });
+    const r = pago.reserva;
     return {
         numero: numeroDeComprobante(pago.id_pago),
         residente: persona ? `${persona.nombre} ${persona.apellido}`.trim() : "",
         email: persona?.email || "",
         concepto: pago.concepto,
-        periodo: nombreDelPeriodo(pago.periodo),
-        vence: fechaLarga(pago.vence),
+        etiqueta_periodo: r ? "Reserva" : "Periodo",
+        periodo: r
+            ? `${fechaLarga(r.fecha)}, ${normalizarHora(r.hora_inicio)} a ${normalizarHora(r.hora_fin)}`
+            : nombreDelPeriodo(pago.periodo),
+        vence: r ? null : fechaLarga(pago.vence),
         metodo: pago.metodo,
         fecha_pago: pago.fecha_pago,
         monto: pago.monto,
     };
 };
 
-/* ---------- administración ---------- */
+{/* administración */}
 
 export const revisarPagoService = async (id_pago, { accion, motivo }, id_revisor) => {
     const pago = await pagoRepository.findOne({
         where: { id_pago: parseInt(id_pago) },
-        relations: { usuario: true },
+        relations: { usuario: true, reserva: true, taller: true },
     });
     if (!pago) throw { status: 404, message: "No encontramos ese pago." };
     if (pago.estado !== "por_revisar") {
@@ -441,7 +496,9 @@ export const revisarPagoService = async (id_pago, { accion, motivo }, id_revisor
     }
 
     const id_destino = pago.usuario.id_usuario;
-    const detalle = `${pago.concepto}, ${nombreDelPeriodo(pago.periodo)}`;
+    const detalle = pago.reserva
+        ? `${pago.concepto}, ${detalleReserva(pago.reserva)}`
+        : `${pago.concepto}, ${nombreDelPeriodo(pago.periodo)}`;
 
     if (accion === "aprobar") {
         await pagoRepository.update(pago.id_pago, {
@@ -453,9 +510,10 @@ export const revisarPagoService = async (id_pago, { accion, motivo }, id_revisor
         await crearNotificacionService(id_destino, {
             tipo: "pago_confirmado",
             titulo: "Pago confirmado",
-            mensaje: `Confirmamos tu pago de ${detalle}. Tu boleta ya está en el historial.`,
+            mensaje: `Confirmamos tu pago de ${detalle}. Tu comprobante ya está en el historial.`,
             enlace: "/pagos",
         });
+        if (pago.reserva) await alConfirmarPagoDeReserva(pago);
     } else {
         const archivo = pago.comprobante;
         await pagoRepository.update(pago.id_pago, {
@@ -474,44 +532,61 @@ export const revisarPagoService = async (id_pago, { accion, motivo }, id_revisor
         });
     }
 
-    return presentar(await pagoRepository.findOneBy({ id_pago: pago.id_pago }));
+    return presentar(await pagoRepository.findOne({ where: { id_pago: pago.id_pago }, relations: { reserva: true } }));
 };
 
-export const getPagosAdminService = async ({ mes, estado = "", q = "", page = 1, limit = 10 }) => {
+export const getPagosAdminService = async ({ tipo = TIPO_MENSUAL, mes, estado = "", q = "", page = 1, limit = 10 }) => {
     const fecha = hoy();
+    const ahora = ahoraLocal();
     const mesFiltro = mes === undefined ? fecha.slice(0, 7) : mes;
+    const rango = mesFiltro ? rangoDelMes(mesFiltro) : null;
+    const delTaller0 = tipo === "taller0";
 
-    const qb = pagoRepository
-        .createQueryBuilder("p")
-        .innerJoin("p.usuario", "u")
-        .leftJoin("p.taller", "t")
-        .select([
-            "p.id_pago",
-            "p.tipo",
-            "p.concepto",
-            "p.periodo",
-            "p.vence",
-            "p.monto",
-            "p.estado",
-            "p.metodo",
-            "p.comprobante",
-            "p.fecha_pago",
-            "p.motivo_rechazo",
-            "u.id_usuario",
-            "u.nombre",
-            "u.apellido",
-            "u.email",
-            "t.id_taller",
-            "t.nombre",
-        ]);
+    const base = (qb) => {
+        if (delTaller0) qb.andWhere("p.tipo LIKE 'taller0%'");
+        else qb.andWhere("p.tipo = :mensual", { mensual: TIPO_MENSUAL });
+        if (rango) {
+            qb.andWhere("COALESCE(rv.fecha, p.vence) >= :desde AND COALESCE(rv.fecha, p.vence) <= :hasta", rango);
+        }
+        return qb;
+    };
+    const vencido = "(p.estado = 'pendiente' AND ((p.limite IS NULL AND p.vence < :hoy) OR (p.limite IS NOT NULL AND p.limite < :ahora)))";
 
-    let rango = null;
-    if (mesFiltro) {
-        rango = rangoDelMes(mesFiltro);
-        qb.andWhere("p.vence >= :desde AND p.vence <= :hasta", rango);
-    }
-    if (estado === "vencido") qb.andWhere("p.estado = 'pendiente' AND p.vence < :hoy", { hoy: fecha });
-    else if (estado === "pendiente") qb.andWhere("p.estado = 'pendiente' AND p.vence >= :hoy", { hoy: fecha });
+    const qb = base(
+        pagoRepository
+            .createQueryBuilder("p")
+            .innerJoin("p.usuario", "u")
+            .leftJoin("p.taller", "t")
+            .leftJoin("p.reserva", "rv")
+            .select([
+                "p.id_pago",
+                "p.tipo",
+                "p.concepto",
+                "p.periodo",
+                "p.vence",
+                "p.limite",
+                "p.monto",
+                "p.estado",
+                "p.metodo",
+                "p.comprobante",
+                "p.fecha_pago",
+                "p.motivo_rechazo",
+                "u.id_usuario",
+                "u.nombre",
+                "u.apellido",
+                "u.email",
+                "t.id_taller",
+                "t.nombre",
+                "rv.id_reserva",
+                "rv.fecha",
+                "rv.hora_inicio",
+                "rv.hora_fin",
+                "rv.estado",
+            ])
+    );
+
+    if (estado === "vencido") qb.andWhere(vencido, { hoy: fecha, ahora });
+    else if (estado === "pendiente") qb.andWhere(`p.estado = 'pendiente' AND NOT ${vencido}`, { hoy: fecha, ahora });
     else if (estado) qb.andWhere("p.estado = :estado", { estado });
     if (q) {
         qb.andWhere(
@@ -521,19 +596,24 @@ export const getPagosAdminService = async ({ mes, estado = "", q = "", page = 1,
     }
 
     const [pagos, total] = await qb
-        .orderBy("p.vence", "DESC")
+        .orderBy("COALESCE(rv.fecha, p.vence)", "DESC")
         .addOrderBy("p.id_pago", "DESC")
         .skip((page - 1) * limit)
         .take(limit)
         .getManyAndCount();
 
-    const delMes = await pagoRepository.find({
-        where: rango ? { vence: Between(rango.desde, rango.hasta) } : {},
-        select: { id_pago: true, monto: true, estado: true, vence: true },
-    });
-    const kpis = { recaudado: 0, pendiente: 0, vencido: 0, por_revisar: 0, pagados: 0, total: delMes.length };
+    const delMes = await base(
+        pagoRepository
+            .createQueryBuilder("p")
+            .leftJoin("p.reserva", "rv")
+            .select(["p.id_pago", "p.monto", "p.estado", "p.vence", "p.limite"])
+    ).getMany();
+
+    const kpis = { recaudado: 0, pendiente: 0, vencido: 0, por_revisar: 0, pagados: 0, total: 0 };
     for (const p of delMes) {
         const visible = estadoVisible(p, fecha);
+        if (visible === "cancelado") continue;
+        kpis.total += 1;
         if (visible === "pagado") {
             kpis.recaudado += p.monto;
             kpis.pagados += 1;
@@ -553,7 +633,146 @@ export const getPagosAdminService = async ({ mes, estado = "", q = "", page = 1,
     };
 };
 
-/* ---------- recordatorios y tarea periódica ---------- */
+{/* taller 0 */}
+
+{/* se llama dentro de la transacción que crea la reserva */}
+export const crearPagosDeReservaService = async (manager, reserva, id_usuario, taller) => {
+    const repo = manager.getRepository(PagoEntity);
+    const horas = (aMinutos(reserva.hora_fin) - aMinutos(reserva.hora_inicio)) / 60;
+    const total = Math.round(horas * taller.precio);
+    const ahora = ahoraLocal();
+    const inicio = `${reserva.fecha} ${normalizarHora(reserva.hora_inicio)}`;
+    const anticipacion = minutosEntreLocal(ahora, inicio);
+    const detalle = detalleReserva(reserva);
+    const periodo = `${String(reserva.fecha).slice(0, 7)}-01`;
+
+    const nuevo = (tipo, monto, limite) =>
+        repo.save(
+            repo.create({
+                tipo,
+                concepto: `Taller 0 · ${ETIQUETAS_TALLER0[tipo]} · ${detalle}`.slice(0, 120),
+                periodo,
+                vence: limite.slice(0, 10),
+                limite,
+                monto,
+                estado: "pendiente",
+                reserva: { id_reserva: reserva.id_reserva },
+                taller: { id_taller: taller.id_taller },
+                usuario: { id_usuario: parseInt(id_usuario) },
+            })
+        );
+
+    if (anticipacion >= 24 * 60) {
+        const abono = Math.ceil(total / 2);
+        const limite = limiteMasTemprano(sumarMinutosLocal(ahora, HORAS_RETENCION * 60), sumarMinutosLocal(inicio, -24 * 60));
+        return { tipo: "abono", pago: await nuevo("taller0_abono", abono, limite), total };
+    }
+
+    const limite = limiteMasTemprano(
+        sumarMinutosLocal(ahora, HORAS_RETENCION * 60),
+        limiteMasTardio(sumarMinutosLocal(inicio, -60), sumarMinutosLocal(ahora, 30))
+    );
+    return { tipo: "total", pago: await nuevo("taller0_total", total, limite), total };
+};
+
+const alConfirmarPagoDeReserva = async (pago) => {
+    const reserva = pago.reserva;
+    if (reserva.estado === "cancelada") return;
+
+    if (reserva.estado === "pendiente_pago") {
+        await reservaRepository.update(reserva.id_reserva, { estado: "confirmada" });
+        await notificarReservaConfirmada(pago.usuario.id_usuario, detalleReserva(reserva));
+    }
+
+    if (pago.tipo === "taller0_abono") {
+        const horas = (aMinutos(reserva.hora_fin) - aMinutos(reserva.hora_inicio)) / 60;
+        const total = Math.round(horas * (pago.taller?.precio ?? 0));
+        const saldo = total > 0 ? total - pago.monto : 0;
+        if (saldo <= 0) return;
+
+        const ahora = ahoraLocal();
+        const inicio = `${reserva.fecha} ${normalizarHora(reserva.hora_inicio)}`;
+        const limite = limiteMasTemprano(
+            limiteMasTardio(sumarMinutosLocal(inicio, -24 * 60), sumarMinutosLocal(ahora, 6 * 60)),
+            inicio
+        );
+        try {
+            const creado = await pagoRepository.save(
+                pagoRepository.create({
+                    tipo: "taller0_saldo",
+                    concepto: `Taller 0 · ${ETIQUETAS_TALLER0.taller0_saldo} · ${detalleReserva(reserva)}`.slice(0, 120),
+                    periodo: pago.periodo,
+                    vence: limite.slice(0, 10),
+                    limite,
+                    monto: saldo,
+                    estado: "pendiente",
+                    reserva: { id_reserva: reserva.id_reserva },
+                    taller: pago.taller ? { id_taller: pago.taller.id_taller } : null,
+                    usuario: { id_usuario: pago.usuario.id_usuario },
+                })
+            );
+            await crearNotificacionService(pago.usuario.id_usuario, {
+                tipo: "pago_habilitado",
+                titulo: "Falta el saldo de tu reserva",
+                mensaje: `Paga el saldo de ${plata(saldo)} antes del ${textoDeLimite(limite)}. Si no, la reserva se cancela.`,
+                enlace: "/pagos",
+                clave: `pago-${creado.id_pago}-habilitado`,
+            });
+        } catch (error) {
+            console.error("No se pudo crear el saldo de la reserva:", error.message);
+        }
+    }
+};
+
+{/* al cancelar una reserva, los pagos sin pagar dejan de cobrarse */}
+export const cancelarPagosDeReservaService = async (id_reserva) => {
+    const pendientes = await pagoRepository.find({
+        where: { reserva: { id_reserva: parseInt(id_reserva) }, estado: "pendiente" },
+        select: { id_pago: true },
+    });
+    for (const p of pendientes) await pagoRepository.update(p.id_pago, { estado: "cancelado" });
+};
+
+export const vencerReservasTaller0Service = async () => {
+    const ahora = ahoraLocal();
+    const vencidos = await pagoRepository.find({
+        where: { estado: "pendiente" },
+        relations: { reserva: true, usuario: true },
+    });
+
+    for (const p of vencidos) {
+        if (!esTaller0(p.tipo) || !p.limite || String(p.limite) >= ahora) continue;
+        if (!p.reserva || p.reserva.estado === "cancelada") {
+            await pagoRepository.update(p.id_pago, { estado: "cancelado" });
+            continue;
+        }
+
+        await reservaRepository.update(p.reserva.id_reserva, { estado: "cancelada" });
+        await cancelarPagosDeReservaService(p.reserva.id_reserva);
+        await notificarReservaCancelada(p.usuario.id_usuario, `${detalleReserva(p.reserva)} (no se pagó a tiempo)`, true);
+    }
+
+    {/* aviso un día antes de que se cancele por falta de pago */}
+    const limiteAviso = sumarMinutosLocal(ahora, 24 * 60);
+    const porVencer = await pagoRepository.find({
+        where: { estado: "pendiente" },
+        relations: { reserva: true },
+    });
+    for (const p of porVencer) {
+        if (!esTaller0(p.tipo) || !p.limite || !p.reserva || p.reserva.estado === "cancelada") continue;
+        if (String(p.limite) < ahora || String(p.limite) > limiteAviso) continue;
+        const usuario = await pagoRepository.findOne({ where: { id_pago: p.id_pago }, relations: { usuario: true } });
+        await crearNotificacionService(usuario.usuario.id_usuario, {
+            tipo: "pago_recordatorio",
+            titulo: "Tu reserva está por cancelarse",
+            mensaje: `Paga ${plata(p.monto)} antes del ${textoDeLimite(p.limite)} para mantener tu reserva.`,
+            enlace: "/pagos",
+            clave: `pago-${p.id_pago}-aviso`,
+        });
+    }
+};
+
+{/* recordatorios */}
 
 export const enviarRecordatoriosDePagosService = async () => {
     const fecha = hoy();
@@ -625,12 +844,13 @@ export const enviarRecordatoriosDePagosService = async () => {
     }
 };
 
-const CADA_MS = 60 * 60 * 1000;
+const CADA_MS = 10 * 60 * 1000;
 
 export const procesarPagosService = async () => {
     try {
         await generarCuotasService();
         await enviarRecordatoriosDePagosService();
+        await vencerReservasTaller0Service();
     } catch (error) {
         console.error("No se pudieron procesar los pagos:", error.message);
     }
