@@ -59,3 +59,25 @@ export const fechaLarga = (fecha) => {
 };
 
 export const numeroDeComprobante = (id_pago) => `CM-${String(id_pago).padStart(6, "0")}`;
+
+const aMs = (texto) => {
+    const [f, h] = String(texto).split(" ");
+    const [y, m, d] = f.split("-").map(Number);
+    const [hh, mm] = h.split(":").map(Number);
+    return Date.UTC(y, m - 1, d, hh, mm);
+};
+
+export const sumarMinutosLocal = (texto, minutos) => {
+    const iso = new Date(aMs(texto) + minutos * 60000).toISOString();
+    return `${iso.slice(0, 10)} ${iso.slice(11, 16)}`;
+};
+
+export const minutosEntreLocal = (desde, hasta) => Math.round((aMs(hasta) - aMs(desde)) / 60000);
+
+export const limiteMasTemprano = (a, b) => (a <= b ? a : b);
+export const limiteMasTardio = (a, b) => (a >= b ? a : b);
+
+export const textoDeLimite = (limite) => {
+    const [f, h] = String(limite).split(" ");
+    return `${fechaLarga(f)} a las ${h}`;
+};
