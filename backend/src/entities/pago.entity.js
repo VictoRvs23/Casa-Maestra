@@ -48,6 +48,11 @@ const PagoEntity = new EntitySchema({
             length: 255,
             nullable: true,
         },
+        limite: {
+            type: "varchar",
+            length: 16,
+            nullable: true,
+        },
         fecha_pago: {
             type: "timestamp",
             nullable: true,
@@ -82,6 +87,13 @@ const PagoEntity = new EntitySchema({
             type: "many-to-one",
             target: "Taller",
             joinColumn: { name: "id_taller" },
+            nullable: true,
+            onDelete: "SET NULL",
+        },
+        reserva: {
+            type: "many-to-one",
+            target: "Reserva",
+            joinColumn: { name: "id_reserva" },
             nullable: true,
             onDelete: "SET NULL",
         },
