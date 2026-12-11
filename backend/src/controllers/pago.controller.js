@@ -7,6 +7,7 @@ import { DIRECTORIO_COMPROBANTES } from "../upload/comprobante.upload.js";
 import {
     AsignarTallerValidation,
     ListadoPagosQueryValidation,
+    ModificarAsignacionValidation,
     RevisionPagoValidation,
 } from "../validations/pago.validation.js";
 
@@ -84,4 +85,11 @@ export const asignarTaller = manejar("asignarTaller", "Error interno al asignar 
 export const terminarAsignacion = manejar("terminarAsignacion", "Error interno al terminar la asignación", async (req, res) => {
     await pagoService.terminarAsignacionService(req.params.id_asignacion);
     res.status(200).json({ message: "Asignación terminada" });
+});
+
+export const modificarAsignacion = manejar("modificarAsignacion", "Error interno al modificar la asignación", async (req, res) => {
+    const { error, value } = ModificarAsignacionValidation.validate(req.body);
+    if (error) return res.status(400).json({ message: error.details[0].message });
+    await pagoService.modificarAsignacionService(req.params.id_asignacion, value);
+    res.status(200).json({ message: "Asignación actualizada" });
 });
