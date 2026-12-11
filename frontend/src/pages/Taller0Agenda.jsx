@@ -167,11 +167,10 @@ export default function Taller0Agenda() {
     try {
       await reservarTaller0(rangos.length === 1 ? rangos[0] : { reservas: rangos });
       alerta(
-        rangos.length === 1
-          ? `Tu reserva quedó confirmada: ${textoRango(rangos[0])}.`
-          : `Quedaron confirmadas ${horasElegidas} horas en ${rangos.length} reservas.`,
-        { tipo: "exito", titulo: rangos.length === 1 ? "Reserva confirmada" : "Reservas confirmadas" }
+        "Apartamos tus horas. Para confirmarlas, paga el abono (o el total si es con poca anticipación) y sube el comprobante en Pagos.",
+        { tipo: "exito", titulo: "Horas apartadas" }
       );
+      navigate("/pagos");
       setSeleccion([]);
       cargar();
     } catch (err) {
@@ -354,7 +353,7 @@ export default function Taller0Agenda() {
                 disabled={horasElegidas === 0 || reservando || (datos && !datos.disponible)}
                 onClick={confirmar}
               >
-                {!user ? "Inicia sesión para reservar" : reservando ? "Reservando..." : "Confirmar reserva"}
+                {!user ? "Inicia sesión para reservar" : reservando ? "Reservando..." : "Reservar y pagar"}
               </button>
             </div>
             {datos && !datos.disponible && <small className="e0-ayuda">El Taller 0 no acepta reservas por ahora.</small>}
