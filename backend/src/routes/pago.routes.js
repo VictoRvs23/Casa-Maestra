@@ -6,6 +6,7 @@ import {
     getMisPagos,
     getOpcionesAsignacion,
     getPagos,
+    modificarAsignacion,
     revisarPago,
     subirComprobante,
     terminarAsignacion,
@@ -24,6 +25,7 @@ router.get("/mios", verifyToken, getMisPagos);
 
 router.get("/asignaciones", verifyToken, soloStaff, getAsignaciones);
 router.post("/asignaciones", verifyToken, soloStaff, asignarTaller);
+router.patch("/asignaciones/:id_asignacion", verifyToken, soloStaff, modificarAsignacion);
 router.delete("/asignaciones/:id_asignacion", verifyToken, soloStaff, terminarAsignacion);
 router.get("/opciones-asignacion", verifyToken, soloStaff, getOpcionesAsignacion);
 
