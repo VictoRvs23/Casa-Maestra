@@ -23,6 +23,20 @@ export const AsignarTallerValidation = Joi.object({
     fecha_inicio: fecha.required().messages({ "any.required": "Indica la fecha de inicio." }),
 }).unknown(false);
 
+export const ModificarAsignacionValidation = Joi.object({
+    monto_mensual: Joi.number().integer().min(1).max(100000000).messages({
+        "number.min": "El monto mensual debe ser mayor a 0.",
+        "number.base": "El monto mensual debe ser un número.",
+    }),
+    dia_vencimiento: Joi.number().integer().min(1).max(31).messages({
+        "number.min": "El día de vencimiento debe estar entre 1 y 31.",
+        "number.max": "El día de vencimiento debe estar entre 1 y 31.",
+    }),
+})
+    .or("monto_mensual", "dia_vencimiento")
+    .messages({ "object.missing": "Indica qué quieres cambiar." })
+    .unknown(false);
+
 export const RevisionPagoValidation = Joi.object({
     accion: Joi.string().valid("aprobar", "rechazar").required(),
     motivo: Joi.when("accion", {
