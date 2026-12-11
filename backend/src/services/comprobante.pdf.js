@@ -78,12 +78,12 @@ export const enviarBoletaPdf = (res, d) => {
 
     const filas = [
         ["Concepto", d.concepto],
-        ["Periodo", d.periodo],
+        [d.etiqueta_periodo || "Periodo", d.periodo],
         ["Vencimiento", d.vence],
         ["Método de pago", METODOS[d.metodo] || d.metodo || "—"],
         ["Fecha de pago", fechaHora(d.fecha_pago)],
     ];
-    for (const [etiqueta, valor] of filas) {
+    for (const [etiqueta, valor] of filas.filter(([, v]) => v)) {
         doc.fillColor("#6b5a4a").font("Helvetica").fontSize(10).text(etiqueta, M, y, { lineBreak: false });
         doc.fillColor(OSCURO).font("Helvetica-Bold").fontSize(11).text(String(valor), M + 150, y - 1, { width: ancho - 150 });
         y += 30;
@@ -96,7 +96,7 @@ export const enviarBoletaPdf = (res, d) => {
     doc.fillColor(CAFE).font("Helvetica-Bold").fontSize(8).text("TOTAL PAGADO", M + 24, y + 22, { characterSpacing: 1.2, lineBreak: false });
     doc.fillColor(OSCURO).font("Times-Bold").fontSize(38).text(`$${Number(d.monto).toLocaleString("es-CL")}`, M + 24, y + 38, { lineBreak: false });
 
-    // sello PAGADO
+    {/* sello PAGADO */}
     const sx = W - M - 92;
     const sy = y + 46;
     doc.save().translate(sx, sy).rotate(-12);
