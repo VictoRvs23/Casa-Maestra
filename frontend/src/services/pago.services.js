@@ -9,6 +9,7 @@ export const enviarComprobante = async (id_pago, archivo) => {
 };
 
 export const getPagosAdmin = async (params) => (await api.get("/pagos", { params })).data;
+export const getResumenPagos = async () => (await api.get("/pagos/resumen")).data;
 export const getAsignaciones = async () => (await api.get("/pagos/asignaciones")).data;
 export const getOpcionesAsignacion = async () => (await api.get("/pagos/opciones-asignacion")).data;
 export const asignarTaller = async (datos) => (await api.post("/pagos/asignaciones", datos)).data;
