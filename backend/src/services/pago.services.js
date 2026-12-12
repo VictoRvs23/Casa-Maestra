@@ -48,6 +48,7 @@ const ahoraLocal = () => {
 const esTaller0 = (tipo) => String(tipo).startsWith("taller0");
 const ETIQUETAS_TALLER0 = { taller0_abono: "Abono 50%", taller0_saldo: "Saldo 50%", taller0_total: "Pago total" };
 const HORAS_RETENCION = 24;
+const MINUTOS_RETENCION_TOTAL = 30;
 const reservaRepository = AppDataSource.getRepository(ReservaEntity);
 const plata = (n) => `$${Number(n).toLocaleString("es-CL")}`;
 const esStaff = (rol) => ROLES_STAFF.includes(rol);
@@ -283,7 +284,6 @@ export const modificarAsignacionService = async (id_asignacion, { monto_mensual,
 
     await asignacionRepository.update(asignacion.id_asignacion, cambios);
 
-    {/* solo se tocan las cuotas que aún no se pagan ni están en revisión */}
     const fecha = hoy();
     const pendientes = await pagoRepository.find({
         where: { asignacion: { id_asignacion: asignacion.id_asignacion }, estado: "pendiente" },
@@ -636,7 +636,6 @@ export const getPagosAdminService = async ({ tipo = TIPO_MENSUAL, mes, estado = 
 
 {/* taller 0 */}
 
-{/* se llama dentro de la transacción que crea la reserva */}
 export const crearPagosDeReservaService = async (manager, reserva, id_usuario, taller) => {
     const repo = manager.getRepository(PagoEntity);
     const horas = (aMinutos(reserva.hora_fin) - aMinutos(reserva.hora_inicio)) / 60;
@@ -669,10 +668,7 @@ export const crearPagosDeReservaService = async (manager, reserva, id_usuario, t
         return { tipo: "abono", pago: await nuevo("taller0_abono", abono, limite), total };
     }
 
-    const limite = limiteMasTemprano(
-        sumarMinutosLocal(ahora, HORAS_RETENCION * 60),
-        limiteMasTardio(sumarMinutosLocal(inicio, -60), sumarMinutosLocal(ahora, 30))
-    );
+    const limite = limiteMasTemprano(sumarMinutosLocal(ahora, MINUTOS_RETENCION_TOTAL), inicio);
     return { tipo: "total", pago: await nuevo("taller0_total", total, limite), total };
 };
 
@@ -725,7 +721,6 @@ const alConfirmarPagoDeReserva = async (pago) => {
     }
 };
 
-{/* al cancelar una reserva, los pagos sin pagar dejan de cobrarse */}
 export const cancelarPagosDeReservaService = async (id_reserva) => {
     const pendientes = await pagoRepository.find({
         where: { reserva: { id_reserva: parseInt(id_reserva) }, estado: "pendiente" },
@@ -753,7 +748,6 @@ export const vencerReservasTaller0Service = async () => {
         await notificarReservaCancelada(p.usuario.id_usuario, `${detalleReserva(p.reserva)} (no se pagó a tiempo)`, true);
     }
 
-    {/* aviso un día antes de que se cancele por falta de pago */}
     const limiteAviso = sumarMinutosLocal(ahora, 24 * 60);
     const porVencer = await pagoRepository.find({
         where: { estado: "pendiente" },
