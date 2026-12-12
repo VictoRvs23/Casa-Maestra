@@ -13,6 +13,7 @@ import {
   abrirArchivoPago,
 } from "../services/pago.services.js";
 import { plata, Estado } from "./Pagos.jsx";
+import ResumenPagos from "./ResumenPagos.jsx";
 import "../styles/Pagos.css";
 
 const mesActual = () => {
@@ -26,7 +27,7 @@ const hoyISO = () => {
 
 export default function PagosAdmin() {
   const { alerta, confirmar } = useAlerta();
-  const [pestana, setPestana] = useState("pagos");
+  const [pestana, setPestana] = useState("resumen");
   const tipo = pestana === "taller0" ? "taller0" : "taller_mensual";
   const [mes, setMes] = useState(mesActual());
   const [estado, setEstado] = useState("");
@@ -183,6 +184,9 @@ export default function PagosAdmin() {
 
       <main className="pg-main">
         <div className="pg-tabs" role="tablist">
+          <button type="button" role="tab" className={`pg-tab ${pestana === "resumen" ? "activo" : ""}`} onClick={() => setPestana("resumen")}>
+            Resumen
+          </button>
           <button type="button" role="tab" className={`pg-tab ${pestana === "pagos" ? "activo" : ""}`} onClick={() => { setPestana("pagos"); setPage(1); }}>
             Pagos de talleres
           </button>
@@ -193,6 +197,8 @@ export default function PagosAdmin() {
             Asignaciones
           </button>
         </div>
+
+        {pestana === "resumen" && <ResumenPagos />}
 
         {(pestana === "pagos" || pestana === "taller0") && (
           <>
