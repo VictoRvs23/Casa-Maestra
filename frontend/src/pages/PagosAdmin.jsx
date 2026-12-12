@@ -27,6 +27,7 @@ const hoyISO = () => {
 export default function PagosAdmin() {
   const { alerta, confirmar } = useAlerta();
   const [pestana, setPestana] = useState("pagos");
+  const tipo = pestana === "taller0" ? "taller0" : "taller_mensual";
   const [mes, setMes] = useState(mesActual());
   const [estado, setEstado] = useState("");
   const [q, setQ] = useState("");
@@ -49,12 +50,12 @@ export default function PagosAdmin() {
 
   const cargarPagos = useCallback(async () => {
     try {
-      setDatos(await getPagosAdmin({ mes, estado, q, page, limit: 10 }));
+      setDatos(await getPagosAdmin({ tipo, mes, estado, q, page, limit: 10 }));
       setError("");
     } catch (err) {
       setError(err.response?.data?.message || "No se pudieron cargar los pagos.");
     }
-  }, [mes, estado, q, page]);
+  }, [tipo, mes, estado, q, page]);
 
   const cargarAsignaciones = useCallback(async () => {
     try {
@@ -182,15 +183,18 @@ export default function PagosAdmin() {
 
       <main className="pg-main">
         <div className="pg-tabs" role="tablist">
-          <button type="button" role="tab" className={`pg-tab ${pestana === "pagos" ? "activo" : ""}`} onClick={() => setPestana("pagos")}>
+          <button type="button" role="tab" className={`pg-tab ${pestana === "pagos" ? "activo" : ""}`} onClick={() => { setPestana("pagos"); setPage(1); }}>
             Pagos de talleres
+          </button>
+          <button type="button" role="tab" className={`pg-tab ${pestana === "taller0" ? "activo" : ""}`} onClick={() => { setPestana("taller0"); setPage(1); }}>
+            Taller 0
           </button>
           <button type="button" role="tab" className={`pg-tab ${pestana === "asignaciones" ? "activo" : ""}`} onClick={() => setPestana("asignaciones")}>
             Asignaciones
           </button>
         </div>
 
-        {pestana === "pagos" && (
+        {(pestana === "pagos" || pestana === "taller0") && (
           <>
             {k && (
               <div className="pg-kpis">
@@ -210,6 +214,7 @@ export default function PagosAdmin() {
                 <option value="vencido">Vencido</option>
                 <option value="por_revisar">Por revisar</option>
                 <option value="pagado">Pagado</option>
+                <option value="cancelado">Cancelado</option>
               </select>
             </div>
 
@@ -222,24 +227,49 @@ export default function PagosAdmin() {
                 <div className="pg-tabla-wrap">
                   <table className="pg-tabla">
                     <thead>
-                      <tr>
-                        <th>Residente</th>
-                        <th>Taller</th>
-                        <th>Periodo</th>
-                        <th>Vence</th>
-                        <th>Monto</th>
-                        <th>Estado</th>
-                        <th aria-label="Acciones" />
-                      </tr>
+                      {pestana === "taller0" ? (
+                        <tr>
+                          <th>Cliente</th>
+                          <th>Reserva</th>
+                          <th>Pago</th>
+                          <th>Monto</th>
+                          <th>Plazo</th>
+                          <th>Estado</th>
+                          <th aria-label="Acciones" />
+                        </tr>
+                      ) : (
+                        <tr>
+                          <th>Residente</th>
+                          <th>Taller</th>
+                          <th>Periodo</th>
+                          <th>Vence</th>
+                          <th>Monto</th>
+                          <th>Estado</th>
+                          <th aria-label="Acciones" />
+                        </tr>
+                      )}
                     </thead>
                     <tbody>
                       {datos?.pagos.map((p) => (
                         <tr key={p.id_pago}>
                           <td>{p.usuario.nombre} {p.usuario.apellido}</td>
-                          <td>{p.concepto}</td>
-                          <td>{p.periodo_nombre}</td>
-                          <td>{p.vence_texto}</td>
-                          <td>{plata(p.monto)}</td>
+                          {pestana === "taller0" ? (
+                            <>
+                              <td>
+                                {p.reserva ? `${p.reserva.fecha_texto}, ${p.reserva.hora_inicio} a ${p.reserva.hora_fin}` : "—"}
+                              </td>
+                              <td>{p.etiqueta}</td>
+                              <td>{plata(p.monto)}</td>
+                              <td>{p.limite_texto || "—"}</td>
+                            </>
+                          ) : (
+                            <>
+                              <td>{p.concepto}</td>
+                              <td>{p.periodo_nombre}</td>
+                              <td>{p.vence_texto}</td>
+                              <td>{plata(p.monto)}</td>
+                            </>
+                          )}
                           <td><Estado valor={p.estado_visible} /></td>
                           <td className="pg-acciones">
                             {p.estado === "por_revisar" && (
