@@ -27,6 +27,7 @@ const reservaRepository = AppDataSource.getRepository(ReservaEntity);
 const agendaRepository = AppDataSource.getRepository(AgendaEntity);
 const tallerRepository = AppDataSource.getRepository(TallerEntity);
 
+const MINUTOS_PAGO_INMEDIATO = 30;
 const ESTADOS_QUE_OCUPAN = ["confirmada", "pendiente_pago"];
 
 const simplificar = (reservas) =>
@@ -160,7 +161,9 @@ export const crearReservasService = async (id_usuario, items) => {
     await crearNotificacionService(id_usuario, {
         tipo: "pago_habilitado",
         titulo: "Paga para confirmar tu reserva",
-        mensaje: `Apartamos tus horas: ${guardadas.map((r) => detalleReserva(r)).join("; ")}. Sube el comprobante del pago en Pagos para confirmarlas.`,
+        mensaje: guardadas.some((r) => r.pago.tipo === "taller0_total")
+            ? `Apartamos tus horas por ${MINUTOS_PAGO_INMEDIATO} minutos: ${guardadas.map((r) => detalleReserva(r)).join("; ")}. Como reservaste con menos de 24 horas, paga el total y sube el comprobante en Pagos; si no, se liberan.`
+            : `Apartamos tus horas: ${guardadas.map((r) => detalleReserva(r)).join("; ")}. Paga el abono del 50% y sube el comprobante en Pagos para confirmarlas.`,
         enlace: "/pagos",
     });
     for (const r of guardadas) await notificarStaffReservaNueva(id_usuario, r);
