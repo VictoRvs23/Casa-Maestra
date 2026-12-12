@@ -156,9 +156,16 @@ export const getOpcionesAsignacionService = async () => {
     const activas = await asignacionRepository.find({
         where: { activa: true },
         relations: { taller: true, usuario: true },
-        select: { id_asignacion: true, taller: { id_taller: true }, usuario: { id_usuario: true } },
+        select: {
+            id_asignacion: true,
+            taller: { id_taller: true },
+            usuario: { id_usuario: true, nombre: true, apellido: true },
+        },
     });
-    const tallerOcupado = new Set(activas.map((a) => a.taller.id_taller));
+    const ocupantes = {};
+    for (const a of activas) {
+        (ocupantes[a.taller.id_taller] = ocupantes[a.taller.id_taller] || []).push(`${a.usuario.nombre} ${a.usuario.apellido}`.trim());
+    }
     const usuarioOcupado = new Set(activas.map((a) => a.usuario.id_usuario));
 
     const residentes = await usuarioRepository.find({
@@ -174,7 +181,7 @@ export const getOpcionesAsignacionService = async () => {
 
     return {
         residentes: residentes.filter((r) => !usuarioOcupado.has(r.id_usuario)),
-        talleres: talleres.filter((t) => !tallerOcupado.has(t.id_taller)),
+        talleres: talleres.map((t) => ({ ...t, ocupantes: ocupantes[t.id_taller] || [] })),
     };
 };
 
@@ -200,7 +207,7 @@ export const getAsignacionesService = async () =>
         .orderBy("t.nombre", "ASC")
         .getMany();
 
-export const asignarTallerService = async ({ id_usuario, id_taller, monto_mensual, dia_vencimiento, fecha_inicio }) => {
+export const asignarTallerService = async ({ id_usuario, id_taller, monto_mensual, dia_vencimiento, fecha_inicio, repartir = false }) => {
     const fecha = hoy();
     if (diasEntre(fecha_inicio, fecha) > 31) {
         throw { status: 400, message: "La fecha de inicio no puede ser de hace más de un mes." };
@@ -228,8 +235,7 @@ export const asignarTallerService = async ({ id_usuario, id_taller, monto_mensua
             throw { status: 409, message: "Esta persona ya tiene un taller asignado. Cada residente puede tener solo uno." };
         }
 
-        const delTaller = await repo.count({ where: { activa: true, taller: { id_taller: taller.id_taller } } });
-        if (delTaller > 0) throw { status: 409, message: "Este taller ya está asignado a otra persona." };
+        const otros = await repo.find({ where: { activa: true, taller: { id_taller: taller.id_taller } } });
 
         const arriendos = await manager
             .getRepository(ArriendoEntity)
@@ -242,9 +248,10 @@ export const asignarTallerService = async ({ id_usuario, id_taller, monto_mensua
             throw { status: 409, message: "Este taller tiene un arriendo vigente que se cruza con esa fecha de inicio." };
         }
 
-        return await repo.save(
+        const parte = Math.round(taller.precio / (otros.length + 1));
+        const nueva = await repo.save(
             repo.create({
-                monto_mensual: monto_mensual ?? taller.precio,
+                monto_mensual: repartir ? parte : (monto_mensual ?? (otros.length > 0 ? parte : taller.precio)),
                 dia_vencimiento,
                 fecha_inicio,
                 activa: true,
@@ -252,22 +259,28 @@ export const asignarTallerService = async ({ id_usuario, id_taller, monto_mensua
                 usuario: { id_usuario: usuario.id_usuario },
             })
         );
+        return { nueva, otros, parte };
     });
+    const { nueva: guardadaNueva, otros, parte } = guardada;
 
     await generarCuotasDeAsignacion({
-        ...guardada,
+        ...guardadaNueva,
         taller: { id_taller: taller.id_taller, nombre: taller.nombre },
         usuario: { id_usuario: usuario.id_usuario },
     });
 
+    if (repartir) {
+        for (const otra of otros) await modificarAsignacionService(otra.id_asignacion, { monto_mensual: parte });
+    }
+
     await crearNotificacionService(usuario.id_usuario, {
         tipo: "taller_asignado",
         titulo: "Te asignaron un taller",
-        mensaje: `Ahora tienes el ${taller.nombre}. Revisa los pagos mensuales en la sección Pagos.`,
+        mensaje: `Ahora tienes el ${taller.nombre}${otros.length > 0 ? ", que compartes con otros residentes" : ""}. Revisa los pagos mensuales en la sección Pagos.`,
         enlace: "/pagos",
     });
 
-    return guardada;
+    return guardadaNueva;
 };
 
 export const modificarAsignacionService = async (id_asignacion, { monto_mensual, dia_vencimiento }) => {
@@ -392,6 +405,9 @@ export const getMisPagosService = async (id_usuario) => {
                   },
               }
             : null,
+        comparte_con: asignacion
+            ? (await asignacionRepository.count({ where: { activa: true, taller: { id_taller: asignacion.taller.id_taller } } })) - 1
+            : 0,
         cuota_actual: cuotaActual ? presentar(cuotaActual, fecha) : null,
         reservas_taller0: reservasTaller0.map((p) => presentar(p, fecha)),
         historial: historial.map((p) => presentar(p, fecha)),
@@ -828,7 +844,8 @@ export const getResumenPagosService = async (cantidad = 6) => {
         }));
 
     const talleresMensuales = await tallerRepository.count({ where: { tipo_arriendo: "mensual" } });
-    const asignados = await asignacionRepository.count({ where: { activa: true } });
+    const activas = await asignacionRepository.find({ where: { activa: true }, relations: { taller: true }, select: { id_asignacion: true, taller: { id_taller: true } } });
+    const asignados = new Set(activas.map((a) => a.taller.id_taller)).size;
 
     return {
         mes_actual: mesActual,
