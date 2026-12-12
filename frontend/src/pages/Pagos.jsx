@@ -183,32 +183,46 @@ function PagosResidente() {
             <ul className="pg-reservas">
               {gruposReserva.map((g) => (
                 <li key={g.reserva.id_reserva} className="pg-reserva">
-                  <div className="pg-reserva-info">
-                    <strong>{g.reserva.fecha_texto}</strong>
-                    <span>{g.reserva.hora_inicio} a {g.reserva.hora_fin}</span>
+                  <div className="pg-reserva-cabeza">
+                    <div className="pg-reserva-fecha">
+                      <b>{Number(g.reserva.fecha.slice(8))}</b>
+                      <small>{["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][Number(g.reserva.fecha.slice(5, 7)) - 1]}</small>
+                    </div>
+                    <div className="pg-reserva-info">
+                      <strong>{g.reserva.fecha_texto}</strong>
+                      <span>{g.reserva.hora_inicio} a {g.reserva.hora_fin}</span>
+                    </div>
                     <span className={`pg-estado ${g.reserva.estado === "confirmada" ? "pagado" : "pendiente"}`}>
                       {g.reserva.estado === "confirmada" ? "Reserva confirmada" : "Falta el pago"}
                     </span>
                   </div>
+
                   {g.pagos.map((p) => (
                     <div key={p.id_pago} className="pg-reserva-pago">
-                      <div>
+                      <div className="pg-reserva-monto">
                         <span className="pg-etiqueta">{p.etiqueta}</span>
                         <strong>{plata(p.monto)}</strong>
+                      </div>
+                      <div className="pg-reserva-plazo">
                         {p.limite_texto && p.estado === "pendiente" && (
-                          <small>Paga antes del {p.limite_texto}</small>
+                          <>
+                            <span className="pg-etiqueta">Pagar antes del</span>
+                            <span>{p.limite_texto}</span>
+                          </>
                         )}
                         {p.motivo_rechazo && p.estado === "pendiente" && (
                           <small className="pg-rechazo">Comprobante rechazado: {p.motivo_rechazo}</small>
                         )}
                       </div>
-                      {p.estado === "por_revisar" ? (
-                        <span className="pg-estado por_revisar">Por revisar</span>
-                      ) : (
-                        <button type="button" className="btn-primary pg-mini" onClick={() => setPagando(p)}>
-                          Pagar
-                        </button>
-                      )}
+                      <div className="pg-reserva-accion">
+                        {p.estado === "por_revisar" ? (
+                          <span className="pg-estado por_revisar">Por revisar</span>
+                        ) : (
+                          <button type="button" className="btn-primary pg-mini" onClick={() => setPagando(p)}>
+                            Pagar
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </li>
