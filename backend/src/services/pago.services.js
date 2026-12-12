@@ -595,12 +595,13 @@ export const getPagosAdminService = async ({ tipo = TIPO_MENSUAL, mes, estado = 
         );
     }
 
-    const [pagos, total] = await qb
+    const total = await qb.getCount();
+    const pagos = await qb
         .orderBy("COALESCE(rv.fecha, p.vence)", "DESC")
         .addOrderBy("p.id_pago", "DESC")
-        .skip((page - 1) * limit)
-        .take(limit)
-        .getManyAndCount();
+        .offset((page - 1) * limit)
+        .limit(limit)
+        .getMany();
 
     const delMes = await base(
         pagoRepository
