@@ -32,8 +32,7 @@ export const venceEn = (anio, mes, dia) => {
 
 export const primerVencimiento = (fecha_inicio, dia_vencimiento) => {
     const { anio, mes } = partes(fecha_inicio);
-    const candidato = venceEn(anio, mes, dia_vencimiento);
-    return candidato >= String(fecha_inicio).slice(0, 10) ? candidato : venceEn(anio, mes + 1, dia_vencimiento);
+    return venceEn(anio, mes + 1, dia_vencimiento);
 };
 
 export const siguienteVencimiento = (vence, dia_vencimiento) => {
