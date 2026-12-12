@@ -93,3 +93,7 @@ export const modificarAsignacion = manejar("modificarAsignacion", "Error interno
     await pagoService.modificarAsignacionService(req.params.id_asignacion, value);
     res.status(200).json({ message: "Asignación actualizada" });
 });
+
+export const getResumen = manejar("getResumen", "Error interno al obtener el resumen", async (req, res) => {
+    res.status(200).json(await pagoService.getResumenPagosService());
+});
