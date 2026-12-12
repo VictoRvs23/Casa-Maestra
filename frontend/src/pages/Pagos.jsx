@@ -15,6 +15,7 @@ export const ETIQUETAS = {
   vencido: "Vencido",
   por_revisar: "Por revisar",
   pagado: "Pagado",
+  cancelado: "Cancelado",
 };
 
 export function Estado({ valor }) {
@@ -27,7 +28,7 @@ function PagosResidente() {
   const { alerta } = useAlerta();
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState("");
-  const [pagando, setPagando] = useState(false);
+  const [pagando, setPagando] = useState(null);
   const [archivo, setArchivo] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -69,7 +70,7 @@ function PagosResidente() {
 
   const cerrar = () => {
     if (enviando) return;
-    setPagando(false);
+    setPagando(null);
     setArchivo(null);
   };
 
@@ -77,9 +78,9 @@ function PagosResidente() {
     if (!archivo) return;
     setEnviando(true);
     try {
-      await enviarComprobante(datos.cuota_actual.id_pago, archivo);
+      await enviarComprobante(pagando.id_pago, archivo);
       alerta("Comprobante enviado. Lo revisaremos pronto.", { tipo: "exito" });
-      setPagando(false);
+      setPagando(null);
       setArchivo(null);
       await cargar();
     } catch (err) {
@@ -89,24 +90,32 @@ function PagosResidente() {
     }
   };
 
-  const { asignacion, cuota_actual: cuota, historial = [], datos_transferencia: banco } = datos || {};
+  const { asignacion, cuota_actual: cuota, reservas_taller0: reservas = [], historial = [], datos_transferencia: banco } = datos || {};
+
+  const gruposReserva = Object.values(
+    reservas.reduce((acc, p) => {
+      const id = p.reserva.id_reserva;
+      (acc[id] = acc[id] || { reserva: p.reserva, pagos: [] }).pagos.push(p);
+      return acc;
+    }, {})
+  );
 
   return (
     <div className="pg-page">
       <Navbar />
       <div className="pg-hero">
         <h1>Pagos</h1>
-        <p>Paga el arriendo mensual de tu taller y revisa tu historial.</p>
+        <p>Paga tus talleres y reservas, y revisa tu historial.</p>
       </div>
 
       <main className="pg-main">
         {!datos && !error && <p className="pg-estado-msg">Cargando tus pagos...</p>}
         {error && <p className="pg-estado-msg pg-error">{error}</p>}
 
-        {datos && !asignacion && (
+        {datos && !asignacion && gruposReserva.length === 0 && (
           <div className="pg-panel pg-vacio">
-            <h2>Aún no tienes un taller asignado</h2>
-            <p>Cuando la administración te asigne uno, tus pagos mensuales aparecerán aquí.</p>
+            <h2>No tienes pagos pendientes</h2>
+            <p>Si te asignan un taller o reservas el Taller 0, tus pagos aparecerán aquí.</p>
           </div>
         )}
 
@@ -136,7 +145,7 @@ function PagosResidente() {
                   {cuota.estado === "por_revisar" ? (
                     <p className="pg-nota">Recibimos tu comprobante. Te avisaremos cuando lo confirmemos.</p>
                   ) : cuota.habilitado ? (
-                    <button type="button" className="btn-primary" onClick={() => setPagando(true)}>
+                    <button type="button" className="btn-primary" onClick={() => setPagando(cuota)}>
                       Pagar ahora
                     </button>
                   ) : (
@@ -168,6 +177,49 @@ function PagosResidente() {
           </>
         )}
 
+        {datos && gruposReserva.length > 0 && (
+          <section className="pg-panel">
+            <h2>Reservas de Taller 0</h2>
+            <ul className="pg-reservas">
+              {gruposReserva.map((g) => (
+                <li key={g.reserva.id_reserva} className="pg-reserva">
+                  <div className="pg-reserva-info">
+                    <strong>{g.reserva.fecha_texto}</strong>
+                    <span>{g.reserva.hora_inicio} a {g.reserva.hora_fin}</span>
+                    <span className={`pg-estado ${g.reserva.estado === "confirmada" ? "pagado" : "pendiente"}`}>
+                      {g.reserva.estado === "confirmada" ? "Reserva confirmada" : "Falta el pago"}
+                    </span>
+                  </div>
+                  {g.pagos.map((p) => (
+                    <div key={p.id_pago} className="pg-reserva-pago">
+                      <div>
+                        <span className="pg-etiqueta">{p.etiqueta}</span>
+                        <strong>{plata(p.monto)}</strong>
+                        {p.limite_texto && p.estado === "pendiente" && (
+                          <small>Paga antes del {p.limite_texto}</small>
+                        )}
+                        {p.motivo_rechazo && p.estado === "pendiente" && (
+                          <small className="pg-rechazo">Comprobante rechazado: {p.motivo_rechazo}</small>
+                        )}
+                      </div>
+                      {p.estado === "por_revisar" ? (
+                        <span className="pg-estado por_revisar">Por revisar</span>
+                      ) : (
+                        <button type="button" className="btn-primary pg-mini" onClick={() => setPagando(p)}>
+                          Pagar
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </li>
+              ))}
+            </ul>
+            <p className="pg-nota">
+              Si no pagas a tiempo, la reserva se cancela sola. El abono no se devuelve, salvo casos especiales avisados con anticipación.
+            </p>
+          </section>
+        )}
+
         {datos && (
           <section className="pg-panel">
             <h2>Historial de pagos</h2>
@@ -189,7 +241,7 @@ function PagosResidente() {
                   <tbody>
                     {historial.map((p) => (
                       <tr key={p.id_pago}>
-                        <td>{p.periodo_nombre}</td>
+                        <td>{p.reserva ? p.reserva.fecha_texto : p.periodo_nombre}</td>
                         <td>{p.concepto}</td>
                         <td>{METODOS[p.metodo] || "—"}</td>
                         <td>{plata(p.monto)}</td>
@@ -211,12 +263,12 @@ function PagosResidente() {
         )}
       </main>
 
-      {pagando && cuota && (
+      {pagando && (
         <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && cerrar()}>
           <div className="modal-box">
             <h2>Pagar por transferencia</h2>
             <p className="pg-nota">
-              Transfiere <strong>{plata(cuota.monto)}</strong> a esta cuenta y sube el comprobante.
+              Transfiere <strong>{plata(pagando.monto)}</strong> a esta cuenta y sube el comprobante.
             </p>
             <dl className="pg-banco">
               <dt>Banco</dt><dd>{banco.banco}</dd>
