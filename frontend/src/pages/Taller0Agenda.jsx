@@ -165,9 +165,13 @@ export default function Taller0Agenda() {
     }
     setReservando(true);
     try {
-      await reservarTaller0(rangos.length === 1 ? rangos[0] : { reservas: rangos });
+      const respuesta = await reservarTaller0(rangos.length === 1 ? rangos[0] : { reservas: rangos });
+      const creadas = respuesta?.reservas || (respuesta?.reserva ? [respuesta.reserva] : []);
+      const pagoInmediato = creadas.some((r) => r.pago?.tipo === "taller0_total");
       alerta(
-        "Apartamos tus horas. Para confirmarlas, paga el abono (o el total si es con poca anticipación) y sube el comprobante en Pagos.",
+        pagoInmediato
+          ? "Reservaste con menos de 24 horas, así que debes pagar el total. Tienes 30 minutos para subir el comprobante o las horas se liberan."
+          : "Apartamos tus horas. Paga el abono del 50% y sube el comprobante en Pagos para confirmarlas.",
         { tipo: "exito", titulo: "Horas apartadas" }
       );
       navigate("/pagos");
