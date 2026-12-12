@@ -773,6 +773,88 @@ export const vencerReservasTaller0Service = async () => {
     }
 };
 
+export const getResumenPagosService = async (cantidad = 6) => {
+    const fecha = hoy();
+    const mesActual = fecha.slice(0, 7);
+    const [anioActual, mesNum] = mesActual.split("-").map(Number);
+
+    const meses = [];
+    for (let i = cantidad - 1; i >= 0; i--) {
+        let mes = mesNum - i;
+        let anio = anioActual;
+        while (mes <= 0) {
+            mes += 12;
+            anio -= 1;
+        }
+        meses.push(`${anio}-${String(mes).padStart(2, "0")}`);
+    }
+
+    const pagos = await pagoRepository
+        .createQueryBuilder("p")
+        .innerJoin("p.usuario", "u")
+        .leftJoin("p.reserva", "rv")
+        .select(["p.id_pago", "p.tipo", "p.concepto", "p.vence", "p.limite", "p.monto", "p.estado", "p.fecha_pago", "u.nombre", "u.apellido", "rv.fecha"])
+        .where("p.estado <> 'cancelado'")
+        .andWhere("(p.vence >= :desde OR p.fecha_pago >= :desde OR p.estado IN ('pendiente', 'por_revisar'))", { desde: `${meses[0]}-01` })
+        .getMany();
+
+    const porMes = Object.fromEntries(meses.map((m) => [m, { mes: m, talleres: 0, taller0: 0 }]));
+    for (const p of pagos) {
+        if (p.estado !== "pagado" || !p.fecha_pago) continue;
+        const fila = porMes[ahoraEnChile(new Date(p.fecha_pago)).fecha.slice(0, 7)];
+        if (!fila) continue;
+        if (esTaller0(p.tipo)) fila.taller0 += p.monto;
+        else fila.talleres += p.monto;
+    }
+    const serie = meses.map((m) => ({ ...porMes[m], total: porMes[m].talleres + porMes[m].taller0 }));
+
+    const recaudadoMes = serie[serie.length - 1].total;
+    const recaudadoAnterior = serie.length > 1 ? serie[serie.length - 2].total : 0;
+
+    const kpis = { por_cobrar: 0, vencido: 0, por_revisar: 0 };
+    const cuotasDelMes = pagos.filter((p) => p.tipo === TIPO_MENSUAL && String(p.vence).slice(0, 7) === mesActual);
+    for (const p of pagos) {
+        const visible = estadoVisible(p, fecha);
+        if (visible === "vencido") kpis.vencido += p.monto;
+        else if (visible === "por_revisar") kpis.por_revisar += 1;
+        else if (visible === "pendiente" && String(p.vence).slice(0, 7) <= mesActual) kpis.por_cobrar += p.monto;
+    }
+
+    const vencidos = pagos
+        .filter((p) => p.tipo === TIPO_MENSUAL && estadoVisible(p, fecha) === "vencido")
+        .sort((a, b) => String(a.vence).localeCompare(String(b.vence)))
+        .slice(0, 5)
+        .map((p) => ({
+            id_pago: p.id_pago,
+            nombre: `${p.usuario.nombre} ${p.usuario.apellido}`.trim(),
+            concepto: p.concepto,
+            monto: p.monto,
+            vence_texto: fechaLarga(p.vence),
+            dias_atraso: diasEntre(p.vence, fecha),
+        }));
+
+    const talleresMensuales = await tallerRepository.count({ where: { tipo_arriendo: "mensual" } });
+    const asignados = await asignacionRepository.count({ where: { activa: true } });
+
+    return {
+        mes_actual: mesActual,
+        serie,
+        kpis: {
+            recaudado_mes: recaudadoMes,
+            recaudado_anterior: recaudadoAnterior,
+            variacion: recaudadoAnterior > 0 ? Math.round(((recaudadoMes - recaudadoAnterior) / recaudadoAnterior) * 100) : null,
+            por_cobrar: kpis.por_cobrar,
+            vencido: kpis.vencido,
+            por_revisar: kpis.por_revisar,
+            cuotas_mes: cuotasDelMes.length,
+            cuotas_pagadas: cuotasDelMes.filter((p) => p.estado === "pagado").length,
+            talleres_ocupados: asignados,
+            talleres_total: talleresMensuales,
+        },
+        vencidos,
+    };
+};
+
 {/* recordatorios */}
 
 export const enviarRecordatoriosDePagosService = async () => {
