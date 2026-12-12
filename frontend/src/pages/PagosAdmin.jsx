@@ -20,6 +20,14 @@ const mesActual = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 };
+const primerVence = (inicio, dia) => {
+  if (!inicio || !dia) return "";
+  const [anio, mes] = inicio.split("-").map(Number);
+  const ultimo = new Date(Date.UTC(anio, mes + 1, 0)).getUTCDate();
+  const fecha = new Date(Date.UTC(anio, mes, Math.min(Number(dia), ultimo)));
+  return fecha.toLocaleDateString("es-CL", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+};
+
 const hoyISO = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -436,6 +444,12 @@ export default function PagosAdmin() {
               <div className="modal-field">
                 <label htmlFor="pg-ini">Fecha de inicio</label>
                 <input id="pg-ini" type="date" required value={form.fecha_inicio} onChange={(e) => setForm({ ...form, fecha_inicio: e.target.value })} />
+                {primerVence(form.fecha_inicio, form.dia_vencimiento) && (
+                  <p className="pg-nota">
+                    La primera cuota vence el <strong>{primerVence(form.fecha_inicio, form.dia_vencimiento)}</strong>. Desde ahí se cobra
+                    una cuota cada mes.
+                  </p>
+                )}
               </div>
               <div className="modal-actions">
                 <button type="button" className="btn-ghost" onClick={() => setAsignando(false)} disabled={guardando}>Cancelar</button>
