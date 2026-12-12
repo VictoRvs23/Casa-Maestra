@@ -129,6 +129,12 @@ function PagosResidente() {
                   Arriendo mensual de <strong>{plata(asignacion.monto_mensual)}</strong>, vence el día{" "}
                   {asignacion.dia_vencimiento} de cada mes.
                 </p>
+                {datos.comparte_con > 0 && (
+                  <p className="pg-nota">
+                    Compartes este taller con {datos.comparte_con} {datos.comparte_con === 1 ? "persona más" : "personas más"}. Tu parte del valor es{" "}
+                    <strong>{plata(asignacion.monto_mensual)}</strong>.
+                  </p>
+                )}
               </div>
 
               {cuota ? (
