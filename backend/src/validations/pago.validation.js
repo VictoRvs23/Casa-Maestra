@@ -21,6 +21,7 @@ export const AsignarTallerValidation = Joi.object({
         "any.required": "Indica el día de vencimiento.",
     }),
     fecha_inicio: fecha.required().messages({ "any.required": "Indica la fecha de inicio." }),
+    repartir: Joi.boolean().default(false),
 }).unknown(false);
 
 export const ModificarAsignacionValidation = Joi.object({
