@@ -55,7 +55,7 @@ export default function PagosAdmin() {
   const [formEdicion, setFormEdicion] = useState({ monto_mensual: "", dia_vencimiento: "" });
   const [asignando, setAsignando] = useState(false);
   const [opciones, setOpciones] = useState({ residentes: [], talleres: [] });
-  const [form, setForm] = useState({ id_usuario: "", id_taller: "", monto_mensual: "", dia_vencimiento: 5, fecha_inicio: hoyISO() });
+  const [form, setForm] = useState({ id_usuario: "", id_taller: "", monto_mensual: "", dia_vencimiento: 5, fecha_inicio: hoyISO(), repartir: false });
 
   const cargarPagos = useCallback(async () => {
     try {
@@ -110,16 +110,30 @@ export default function PagosAdmin() {
   const abrirAsignar = async () => {
     try {
       setOpciones(await getOpcionesAsignacion());
-      setForm({ id_usuario: "", id_taller: "", monto_mensual: "", dia_vencimiento: 5, fecha_inicio: hoyISO() });
+      setForm({ id_usuario: "", id_taller: "", monto_mensual: "", dia_vencimiento: 5, fecha_inicio: hoyISO(), repartir: false });
       setAsignando(true);
     } catch (err) {
       alerta(err.response?.data?.message || "No se pudieron cargar las opciones.", { tipo: "error" });
     }
   };
 
+  const tallerElegido = opciones.talleres.find((x) => String(x.id_taller) === String(form.id_taller));
+  const compartido = tallerElegido && tallerElegido.ocupantes.length > 0;
+  const parteIgual = compartido ? Math.round(tallerElegido.precio / (tallerElegido.ocupantes.length + 1)) : 0;
+
   const cambiarTaller = (id) => {
     const t = opciones.talleres.find((x) => String(x.id_taller) === id);
-    setForm((f) => ({ ...f, id_taller: id, monto_mensual: t ? t.precio : "" }));
+    const comparte = Boolean(t && t.ocupantes.length > 0);
+    setForm((f) => ({
+      ...f,
+      id_taller: id,
+      repartir: comparte,
+      monto_mensual: t ? (comparte ? Math.round(t.precio / (t.ocupantes.length + 1)) : t.precio) : "",
+    }));
+  };
+
+  const alternarRepartir = (activo) => {
+    setForm((f) => ({ ...f, repartir: activo, monto_mensual: activo ? parteIgual : tallerElegido.precio }));
   };
 
   const guardarAsignacion = async (e) => {
@@ -132,6 +146,7 @@ export default function PagosAdmin() {
         monto_mensual: Number(form.monto_mensual),
         dia_vencimiento: Number(form.dia_vencimiento),
         fecha_inicio: form.fecha_inicio,
+        repartir: form.repartir,
       });
       alerta("Taller asignado.", { tipo: "exito" });
       setAsignando(false);
@@ -328,7 +343,12 @@ export default function PagosAdmin() {
                     <tbody>
                       {asignaciones.map((a) => (
                         <tr key={a.id_asignacion}>
-                          <td>{a.taller.nombre}</td>
+                          <td>
+                            {a.taller.nombre}
+                            {asignaciones.filter((x) => x.taller.id_taller === a.taller.id_taller).length > 1 && (
+                              <span className="pg-chip">Compartido</span>
+                            )}
+                          </td>
                           <td>{a.usuario.nombre} {a.usuario.apellido}</td>
                           <td>{plata(a.monto_mensual)}</td>
                           <td>{a.dia_vencimiento}</td>
@@ -429,13 +449,29 @@ export default function PagosAdmin() {
                 <select id="pg-tal" required value={form.id_taller} onChange={(e) => cambiarTaller(e.target.value)}>
                   <option value="">Elige un taller</option>
                   {opciones.talleres.map((t) => (
-                    <option key={t.id_taller} value={t.id_taller}>{t.nombre}</option>
+                    <option key={t.id_taller} value={t.id_taller}>
+                      {t.nombre}{t.ocupantes.length > 0 ? ` (lo usa${t.ocupantes.length > 1 ? "n" : ""} ${t.ocupantes.length})` : ""}
+                    </option>
                   ))}
                 </select>
               </div>
+              {compartido && (
+                <div className="pg-compartido">
+                  <p>
+                    Este taller ya lo {tallerElegido.ocupantes.length > 1 ? "usan" : "usa"}: <strong>{tallerElegido.ocupantes.join(", ")}</strong>.
+                  </p>
+                  <label className="pg-check">
+                    <input type="checkbox" checked={form.repartir} onChange={(e) => alternarRepartir(e.target.checked)} />
+                    <span>
+                      Repartir el valor en partes iguales entre {tallerElegido.ocupantes.length + 1} residentes ({plata(parteIgual)} cada uno).
+                      Se actualiza lo que pagan los demás.
+                    </span>
+                  </label>
+                </div>
+              )}
               <div className="modal-field">
                 <label htmlFor="pg-monto">Monto mensual (CLP)</label>
-                <input id="pg-monto" type="number" min="1" required value={form.monto_mensual} onChange={(e) => setForm({ ...form, monto_mensual: e.target.value })} />
+                <input id="pg-monto" type="number" min="1" required readOnly={form.repartir} value={form.monto_mensual} onChange={(e) => setForm({ ...form, monto_mensual: e.target.value })} />
               </div>
               <div className="modal-field">
                 <label htmlFor="pg-dia">Día de vencimiento (1 a 31)</label>
