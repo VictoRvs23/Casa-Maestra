@@ -7,6 +7,7 @@ import {
     getOpcionesAsignacion,
     getPagos,
     getResumen,
+    verInforme,
     modificarAsignacion,
     revisarPago,
     subirComprobante,
@@ -31,6 +32,7 @@ router.delete("/asignaciones/:id_asignacion", verifyToken, soloStaff, terminarAs
 router.get("/opciones-asignacion", verifyToken, soloStaff, getOpcionesAsignacion);
 
 router.get("/resumen", verifyToken, soloStaff, getResumen);
+router.get("/informe", verifyToken, soloStaff, verInforme);
 router.get("/", verifyToken, soloStaff, getPagos);
 
 router.post("/:id_pago/comprobante", verifyToken, recibirArchivo, subirComprobante);
