@@ -866,6 +866,89 @@ export const getResumenPagosService = async (cantidad = 6) => {
     };
 };
 
+export const getDatosInformeService = async (mes) => {
+    const fecha = hoy();
+    const rango = rangoDelMes(mes);
+
+    const pagos = await pagoRepository
+        .createQueryBuilder("p")
+        .innerJoin("p.usuario", "u")
+        .leftJoin("p.reserva", "rv")
+        .select([
+            "p.id_pago",
+            "p.tipo",
+            "p.concepto",
+            "p.periodo",
+            "p.vence",
+            "p.limite",
+            "p.monto",
+            "p.estado",
+            "p.metodo",
+            "p.fecha_pago",
+            "u.nombre",
+            "u.apellido",
+            "rv.fecha",
+            "rv.hora_inicio",
+            "rv.hora_fin",
+        ])
+        .where("COALESCE(rv.fecha, p.vence) >= :desde AND COALESCE(rv.fecha, p.vence) <= :hasta", rango)
+        .orderBy("COALESCE(rv.fecha, p.vence)", "ASC")
+        .addOrderBy("p.id_pago", "ASC")
+        .getMany();
+
+    const filas = pagos.map((p) => ({
+        tipo: p.tipo,
+        persona: `${p.usuario.nombre} ${p.usuario.apellido}`.trim(),
+        concepto: p.concepto,
+        periodo: nombreDelPeriodo(p.periodo),
+        vence: fechaLarga(p.vence),
+        reserva: p.reserva
+            ? `${fechaLarga(p.reserva.fecha)}, ${normalizarHora(p.reserva.hora_inicio)} a ${normalizarHora(p.reserva.hora_fin)}`
+            : "—",
+        etiqueta: ETIQUETAS_TALLER0[p.tipo] || "—",
+        monto: p.monto,
+        estado_clave: estadoVisible(p, fecha),
+        metodo: p.metodo,
+        fecha_pago: p.fecha_pago,
+    }));
+
+    const resumen = {
+        total: 0,
+        cantidad: 0,
+        pagado: 0,
+        pendiente: 0,
+        vencido: 0,
+        por_revisar: 0,
+        pagado_talleres: 0,
+        pagado_taller0: 0,
+        total_talleres: 0,
+        total_taller0: 0,
+    };
+    for (const f of filas) {
+        if (f.estado_clave === "cancelado") continue;
+        const delTaller0 = esTaller0(f.tipo);
+        resumen.cantidad += 1;
+        resumen.total += f.monto;
+        if (delTaller0) resumen.total_taller0 += f.monto;
+        else resumen.total_talleres += f.monto;
+        if (f.estado_clave === "pagado") {
+            resumen.pagado += f.monto;
+            if (delTaller0) resumen.pagado_taller0 += f.monto;
+            else resumen.pagado_talleres += f.monto;
+        } else if (f.estado_clave === "vencido") resumen.vencido += f.monto;
+        else if (f.estado_clave === "por_revisar") resumen.por_revisar += 1;
+        else resumen.pendiente += f.monto;
+    }
+
+    return {
+        mes,
+        mes_nombre: nombreDelPeriodo(`${mes}-01`),
+        talleres: filas.filter((f) => !esTaller0(f.tipo)),
+        taller0: filas.filter((f) => esTaller0(f.tipo)),
+        resumen,
+    };
+};
+
 {/* recordatorios */}
 
 export const enviarRecordatoriosDePagosService = async () => {
