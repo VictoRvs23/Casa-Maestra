@@ -616,6 +616,37 @@
   font-weight: 600;
 }
 
+.pg-informe {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.pg-informe h2 {
+  margin-bottom: 0.2rem;
+}
+
+.pg-informe .pg-nota {
+  margin: 0;
+}
+
+.pg-informe-acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.pg-informe-acciones input {
+  padding: 0.5rem 0.8rem;
+  border: 2px solid var(--linea);
+  border-radius: 6px;
+  background: var(--papel-claro);
+  font: inherit;
+  color: var(--cafe-oscuro);
+}
+
 @media (max-width: 760px) {
   .pg-hero h1 {
     font-size: 2.2rem;
