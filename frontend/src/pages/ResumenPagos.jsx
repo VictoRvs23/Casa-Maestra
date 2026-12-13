@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { getResumenPagos } from "../services/pago.services.js";
+import { getResumenPagos, descargarInforme } from "../services/pago.services.js";
+import { useAlerta } from "../context/AlertaContext.jsx";
 import { plata } from "./Pagos.jsx";
 
 const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -122,6 +123,20 @@ export default function ResumenPagos() {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState("");
   const [tabla, setTabla] = useState(false);
+  const { alerta } = useAlerta();
+  const [mesInforme, setMesInforme] = useState(new Date().toISOString().slice(0, 7));
+  const [generando, setGenerando] = useState(false);
+
+  const bajarInforme = async () => {
+    setGenerando(true);
+    try {
+      await descargarInforme(mesInforme);
+    } catch {
+      alerta("No se pudo generar el informe.", { tipo: "error" });
+    } finally {
+      setGenerando(false);
+    }
+  };
 
   useEffect(() => {
     getResumenPagos()
@@ -208,6 +223,19 @@ export default function ResumenPagos() {
         ) : (
           <Grafico serie={serie} />
         )}
+      </section>
+
+      <section className="pg-panel pg-informe">
+        <div>
+          <h2>Informe mensual</h2>
+          <p className="pg-nota">Descarga en PDF el historial completo de pagos de un mes: talleres, Taller 0 y totales.</p>
+        </div>
+        <div className="pg-informe-acciones">
+          <input type="month" value={mesInforme} onChange={(e) => setMesInforme(e.target.value)} aria-label="Mes del informe" />
+          <button type="button" className="btn-primary" onClick={bajarInforme} disabled={!mesInforme || generando}>
+            {generando ? "Generando..." : "Descargar PDF"}
+          </button>
+        </div>
       </section>
 
       <section className="pg-panel">
