@@ -59,3 +59,13 @@ export const ListadoPagosQueryValidation = Joi.object({
     page: Joi.number().integer().min(1).default(1),
     limit: Joi.number().integer().min(1).max(50).default(10),
 });
+
+export const InformeQueryValidation = Joi.object({
+    mes: Joi.string()
+        .pattern(/^\d{4}-(0[1-9]|1[0-2])$/)
+        .required()
+        .messages({
+            "string.pattern.base": "El mes debe tener el formato AAAA-MM.",
+            "any.required": "Indica el mes del informe.",
+        }),
+}).unknown(false);
