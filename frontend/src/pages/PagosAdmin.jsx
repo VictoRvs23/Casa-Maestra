@@ -11,6 +11,7 @@ import {
   terminarAsignacion,
   revisarPago,
   abrirArchivoPago,
+  descargarInforme,
 } from "../services/pago.services.js";
 import { plata, Estado } from "./Pagos.jsx";
 import ResumenPagos from "./ResumenPagos.jsx";
@@ -245,6 +246,14 @@ export default function PagosAdmin() {
                 <option value="pagado">Pagado</option>
                 <option value="cancelado">Cancelado</option>
               </select>
+              <button
+                type="button"
+                className="btn-ghost"
+                disabled={!mes}
+                onClick={() => descargarInforme(mes).catch(() => alerta("No se pudo generar el informe.", { tipo: "error" }))}
+              >
+                Informe PDF
+              </button>
             </div>
 
             {error && <p className="pg-estado-msg pg-error">{error}</p>}
