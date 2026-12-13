@@ -20,6 +20,7 @@ import TallerDetalle from "./pages/TallerDetalle.jsx";
 import MiAgenda from "./pages/MiAgenda.jsx";
 import OlvideClave from "./pages/OlvideClave.jsx";
 import RestablecerClave from "./pages/RestablecerClave.jsx";
+import Pagos from "./pages/Pagos.jsx";
 
 function App() {
   return (
@@ -69,6 +70,9 @@ function App() {
 
         {/* Ruta de Usuarios */}
         <Route path="/usuarios" element={<Usuario />} />
+
+        {/* Ruta de Pagos */}
+        <Route path="/pagos" element={<Pagos />} />
 
         {/* Ruta de Perfil */}
         <Route path="/perfil" element={<Perfil />} />

@@ -73,6 +73,9 @@ const Navbar = () => {
                     {(user?.rol === "Admin" || user?.rol === "Fundador/a") && (
                         <li><NavLink to="/usuarios" className={({ isActive }) => (isActive ? "activo" : "")}>Usuarios</NavLink></li>
                     )}
+                    {user?.rol === "Admin" || user?.rol === "Fundador/a" || user?.rol === "Residente" || user?.rol === "Tallerista" ? (
+                        <li><NavLink to="/pagos" className={({ isActive }) => (isActive ? "activo" : "")}>Pagos</NavLink></li>
+                    ) : null}
                 </ul>
             </div>
 

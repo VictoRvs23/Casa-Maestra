@@ -93,7 +93,7 @@ export default function Taller0Reservas() {
           propias.filter((r) => {
             if (p === "canceladas") return r.estado === "cancelada";
             if (p === "todas") return true;
-            if (r.estado !== "confirmada") return false;
+            if (r.estado === "cancelada") return false;
             return p === "proximas" ? esFutura(r, hoy, ahora) : !esFutura(r, hoy, ahora);
           });
         const lista = de(periodo).sort((a, b) => {
@@ -124,7 +124,9 @@ export default function Taller0Reservas() {
   const cancelar = async (r) => {
     const { dia, mes } = partesFecha(r.fecha);
     const ok = await confirmar(
-      `¿Cancelar la reserva del ${dia} de ${mes}, ${r.hora_inicio} a ${r.hora_fin}? Las horas quedarán libres.`,
+      `¿Cancelar la reserva del ${dia} de ${mes}, ${r.hora_inicio} a ${r.hora_fin}? Las horas quedarán libres.${
+        r.estado === "confirmada" ? " El abono ya pagado no se devuelve." : ""
+      }`,
       { textoConfirmar: "Cancelar reserva" }
     );
     if (!ok) return;
@@ -143,6 +145,7 @@ export default function Taller0Reservas() {
 
   const etiquetaEstado = (r) => {
     if (r.estado === "cancelada") return { texto: "Cancelada", clase: "cancelada" };
+    if (r.estado === "pendiente_pago") return { texto: "Falta el pago", clase: "pendiente" };
     return esFutura(r, hoy, ahora) ? { texto: "Confirmada", clase: "confirmada" } : { texto: "Realizada", clase: "realizada" };
   };
 
@@ -216,7 +219,8 @@ export default function Taller0Reservas() {
                 {reservas.map((r) => {
                   const f = partesFecha(r.fecha);
                   const estado = etiquetaEstado(r);
-                  const puedeCancelar = r.estado === "confirmada" && esFutura(r, hoy, ahora);
+                  const puedeCancelar = r.estado !== "cancelada" && esFutura(r, hoy, ahora);
+                  const faltaPago = r.estado === "pendiente_pago" && esFutura(r, hoy, ahora);
                   return (
                     <li className="e0-reserva" key={r.id_reserva}>
                       <span className="e0-cinta" aria-hidden="true" />
@@ -242,6 +246,16 @@ export default function Taller0Reservas() {
 
                       <div className="e0-reserva-lado">
                         <span className={`e0-pill ${estado.clase}`}>{estado.texto}</span>
+                        {faltaPago && (
+                          <button
+                            type="button"
+                            className="btn-primary"
+                            style={{ padding: "0.35rem 0.9rem", fontSize: "0.8rem" }}
+                            onClick={() => navigate("/pagos")}
+                          >
+                            Pagar
+                          </button>
+                        )}
                         {puedeCancelar && (
                           <button
                             type="button"

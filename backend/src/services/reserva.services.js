@@ -1,4 +1,5 @@
 import { AppDataSource } from "../config/configDb.js";
+import { In } from "typeorm";
 import ReservaEntity from "../entities/reserva.entity.js";
 import AgendaEntity from "../entities/agenda.entity.js";
 import TallerEntity from "../entities/taller.entity.js";
@@ -15,15 +16,19 @@ import {
 } from "../helpers/horarios.helper.js";
 import {
     detalleReserva,
-    notificarReservaConfirmada,
     notificarReservaCancelada,
     notificarStaffReservaNueva,
     notificarStaffReservaCancelada,
 } from "./notificacion.eventos.js";
+import { crearNotificacionService } from "./notificacion.services.js";
+import { cancelarPagosDeReservaService, crearPagosDeReservaService } from "./pago.services.js";
 
 const reservaRepository = AppDataSource.getRepository(ReservaEntity);
 const agendaRepository = AppDataSource.getRepository(AgendaEntity);
 const tallerRepository = AppDataSource.getRepository(TallerEntity);
+
+const MINUTOS_PAGO_INMEDIATO = 30;
+const ESTADOS_QUE_OCUPAN = ["confirmada", "pendiente_pago"];
 
 const simplificar = (reservas) =>
     reservas.map((r) => ({ hora_inicio: normalizarHora(r.hora_inicio), hora_fin: normalizarHora(r.hora_fin) }));
@@ -54,7 +59,7 @@ export const getDisponibilidadService = async (mes) => {
     const reservas = await reservaRepository
         .createQueryBuilder("r")
         .where("r.id_taller = :id", { id: taller.id_taller })
-        .andWhere("r.estado = :estado", { estado: "confirmada" })
+        .andWhere("r.estado IN (:...estados)", { estados: ESTADOS_QUE_OCUPAN })
         .andWhere("r.fecha BETWEEN :desde AND :hasta", { desde: fechas[0], hasta: fechas[fechas.length - 1] })
         .getMany();
 
@@ -111,7 +116,7 @@ export const crearReservasService = async (id_usuario, items) => {
                 );
                 reservasPorFecha[fecha] = simplificar(
                     await repo.find({
-                        where: { taller: { id_taller: taller.id_taller }, fecha, estado: "confirmada" },
+                        where: { taller: { id_taller: taller.id_taller }, fecha, estado: In(ESTADOS_QUE_OCUPAN) },
                     })
                 );
             }
@@ -133,7 +138,7 @@ export const crearReservasService = async (id_usuario, items) => {
                     fecha,
                     hora_inicio,
                     hora_fin,
-                    estado: "confirmada",
+                    estado: "pendiente_pago",
                     taller: { id_taller: taller.id_taller },
                     usuario: { id_usuario: parseInt(id_usuario) },
                 })
@@ -142,12 +147,25 @@ export const crearReservasService = async (id_usuario, items) => {
             reservasPorFecha[fecha].push({ hora_inicio, hora_fin });
 
             const horas = (aMinutos(hora_fin) - aMinutos(hora_inicio)) / 60;
-            resultado.push({ ...guardada, horas, total: horas * taller.precio });
+            const cobro = await crearPagosDeReservaService(manager, guardada, id_usuario, taller);
+            resultado.push({
+                ...guardada,
+                horas,
+                total: horas * taller.precio,
+                pago: { id_pago: cobro.pago.id_pago, tipo: cobro.pago.tipo, monto: cobro.pago.monto, limite: cobro.pago.limite },
+            });
         }
         return resultado;
     });
 
-    await notificarReservaConfirmada(id_usuario, guardadas.map((r) => detalleReserva(r)).join("; "));
+    await crearNotificacionService(id_usuario, {
+        tipo: "pago_habilitado",
+        titulo: "Paga para confirmar tu reserva",
+        mensaje: guardadas.some((r) => r.pago.tipo === "taller0_total")
+            ? `Apartamos tus horas por ${MINUTOS_PAGO_INMEDIATO} minutos: ${guardadas.map((r) => detalleReserva(r)).join("; ")}. Como reservaste con menos de 24 horas, paga el total y sube el comprobante en Pagos; si no, se liberan.`
+            : `Apartamos tus horas: ${guardadas.map((r) => detalleReserva(r)).join("; ")}. Paga el abono del 50% y sube el comprobante en Pagos para confirmarlas.`,
+        enlace: "/pagos",
+    });
     for (const r of guardadas) await notificarStaffReservaNueva(id_usuario, r);
 
     return guardadas;
@@ -173,6 +191,7 @@ export const cancelarReservaService = async (id_reserva, id_usuario, rolUsuario)
 
     const yaCancelada = reserva.estado === "cancelada";
     await reservaRepository.update(id_reserva, { estado: "cancelada" });
+    await cancelarPagosDeReservaService(reserva.id_reserva);
 
     if (!yaCancelada) {
         const detalle = detalleReserva(reserva);
@@ -196,7 +215,7 @@ const aplicarPeriodo = (qb, periodo, hoy, hora) => {
     const futura = "(r.fecha > :hoy OR (r.fecha = :hoy AND r.hora_fin > :hora))";
     switch (periodo) {
         case "proximas":
-            return qb.andWhere("r.estado = 'confirmada'").andWhere(futura, { hoy, hora });
+            return qb.andWhere("r.estado IN ('confirmada', 'pendiente_pago')").andWhere(futura, { hoy, hora });
         case "pasadas":
             return qb.andWhere("r.estado = 'confirmada'").andWhere("NOT " + futura, { hoy, hora });
         case "canceladas":

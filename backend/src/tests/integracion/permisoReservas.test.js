@@ -102,7 +102,7 @@ describe("Permisos y 'Mis reservas' del Taller 0 - Pruebas de Integración", () 
     expect(response.body.find((r) => r.id_reserva === idReserva)).toBeUndefined();
   });
 
-  it("debe responder 403 si alguien intenta cancelar una reserva ajena, y la reserva debe seguir confirmada", async () => {
+  it("debe responder 403 si alguien intenta cancelar una reserva ajena, y la reserva debe seguir vigente", async () => {
     const cancelar = await request(app)
       .delete(`/api/reservas/${idReserva}`)
       .set("Authorization", `Bearer ${tokenOtro}`);
@@ -111,7 +111,7 @@ describe("Permisos y 'Mis reservas' del Taller 0 - Pruebas de Integración", () 
     // Expectativa 7
     expect(cancelar.statusCode).toBe(403);
     // Expectativa 8
-    expect(despues.body.find((r) => r.id_reserva === idReserva).estado).toBe("confirmada");
+    expect(despues.body.find((r) => r.id_reserva === idReserva).estado).toBe("pendiente_pago");
   });
 
   it("debe responder 404 al cancelar una reserva que no existe", async () => {
