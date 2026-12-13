@@ -9,6 +9,17 @@ export const enviarComprobante = async (id_pago, archivo) => {
 };
 
 export const getPagosAdmin = async (params) => (await api.get("/pagos", { params })).data;
+export const descargarInforme = async (mes) => {
+  const { data } = await api.get("/pagos/informe", { params: { mes }, responseType: "blob" });
+  const url = URL.createObjectURL(data);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = `informe-pagos-${mes}.pdf`;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+};
 export const getResumenPagos = async () => (await api.get("/pagos/resumen")).data;
 export const getAsignaciones = async () => (await api.get("/pagos/asignaciones")).data;
 export const getOpcionesAsignacion = async () => (await api.get("/pagos/opciones-asignacion")).data;
