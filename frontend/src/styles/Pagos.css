@@ -581,6 +581,41 @@
   border-top: 1px dashed var(--linea);
 }
 
+.pg-compartido {
+  margin: -0.4rem 0 1.4rem;
+  padding: 1rem 1.2rem;
+  background: var(--beige-claro);
+  border-radius: 8px;
+}
+
+.pg-compartido p {
+  margin: 0 0 0.7rem;
+}
+
+.pg-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.pg-check input {
+  margin-top: 0.25rem;
+  width: auto;
+}
+
+.pg-chip {
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--info-bg);
+  color: var(--info-fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 @media (max-width: 760px) {
   .pg-hero h1 {
     font-size: 2.2rem;
