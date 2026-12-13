@@ -64,10 +64,10 @@ export const enviarInformePdf = (res, d) => {
     };
 
     let y = 48;
-    if (hayLogo) doc.image(LOGO, M, y, { width: 52 });
-    const xTitulo = M + (hayLogo ? 66 : 0);
-    doc.fillColor(CAFE).font("Times-Bold").fontSize(26).text("Casa Maestra", xTitulo, y + 2, { lineBreak: false });
-    doc.fillColor(OSCURO).font("Times-Italic").fontSize(13).text("Informe mensual de pagos", xTitulo, y + 34, { lineBreak: false });
+    if (hayLogo) doc.image(LOGO, M, y, { fit: [44, 58] });
+    const xTitulo = M + (hayLogo ? 58 : 0);
+    doc.fillColor(CAFE).font("Times-Bold").fontSize(26).text("Casa Maestra", xTitulo, y + 6, { lineBreak: false });
+    doc.fillColor(OSCURO).font("Times-Italic").fontSize(13).text("Informe mensual de pagos", xTitulo, y + 38, { lineBreak: false });
 
     doc.fillColor(CAFE).font("Times-Bold").fontSize(22).text(d.mes_nombre, W - M - 260, y + 4, { width: 260, align: "right", lineBreak: false });
     doc.fillColor(SUAVE).font("Helvetica").fontSize(8.5).text(`Emitido el ${fechaHora(new Date())}`, W - M - 260, y + 34, {
@@ -76,7 +76,7 @@ export const enviarInformePdf = (res, d) => {
         lineBreak: false,
     });
 
-    y += 66;
+    y += 72;
     onda(doc, M, W - M, y);
 
     {/* resumen */}
