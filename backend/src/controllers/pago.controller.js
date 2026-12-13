@@ -3,9 +3,11 @@ import fs from "fs";
 import path from "path";
 import * as pagoService from "../services/pago.services.js";
 import { enviarBoletaPdf } from "../services/comprobante.pdf.js";
+import { enviarInformePdf } from "../services/informe.pdf.js";
 import { DIRECTORIO_COMPROBANTES } from "../upload/comprobante.upload.js";
 import {
     AsignarTallerValidation,
+    InformeQueryValidation,
     ListadoPagosQueryValidation,
     ModificarAsignacionValidation,
     RevisionPagoValidation,
@@ -96,4 +98,10 @@ export const modificarAsignacion = manejar("modificarAsignacion", "Error interno
 
 export const getResumen = manejar("getResumen", "Error interno al obtener el resumen", async (req, res) => {
     res.status(200).json(await pagoService.getResumenPagosService());
+});
+
+export const verInforme = manejar("verInforme", "Error interno al generar el informe", async (req, res) => {
+    const { error, value } = InformeQueryValidation.validate(req.query);
+    if (error) return res.status(400).json({ message: error.details[0].message });
+    enviarInformePdf(res, await pagoService.getDatosInformeService(value.mes));
 });
