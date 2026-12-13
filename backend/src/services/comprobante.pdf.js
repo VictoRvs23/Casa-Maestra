@@ -52,17 +52,17 @@ export const enviarBoletaPdf = (res, d) => {
 
     {/* encabezado */}
     let y = 64;
-    if (hayLogo) doc.image(LOGO, M, y, { width: 62 });
-    doc.fillColor(CAFE).font("Times-Bold").fontSize(30).text("Casa Maestra", M + (hayLogo ? 78 : 0), y + 8, { lineBreak: false });
-    doc.fillColor(OSCURO).font("Times-Italic").fontSize(13).text("Comprobante de pago", M + (hayLogo ? 78 : 0), y + 42, { lineBreak: false });
+    if (hayLogo) doc.image(LOGO, M, y, { fit: [52, 70] });
+    doc.fillColor(CAFE).font("Times-Bold").fontSize(30).text("Casa Maestra", M + (hayLogo ? 68 : 0), y + 14, { lineBreak: false });
+    doc.fillColor(OSCURO).font("Times-Italic").fontSize(13).text("Comprobante de pago", M + (hayLogo ? 68 : 0), y + 48, { lineBreak: false });
 
     {/* recuadro con número */}
     const bx = W - M - 150;
-    doc.roundedRect(bx, y + 4, 150, 56, 5).lineWidth(1.2).strokeColor(CAFE).stroke();
-    doc.fillColor(CAFE).font("Helvetica-Bold").fontSize(7.5).text("N° DE COMPROBANTE", bx, y + 14, { width: 150, align: "center", characterSpacing: 1 });
-    doc.fillColor(OSCURO).font("Times-Bold").fontSize(19).text(d.numero, bx, y + 30, { width: 150, align: "center" });
+    doc.roundedRect(bx, y + 8, 150, 56, 5).lineWidth(1.2).strokeColor(CAFE).stroke();
+    doc.fillColor(CAFE).font("Helvetica-Bold").fontSize(7.5).text("N° DE COMPROBANTE", bx, y + 18, { width: 150, align: "center", characterSpacing: 1 });
+    doc.fillColor(OSCURO).font("Times-Bold").fontSize(19).text(d.numero, bx, y + 34, { width: 150, align: "center" });
 
-    y += 92;
+    y += 94;
     onda(doc, M, W - M, y);
 
     {/* residente */}
