@@ -9,3 +9,7 @@ body {
   padding: 0;
   font-family: 'Montserrat', sans-serif;
 }
+
+html {
+  overflow-y: scroll;
+}
