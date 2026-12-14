@@ -41,6 +41,7 @@ function PagosResidente() {
   const [archivo, setArchivo] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [yendoAWebpay, setYendoAWebpay] = useState(false);
+  const [metodo, setMetodo] = useState("tarjeta");
   const [params, setParams] = useSearchParams();
   const avisado = useRef(false);
 
@@ -67,14 +68,19 @@ function PagosResidente() {
     cargar();
   }, [params, setParams, alerta, cargar]);
 
-  const pagarConTarjeta = async () => {
+  const pagarConTarjeta = async (pago) => {
     setYendoAWebpay(true);
     try {
-      enviarAWebpay(await iniciarWebpay(pagando.id_pago));
+      enviarAWebpay(await iniciarWebpay(pago.id_pago));
     } catch (err) {
       alerta(err.response?.data?.message || "No se pudo iniciar el pago con tarjeta.", { tipo: "error" });
       setYendoAWebpay(false);
     }
+  };
+
+  const iniciarPago = (pago) => {
+    if (metodo === "tarjeta") pagarConTarjeta(pago);
+    else setPagando(pago);
   };
 
   const verArchivo = async (ruta) => {
@@ -101,7 +107,7 @@ function PagosResidente() {
   };
 
   const cerrar = () => {
-    if (enviando || yendoAWebpay) return;
+    if (enviando) return;
     setPagando(null);
     setArchivo(null);
   };
@@ -183,8 +189,8 @@ function PagosResidente() {
                   {cuota.estado === "por_revisar" ? (
                     <p className="pg-nota">Recibimos tu comprobante. Te avisaremos cuando lo confirmemos.</p>
                   ) : cuota.habilitado ? (
-                    <button type="button" className="btn-primary" onClick={() => setPagando(cuota)}>
-                      Pagar ahora
+                    <button type="button" className="btn-primary" onClick={() => iniciarPago(cuota)} disabled={yendoAWebpay}>
+                      {yendoAWebpay ? "Redirigiendo..." : "Pagar ahora"}
                     </button>
                   ) : (
                     <p className="pg-nota">
@@ -199,20 +205,41 @@ function PagosResidente() {
               )}
             </section>
 
-            <section className="pg-panel">
-              <h2>Métodos de pago</h2>
-              <ul className="pg-metodos">
-                <li className="activo">
-                  <strong>Transferencia</strong>
-                  <span>Transfiere y sube tu comprobante.</span>
-                </li>
-                <li className="activo">
-                  <strong>Tarjeta de crédito o débito</strong>
-                  <span>Paga con Webpay y se confirma al instante.</span>
-                </li>
-              </ul>
-            </section>
           </>
+        )}
+
+        {datos && (asignacion || gruposReserva.length > 0) && (
+          <section className="pg-panel">
+            <h2>Método de pago</h2>
+            <p className="pg-nota">Elige cómo quieres pagar. Se usará al pulsar el botón de pagar.</p>
+            <div className="pg-metodos" role="radiogroup" aria-label="Método de pago">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={metodo === "tarjeta"}
+                className={metodo === "tarjeta" ? "seleccionado" : ""}
+                onClick={() => setMetodo("tarjeta")}
+              >
+                <strong>Tarjeta de crédito o débito</strong>
+                <span>Paga con Webpay y se confirma al instante.</span>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={metodo === "transferencia"}
+                className={metodo === "transferencia" ? "seleccionado" : ""}
+                onClick={() => setMetodo("transferencia")}
+              >
+                <strong>Transferencia</strong>
+                <span>Transfiere y sube tu comprobante.</span>
+              </button>
+            </div>
+            {metodo === "tarjeta" && datos.webpay?.pruebas && (
+              <p className="pg-nota pg-prueba">
+                Modo de pruebas: usa la tarjeta Visa 4051 8856 0044 6623, CVV 123 y cualquier fecha futura. Si te pide RUT y clave: 11.111.111-1 y 123.
+              </p>
+            )}
+          </section>
         )}
 
         {datos && gruposReserva.length > 0 && (
@@ -256,8 +283,8 @@ function PagosResidente() {
                         {p.estado === "por_revisar" ? (
                           <span className="pg-estado por_revisar">Por revisar</span>
                         ) : (
-                          <button type="button" className="btn-primary pg-mini" onClick={() => setPagando(p)}>
-                            Pagar
+                          <button type="button" className="btn-primary pg-mini" onClick={() => iniciarPago(p)} disabled={yendoAWebpay}>
+                            {yendoAWebpay ? "..." : "Pagar"}
                           </button>
                         )}
                       </div>
@@ -318,27 +345,7 @@ function PagosResidente() {
       {pagando && (
         <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && cerrar()}>
           <div className="modal-box">
-            <h2>Pagar {plata(pagando.monto)}</h2>
-
-            <div className="pg-opcion">
-              <div>
-                <strong>Tarjeta de crédito o débito</strong>
-                <span>Pagas con Webpay y se confirma al instante.</span>
-              </div>
-              <button type="button" className="btn-primary" onClick={pagarConTarjeta} disabled={yendoAWebpay || enviando}>
-                {yendoAWebpay ? "Redirigiendo..." : "Pagar con tarjeta"}
-              </button>
-            </div>
-            {datos?.webpay?.pruebas && (
-              <p className="pg-nota pg-prueba">
-                Modo de pruebas: usa la tarjeta Visa 4051 8856 0044 6623, CVV 123 y cualquier fecha futura. Si te pide RUT y clave: 11.111.111-1 y 123.
-              </p>
-            )}
-
-            <div className="pg-separador">
-              <span>o paga por transferencia</span>
-            </div>
-
+            <h2>Pagar por transferencia</h2>
             <p className="pg-nota">
               Transfiere <strong>{plata(pagando.monto)}</strong> a esta cuenta y sube el comprobante.
             </p>
@@ -368,8 +375,8 @@ function PagosResidente() {
             </div>
 
             <div className="modal-actions">
-              <button type="button" className="btn-ghost" onClick={cerrar} disabled={enviando || yendoAWebpay}>Cancelar</button>
-              <button type="button" className="btn-primary" onClick={enviar} disabled={!archivo || enviando || yendoAWebpay}>
+              <button type="button" className="btn-ghost" onClick={cerrar} disabled={enviando}>Cancelar</button>
+              <button type="button" className="btn-primary" onClick={enviar} disabled={!archivo || enviando}>
                 {enviando ? "Enviando..." : "Enviar comprobante"}
               </button>
             </div>
