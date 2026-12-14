@@ -1,10 +1,10 @@
-import React, { useEffect, useState, useCallback } from "react";
-import { Navigate } from "react-router-dom";
+import React, { useEffect, useRef, useState, useCallback } from "react";
+import { Navigate, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
-import { getMisPagos, enviarComprobante, abrirArchivoPago } from "../services/pago.services.js";
+import { getMisPagos, enviarComprobante, abrirArchivoPago, iniciarWebpay, enviarAWebpay } from "../services/pago.services.js";
 import PagosAdmin from "./PagosAdmin.jsx";
 import "../styles/Pagos.css";
 
@@ -24,6 +24,15 @@ export function Estado({ valor }) {
 
 const METODOS = { transferencia: "Transferencia", credito: "Tarjeta de crédito", debito: "Tarjeta de débito" };
 
+const RESULTADOS_WEBPAY = {
+  aprobado: ["Pago aprobado. Te enviaremos el comprobante a tu correo.", "exito"],
+  rechazado: ["Tu tarjeta fue rechazada. Puedes intentar de nuevo o pagar por transferencia.", "error"],
+  cancelado: ["Cancelaste el pago. No se hizo ningún cobro.", "advertencia"],
+  expirado: ["Se acabó el tiempo para pagar. No se hizo ningún cobro.", "advertencia"],
+  no_disponible: ["Este pago ya no está disponible. Si te cobraron, anulamos el cargo.", "advertencia"],
+  error: ["No pudimos confirmar el pago con la tarjeta. Si te cobraron, se anulará el cargo.", "error"],
+};
+
 function PagosResidente() {
   const { alerta } = useAlerta();
   const [datos, setDatos] = useState(null);
@@ -31,6 +40,9 @@ function PagosResidente() {
   const [pagando, setPagando] = useState(null);
   const [archivo, setArchivo] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const [yendoAWebpay, setYendoAWebpay] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const avisado = useRef(false);
 
   const cargar = useCallback(async () => {
     try {
@@ -44,6 +56,26 @@ function PagosResidente() {
   useEffect(() => {
     cargar();
   }, [cargar]);
+
+  useEffect(() => {
+    const resultado = params.get("webpay");
+    if (!resultado || avisado.current) return;
+    avisado.current = true;
+    const [mensaje, tipo] = RESULTADOS_WEBPAY[resultado] || RESULTADOS_WEBPAY.error;
+    alerta(mensaje, { tipo });
+    setParams({}, { replace: true });
+    cargar();
+  }, [params, setParams, alerta, cargar]);
+
+  const pagarConTarjeta = async () => {
+    setYendoAWebpay(true);
+    try {
+      enviarAWebpay(await iniciarWebpay(pagando.id_pago));
+    } catch (err) {
+      alerta(err.response?.data?.message || "No se pudo iniciar el pago con tarjeta.", { tipo: "error" });
+      setYendoAWebpay(false);
+    }
+  };
 
   const verArchivo = async (ruta) => {
     try {
@@ -69,7 +101,7 @@ function PagosResidente() {
   };
 
   const cerrar = () => {
-    if (enviando) return;
+    if (enviando || yendoAWebpay) return;
     setPagando(null);
     setArchivo(null);
   };
@@ -174,9 +206,9 @@ function PagosResidente() {
                   <strong>Transferencia</strong>
                   <span>Transfiere y sube tu comprobante.</span>
                 </li>
-                <li className="proximo">
+                <li className="activo">
                   <strong>Tarjeta de crédito o débito</strong>
-                  <span>Próximamente con Webpay.</span>
+                  <span>Paga con Webpay y se confirma al instante.</span>
                 </li>
               </ul>
             </section>
@@ -286,7 +318,27 @@ function PagosResidente() {
       {pagando && (
         <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && cerrar()}>
           <div className="modal-box">
-            <h2>Pagar por transferencia</h2>
+            <h2>Pagar {plata(pagando.monto)}</h2>
+
+            <div className="pg-opcion">
+              <div>
+                <strong>Tarjeta de crédito o débito</strong>
+                <span>Pagas con Webpay y se confirma al instante.</span>
+              </div>
+              <button type="button" className="btn-primary" onClick={pagarConTarjeta} disabled={yendoAWebpay || enviando}>
+                {yendoAWebpay ? "Redirigiendo..." : "Pagar con tarjeta"}
+              </button>
+            </div>
+            {datos?.webpay?.pruebas && (
+              <p className="pg-nota pg-prueba">
+                Modo de pruebas: usa la tarjeta Visa 4051 8856 0044 6623, CVV 123 y cualquier fecha futura. Si te pide RUT y clave: 11.111.111-1 y 123.
+              </p>
+            )}
+
+            <div className="pg-separador">
+              <span>o paga por transferencia</span>
+            </div>
+
             <p className="pg-nota">
               Transfiere <strong>{plata(pagando.monto)}</strong> a esta cuenta y sube el comprobante.
             </p>
@@ -316,8 +368,8 @@ function PagosResidente() {
             </div>
 
             <div className="modal-actions">
-              <button type="button" className="btn-ghost" onClick={cerrar} disabled={enviando}>Cancelar</button>
-              <button type="button" className="btn-primary" onClick={enviar} disabled={!archivo || enviando}>
+              <button type="button" className="btn-ghost" onClick={cerrar} disabled={enviando || yendoAWebpay}>Cancelar</button>
+              <button type="button" className="btn-primary" onClick={enviar} disabled={!archivo || enviando || yendoAWebpay}>
                 {enviando ? "Enviando..." : "Enviar comprobante"}
               </button>
             </div>
