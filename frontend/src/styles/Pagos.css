@@ -186,23 +186,29 @@
   gap: 1rem;
 }
 
-.pg-metodos li {
+.pg-metodos button {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 0.25rem;
   padding: 1rem 1.2rem;
   border: 2px solid var(--linea);
   border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  color: var(--cafe-oscuro);
+  text-align: left;
+  cursor: pointer;
 }
 
-.pg-metodos li.activo {
+.pg-metodos button:hover {
+  border-color: var(--cafe);
+}
+
+.pg-metodos button.seleccionado {
   border-color: var(--cafe);
   background: var(--beige-claro);
-}
-
-.pg-metodos li.proximo {
-  opacity: 0.6;
-  border-style: dashed;
+  box-shadow: inset 0 0 0 1px var(--cafe);
 }
 
 .pg-metodos span {
@@ -332,6 +338,14 @@
   align-items: center;
   gap: 1rem;
   margin-top: 1.2rem;
+}
+
+.pg-prueba {
+  padding: 0.6rem 0.8rem;
+  background: var(--info-bg);
+  color: var(--info-fg);
+  border-radius: 6px;
+  font-size: 0.85rem;
 }
 
 .pg-banco {
