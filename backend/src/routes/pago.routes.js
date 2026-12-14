@@ -1,5 +1,5 @@
 "use strict";
-import { Router } from "express";
+import express, { Router } from "express";
 import {
     asignarTaller,
     getAsignaciones,
@@ -7,8 +7,10 @@ import {
     getOpcionesAsignacion,
     getPagos,
     getResumen,
+    iniciarWebpay,
     verInforme,
     modificarAsignacion,
+    retornoWebpay,
     revisarPago,
     subirComprobante,
     terminarAsignacion,
@@ -35,6 +37,9 @@ router.get("/resumen", verifyToken, soloStaff, getResumen);
 router.get("/informe", verifyToken, soloStaff, verInforme);
 router.get("/", verifyToken, soloStaff, getPagos);
 
+router.all("/webpay/retorno", express.urlencoded({ extended: false }), retornoWebpay);
+
+router.post("/:id_pago/webpay", verifyToken, iniciarWebpay);
 router.post("/:id_pago/comprobante", verifyToken, recibirArchivo, subirComprobante);
 router.get("/:id_pago/archivo", verifyToken, verComprobante);
 router.get("/:id_pago/boleta", verifyToken, verBoleta);
