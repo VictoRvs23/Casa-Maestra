@@ -1,10 +1,10 @@
-import React, { useEffect, useState, useCallback } from "react";
-import { Navigate } from "react-router-dom";
+import React, { useEffect, useRef, useState, useCallback } from "react";
+import { Navigate, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
-import { getMisPagos, enviarComprobante, abrirArchivoPago } from "../services/pago.services.js";
+import { getMisPagos, enviarComprobante, abrirArchivoPago, iniciarWebpay, enviarAWebpay } from "../services/pago.services.js";
 import PagosAdmin from "./PagosAdmin.jsx";
 import "../styles/Pagos.css";
 
@@ -24,6 +24,15 @@ export function Estado({ valor }) {
 
 const METODOS = { transferencia: "Transferencia", credito: "Tarjeta de crédito", debito: "Tarjeta de débito" };
 
+const RESULTADOS_WEBPAY = {
+  aprobado: ["Pago aprobado. Te enviaremos el comprobante a tu correo.", "exito"],
+  rechazado: ["Tu tarjeta fue rechazada. Puedes intentar de nuevo o pagar por transferencia.", "error"],
+  cancelado: ["Cancelaste el pago. No se hizo ningún cobro.", "advertencia"],
+  expirado: ["Se acabó el tiempo para pagar. No se hizo ningún cobro.", "advertencia"],
+  no_disponible: ["Este pago ya no está disponible. Si te cobraron, anulamos el cargo.", "advertencia"],
+  error: ["No pudimos confirmar el pago con la tarjeta. Si te cobraron, se anulará el cargo.", "error"],
+};
+
 function PagosResidente() {
   const { alerta } = useAlerta();
   const [datos, setDatos] = useState(null);
@@ -31,6 +40,10 @@ function PagosResidente() {
   const [pagando, setPagando] = useState(null);
   const [archivo, setArchivo] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const [yendoAWebpay, setYendoAWebpay] = useState(false);
+  const [metodo, setMetodo] = useState("tarjeta");
+  const [params, setParams] = useSearchParams();
+  const avisado = useRef(false);
 
   const cargar = useCallback(async () => {
     try {
@@ -44,6 +57,31 @@ function PagosResidente() {
   useEffect(() => {
     cargar();
   }, [cargar]);
+
+  useEffect(() => {
+    const resultado = params.get("webpay");
+    if (!resultado || avisado.current) return;
+    avisado.current = true;
+    const [mensaje, tipo] = RESULTADOS_WEBPAY[resultado] || RESULTADOS_WEBPAY.error;
+    alerta(mensaje, { tipo });
+    setParams({}, { replace: true });
+    cargar();
+  }, [params, setParams, alerta, cargar]);
+
+  const pagarConTarjeta = async (pago) => {
+    setYendoAWebpay(true);
+    try {
+      enviarAWebpay(await iniciarWebpay(pago.id_pago));
+    } catch (err) {
+      alerta(err.response?.data?.message || "No se pudo iniciar el pago con tarjeta.", { tipo: "error" });
+      setYendoAWebpay(false);
+    }
+  };
+
+  const iniciarPago = (pago) => {
+    if (metodo === "tarjeta") pagarConTarjeta(pago);
+    else setPagando(pago);
+  };
 
   const verArchivo = async (ruta) => {
     try {
@@ -151,8 +189,8 @@ function PagosResidente() {
                   {cuota.estado === "por_revisar" ? (
                     <p className="pg-nota">Recibimos tu comprobante. Te avisaremos cuando lo confirmemos.</p>
                   ) : cuota.habilitado ? (
-                    <button type="button" className="btn-primary" onClick={() => setPagando(cuota)}>
-                      Pagar ahora
+                    <button type="button" className="btn-primary" onClick={() => iniciarPago(cuota)} disabled={yendoAWebpay}>
+                      {yendoAWebpay ? "Redirigiendo..." : "Pagar ahora"}
                     </button>
                   ) : (
                     <p className="pg-nota">
@@ -167,20 +205,41 @@ function PagosResidente() {
               )}
             </section>
 
-            <section className="pg-panel">
-              <h2>Métodos de pago</h2>
-              <ul className="pg-metodos">
-                <li className="activo">
-                  <strong>Transferencia</strong>
-                  <span>Transfiere y sube tu comprobante.</span>
-                </li>
-                <li className="proximo">
-                  <strong>Tarjeta de crédito o débito</strong>
-                  <span>Próximamente con Webpay.</span>
-                </li>
-              </ul>
-            </section>
           </>
+        )}
+
+        {datos && (asignacion || gruposReserva.length > 0) && (
+          <section className="pg-panel">
+            <h2>Método de pago</h2>
+            <p className="pg-nota">Elige cómo quieres pagar. Se usará al pulsar el botón de pagar.</p>
+            <div className="pg-metodos" role="radiogroup" aria-label="Método de pago">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={metodo === "tarjeta"}
+                className={metodo === "tarjeta" ? "seleccionado" : ""}
+                onClick={() => setMetodo("tarjeta")}
+              >
+                <strong>Tarjeta de crédito o débito</strong>
+                <span>Paga con Webpay y se confirma al instante.</span>
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={metodo === "transferencia"}
+                className={metodo === "transferencia" ? "seleccionado" : ""}
+                onClick={() => setMetodo("transferencia")}
+              >
+                <strong>Transferencia</strong>
+                <span>Transfiere y sube tu comprobante.</span>
+              </button>
+            </div>
+            {metodo === "tarjeta" && datos.webpay?.pruebas && (
+              <p className="pg-nota pg-prueba">
+                Modo de pruebas: usa la tarjeta Visa 4051 8856 0044 6623, CVV 123 y cualquier fecha futura. Si te pide RUT y clave: 11.111.111-1 y 123.
+              </p>
+            )}
+          </section>
         )}
 
         {datos && gruposReserva.length > 0 && (
@@ -224,8 +283,8 @@ function PagosResidente() {
                         {p.estado === "por_revisar" ? (
                           <span className="pg-estado por_revisar">Por revisar</span>
                         ) : (
-                          <button type="button" className="btn-primary pg-mini" onClick={() => setPagando(p)}>
-                            Pagar
+                          <button type="button" className="btn-primary pg-mini" onClick={() => iniciarPago(p)} disabled={yendoAWebpay}>
+                            {yendoAWebpay ? "..." : "Pagar"}
                           </button>
                         )}
                       </div>

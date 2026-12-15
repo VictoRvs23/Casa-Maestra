@@ -5,6 +5,7 @@ import * as pagoService from "../services/pago.services.js";
 import { enviarBoletaPdf } from "../services/comprobante.pdf.js";
 import { enviarInformePdf } from "../services/informe.pdf.js";
 import { DIRECTORIO_COMPROBANTES } from "../upload/comprobante.upload.js";
+import { FRONTEND_URL } from "../config/configEnv.js";
 import {
     AsignarTallerValidation,
     InformeQueryValidation,
@@ -105,3 +106,27 @@ export const verInforme = manejar("verInforme", "Error interno al generar el inf
     if (error) return res.status(400).json({ message: error.details[0].message });
     enviarInformePdf(res, await pagoService.getDatosInformeService(value.mes));
 });
+export const iniciarWebpay = manejar("iniciarWebpay", "Error interno al iniciar el pago con tarjeta", async (req, res) => {
+    res.status(200).json(await pagoService.iniciarWebpayService(req.usuario.id_usuario, req.params.id_pago));
+});
+
+export const retornoWebpay = async (req, res) => {
+    const origen = { ...req.query, ...(req.body || {}) };
+    const datos = {
+        token_ws: origen.token_ws,
+        TBK_TOKEN: origen.TBK_TOKEN,
+        TBK_ORDEN_COMPRA: origen.TBK_ORDEN_COMPRA,
+    };
+
+    let resultado;
+    try {
+        resultado = await pagoService.confirmarWebpayService(datos);
+    } catch (error) {
+        console.error("Error en retornoWebpay:", error);
+        resultado = { estado: "error" };
+    }
+
+    const destino = new URL("/pagos", FRONTEND_URL);
+    destino.searchParams.set("webpay", resultado.estado);
+    res.redirect(303, destino.toString());
+};

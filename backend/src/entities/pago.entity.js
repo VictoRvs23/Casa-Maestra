@@ -48,6 +48,16 @@ const PagoEntity = new EntitySchema({
             length: 255,
             nullable: true,
         },
+        webpay_token: {
+            type: "varchar",
+            length: 100,
+            nullable: true,
+        },
+        webpay_orden: {
+            type: "varchar",
+            length: 30,
+            nullable: true,
+        },
         limite: {
             type: "varchar",
             length: 16,
@@ -106,7 +116,10 @@ const PagoEntity = new EntitySchema({
         },
     },
     uniques: [{ name: "UQ_pago_asignacion_periodo", columns: ["asignacion", "periodo"] }],
-    indices: [{ name: "IDX_pago_usuario_estado", columns: ["usuario", "estado"] }],
+    indices: [
+        { name: "IDX_pago_usuario_estado", columns: ["usuario", "estado"] },
+        { name: "IDX_pago_webpay_token", columns: ["webpay_token"] },
+    ],
 });
 
 export default PagoEntity;

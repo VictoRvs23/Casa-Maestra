@@ -8,6 +8,21 @@ export const enviarComprobante = async (id_pago, archivo) => {
   return (await api.post(`/pagos/${id_pago}/comprobante`, form)).data;
 };
 
+export const iniciarWebpay = async (id_pago) => (await api.post(`/pagos/${id_pago}/webpay`)).data;
+
+export const enviarAWebpay = ({ url, token }) => {
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = url;
+  const campo = document.createElement("input");
+  campo.type = "hidden";
+  campo.name = "token_ws";
+  campo.value = token;
+  form.appendChild(campo);
+  document.body.appendChild(form);
+  form.submit();
+};
+
 export const getPagosAdmin = async (params) => (await api.get("/pagos", { params })).data;
 export const descargarInforme = async (mes) => {
   const { data } = await api.get("/pagos/informe", { params: { mes }, responseType: "blob" });

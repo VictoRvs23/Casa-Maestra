@@ -1,3 +1,4 @@
+import { PassThrough } from "stream";
 import { Between } from "typeorm";
 import { AppDataSource } from "../config/configDb.js";
 import PagoEntity from "../entities/pago.entity.js";
@@ -27,6 +28,15 @@ import {
     venceEn,
 } from "../helpers/pagos.helper.js";
 import { borrarComprobante } from "../upload/comprobante.upload.js";
+import { FRONTEND_URL, PORT } from "../config/configEnv.js";
+import { enviarBoletaPdf } from "./comprobante.pdf.js";
+import { correoActivo, enviarCorreo, plantillaComprobante } from "./correo.services.js";
+import {
+    anularTransaccionWebpay,
+    confirmarTransaccionWebpay,
+    crearTransaccionWebpay,
+    webpayEnPruebas,
+} from "./webpay.services.js";
 import {
     ROLES_STAFF,
     crearNotificacionService,
@@ -60,7 +70,7 @@ export const estadoVisible = (pago, fecha = hoy()) => {
 };
 
 const presentar = (pago, fecha = hoy()) => {
-    const { comprobante, reserva, ...resto } = pago;
+    const { comprobante, reserva, webpay_token, webpay_orden, ...resto } = pago;
     const dias = diasEntre(fecha, pago.vence);
     const taller0 = esTaller0(pago.tipo);
     return {
@@ -412,8 +422,22 @@ export const getMisPagosService = async (id_usuario) => {
         reservas_taller0: reservasTaller0.map((p) => presentar(p, fecha)),
         historial: historial.map((p) => presentar(p, fecha)),
         datos_transferencia: datosTransferencia(),
+        webpay: { pruebas: webpayEnPruebas() },
         dias_habilitado: DIAS_HABILITADO,
     };
+};
+
+const verificarQueSePuedePagar = (pago) => {
+    if (pago.estado !== "pendiente") {
+        throw { status: 409, message: "Este pago ya fue enviado o confirmado." };
+    }
+    if (esTaller0(pago.tipo)) {
+        if (pago.limite && String(pago.limite) < ahoraLocal()) {
+            throw { status: 409, message: "El plazo para pagar venció." };
+        }
+    } else if (diasEntre(hoy(), pago.vence) > DIAS_HABILITADO) {
+        throw { status: 409, message: `El pago se habilita ${DIAS_HABILITADO} días antes del vencimiento.` };
+    }
 };
 
 export const subirComprobanteService = async (id_usuario, id_pago, archivo) => {
@@ -426,16 +450,7 @@ export const subirComprobanteService = async (id_usuario, id_pago, archivo) => {
     if (!pago || String(pago.usuario.id_usuario) !== String(id_usuario)) {
         throw { status: 404, message: "No encontramos ese pago." };
     }
-    if (pago.estado !== "pendiente") {
-        throw { status: 409, message: "Este pago ya fue enviado o confirmado." };
-    }
-    if (esTaller0(pago.tipo)) {
-        if (pago.limite && String(pago.limite) < ahoraLocal()) {
-            throw { status: 409, message: "El plazo para pagar venció." };
-        }
-    } else if (diasEntre(hoy(), pago.vence) > DIAS_HABILITADO) {
-        throw { status: 409, message: `El pago se habilita ${DIAS_HABILITADO} días antes del vencimiento.` };
-    }
+    verificarQueSePuedePagar(pago);
 
     const anterior = pago.comprobante;
     await pagoRepository.update(pago.id_pago, {
@@ -477,11 +492,7 @@ export const getComprobanteArchivoService = async (id_pago, usuario) => {
     return pago.comprobante;
 };
 
-export const getDatosBoletaService = async (id_pago, usuario) => {
-    const pago = await pagoConPermiso(id_pago, usuario);
-    if (pago.estado !== "pagado") throw { status: 409, message: "La boleta estará disponible cuando se confirme el pago." };
-
-    const persona = await usuarioRepository.findOneBy({ id_usuario: pago.usuario.id_usuario });
+const datosDeBoleta = (pago, persona) => {
     const r = pago.reserva;
     return {
         numero: numeroDeComprobante(pago.id_pago),
@@ -497,6 +508,14 @@ export const getDatosBoletaService = async (id_pago, usuario) => {
         fecha_pago: pago.fecha_pago,
         monto: pago.monto,
     };
+};
+
+export const getDatosBoletaService = async (id_pago, usuario) => {
+    const pago = await pagoConPermiso(id_pago, usuario);
+    if (pago.estado !== "pagado") throw { status: 409, message: "La boleta estará disponible cuando se confirme el pago." };
+
+    const persona = await usuarioRepository.findOneBy({ id_usuario: pago.usuario.id_usuario });
+    return datosDeBoleta(pago, persona);
 };
 
 {/* administración */}
@@ -523,13 +542,7 @@ export const revisarPagoService = async (id_pago, { accion, motivo }, id_revisor
             id_revisor: parseInt(id_revisor),
             motivo_rechazo: null,
         });
-        await crearNotificacionService(id_destino, {
-            tipo: "pago_confirmado",
-            titulo: "Pago confirmado",
-            mensaje: `Confirmamos tu pago de ${detalle}. Tu comprobante ya está en el historial.`,
-            enlace: "/pagos",
-        });
-        if (pago.reserva) await alConfirmarPagoDeReserva(pago);
+        await alAprobarse(pago, detalle);
     } else {
         const archivo = pago.comprobante;
         await pagoRepository.update(pago.id_pago, {
@@ -686,6 +699,17 @@ export const crearPagosDeReservaService = async (manager, reserva, id_usuario, t
 
     const limite = limiteMasTemprano(sumarMinutosLocal(ahora, MINUTOS_RETENCION_TOTAL), inicio);
     return { tipo: "total", pago: await nuevo("taller0_total", total, limite), total };
+};
+
+const alAprobarse = async (pago, detalle) => {
+    await crearNotificacionService(pago.usuario.id_usuario, {
+        tipo: "pago_confirmado",
+        titulo: "Pago confirmado",
+        mensaje: `Confirmamos tu pago de ${detalle}. Tu comprobante ya está en el historial.`,
+        enlace: "/pagos",
+    });
+    if (pago.reserva) await alConfirmarPagoDeReserva(pago);
+    enviarComprobanteDePagoService(pago.id_pago);
 };
 
 const alConfirmarPagoDeReserva = async (pago) => {
@@ -947,6 +971,140 @@ export const getDatosInformeService = async (mes) => {
         taller0: filas.filter((f) => esTaller0(f.tipo)),
         resumen,
     };
+};
+
+{/* comprobante por correo */}
+
+const boletaEnBuffer = (datos) =>
+    new Promise((resolver, rechazar) => {
+        const salida = new PassThrough();
+        salida.setHeader = () => {};
+        const partes = [];
+        salida.on("data", (parte) => partes.push(parte));
+        salida.on("end", () => resolver(Buffer.concat(partes)));
+        salida.on("error", rechazar);
+        enviarBoletaPdf(salida, datos);
+    });
+
+export const enviarComprobanteDePagoService = async (id_pago) => {
+    if (!correoActivo()) return false;
+    try {
+        const pago = await pagoRepository.findOne({
+            where: { id_pago: parseInt(id_pago) },
+            relations: { usuario: true, reserva: true },
+        });
+        if (!pago || pago.estado !== "pagado") return false;
+
+        const persona = await usuarioRepository.findOneBy({ id_usuario: pago.usuario.id_usuario });
+        if (!persona?.email) return false;
+
+        const datos = datosDeBoleta(pago, persona);
+        const pdf = await boletaEnBuffer(datos);
+        const correo = plantillaComprobante({
+            nombre: persona.nombre,
+            numero: datos.numero,
+            concepto: pago.reserva ? `${pago.concepto}` : `${pago.concepto} · ${datos.periodo}`,
+            monto: plata(pago.monto),
+            url: `${FRONTEND_URL}/pagos`,
+        });
+        return await enviarCorreo({
+            para: persona.email,
+            asunto: `Comprobante de pago ${datos.numero}`,
+            ...correo,
+            adjuntos: [{ filename: `comprobante-${datos.numero}.pdf`, content: pdf, contentType: "application/pdf" }],
+        });
+    } catch (error) {
+        console.error("No se pudo enviar el comprobante por correo:", error.message);
+        return false;
+    }
+};
+
+{/* webpay */}
+
+const detalleDelPago = (pago) =>
+    pago.reserva
+        ? `${pago.concepto}, ${detalleReserva(pago.reserva)}`
+        : `${pago.concepto}, ${nombreDelPeriodo(pago.periodo)}`;
+
+const urlDeRetornoWebpay = () => `${process.env.BACKEND_URL || `http://localhost:${PORT}`}/api/pagos/webpay/retorno`;
+
+export const iniciarWebpayService = async (id_usuario, id_pago) => {
+    const pago = await pagoRepository.findOne({
+        where: { id_pago: parseInt(id_pago) },
+        relations: { usuario: true },
+    });
+    if (!pago || String(pago.usuario.id_usuario) !== String(id_usuario)) {
+        throw { status: 404, message: "No encontramos ese pago." };
+    }
+    verificarQueSePuedePagar(pago);
+
+    const orden = `CM${pago.id_pago}T${Date.now().toString(36)}`.slice(0, 26);
+    const { token, url } = await crearTransaccionWebpay({
+        orden,
+        sesion: `U${id_usuario}`,
+        monto: pago.monto,
+        retorno: urlDeRetornoWebpay(),
+    });
+    await pagoRepository.update(pago.id_pago, { webpay_token: token, webpay_orden: orden });
+    return { url, token };
+};
+
+const anularSinFallar = async (token, monto) => {
+    try {
+        await anularTransaccionWebpay(token, monto);
+    } catch (error) {
+        console.error("No se pudo anular el cobro en Webpay:", error.message);
+    }
+};
+
+export const confirmarWebpayService = async ({ token_ws, TBK_TOKEN, TBK_ORDEN_COMPRA }) => {
+    if (TBK_TOKEN || !token_ws) {
+        const pago = TBK_TOKEN
+            ? await pagoRepository.findOneBy({ webpay_token: String(TBK_TOKEN) })
+            : TBK_ORDEN_COMPRA
+              ? await pagoRepository.findOneBy({ webpay_orden: String(TBK_ORDEN_COMPRA) })
+              : null;
+        return { estado: TBK_TOKEN ? "cancelado" : "expirado", id_pago: pago?.id_pago };
+    }
+
+    const pago = await pagoRepository.findOne({
+        where: { webpay_token: String(token_ws) },
+        relations: { usuario: true, reserva: true, taller: true },
+    });
+    if (!pago) return { estado: "error" };
+    if (pago.estado === "pagado") return { estado: "aprobado", id_pago: pago.id_pago };
+    if (pago.estado !== "pendiente") return { estado: "no_disponible", id_pago: pago.id_pago };
+
+    let resultado;
+    try {
+        resultado = await confirmarTransaccionWebpay(String(token_ws));
+    } catch (error) {
+        console.error("No se pudo confirmar el pago en Webpay:", error.message);
+        return { estado: "error", id_pago: pago.id_pago };
+    }
+
+    const aprobado = resultado?.status === "AUTHORIZED" && resultado?.response_code === 0;
+    if (!aprobado) return { estado: "rechazado", id_pago: pago.id_pago };
+
+    const coincide = resultado.amount === pago.monto && resultado.buy_order === pago.webpay_orden;
+    if (!coincide) {
+        await anularSinFallar(String(token_ws), resultado.amount);
+        return { estado: "error", id_pago: pago.id_pago };
+    }
+
+    const metodo = ["VD", "VP"].includes(resultado.payment_type_code) ? "debito" : "credito";
+    const fecha_pago = new Date();
+    const { affected } = await pagoRepository.update(
+        { id_pago: pago.id_pago, estado: "pendiente" },
+        { estado: "pagado", metodo, fecha_pago, motivo_rechazo: null }
+    );
+    if (!affected) {
+        await anularSinFallar(String(token_ws), resultado.amount);
+        return { estado: "no_disponible", id_pago: pago.id_pago };
+    }
+
+    await alAprobarse({ ...pago, estado: "pagado", metodo, fecha_pago }, detalleDelPago(pago));
+    return { estado: "aprobado", id_pago: pago.id_pago };
 };
 
 {/* recordatorios */}
