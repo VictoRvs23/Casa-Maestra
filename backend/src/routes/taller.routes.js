@@ -6,6 +6,9 @@ import {
     createTaller,
     updateTaller,
     deleteTaller,
+    getImagenes,
+    agregarImagen,
+    eliminarImagen,
 } from "../controllers/taller.controller.js";
 import { verifyToken } from "../middleware/auth.middleware.js";
 import { authorizeRoles } from "../middleware/authorization.middleware.js";
@@ -21,10 +24,14 @@ const GestionTalleres = authorizeRoles("Fundador/a", "Admin");
 
 router.get("/", getTalleres);
 router.get("/:id_taller", getTaller);
+router.get("/:id_taller/imagenes", getImagenes);
 
 router.post("/", verifyToken, GestionTalleres, uploadImagenTaller.single("imagen"),handleMulterError, validateBody(CrearTallerValidation), createTaller);
 router.put("/:id_taller", verifyToken, GestionTalleres, uploadImagenTaller.single("imagen"), handleMulterError, validateBody(ActualizarTallerValidation), updateTaller);
 router.delete("/:id_taller", verifyToken, GestionTalleres, deleteTaller);
+
+router.post("/:id_taller/imagenes", verifyToken, GestionTalleres, uploadImagenTaller.single("imagen"), handleMulterError, agregarImagen);
+router.delete("/:id_taller/imagenes/:id_imagen", verifyToken, GestionTalleres, eliminarImagen);
 
 router.use("/:id_taller/agenda", agendaRoutes);
 
