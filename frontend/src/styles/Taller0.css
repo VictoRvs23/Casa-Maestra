@@ -925,6 +925,11 @@
   color: var(--error-fg);
 }
 
+.e0-pill.pendiente {
+  background-color: var(--aviso-bg);
+  color: var(--aviso-fg);
+}
+
 .e0-cancelar {
   padding: 0.35rem 0.9rem;
   border: 1.5px solid var(--error-fg);

@@ -84,14 +84,44 @@ describe("PUT /api/usuarios/:id_usuario - Pruebas de Integración", () => {
     expect(response.body.message).toBe("No tienes permiso para editar este perfil.");
   });
 
-  it("debe responder 404 si un Admin edita un usuario que no existe", async () => {
+  it("debe responder 404 si un Admin cambia el rol de un usuario que no existe", async () => {
     const response = await request(app)
       .put("/api/usuarios/999999")
       .set("Authorization", `Bearer ${crearToken(1, "Admin")}`)
-      .send({ nombre: "Otro Nombre" });
+      .send({ rol: "Residente" });
 
     // Expectativa 4
     expect(response.statusCode).toBe(404);
+  });
+
+  it("debe responder 400 si un Admin intenta editar datos personales de otro usuario", async () => {
+    const response = await request(app)
+      .put(`/api/usuarios/${usuarioPrueba.id_usuario}`)
+      .set("Authorization", `Bearer ${crearToken(usuarioOtro.id_usuario + 1000, "Admin")}`)
+      .send({ nombre: "Nombre Impuesto" });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.message).toBe("Desde aquí solo se puede cambiar el rol.");
+  });
+
+  it("debe responder 403 si un Admin intenta cambiar su propio rol", async () => {
+    const response = await request(app)
+      .put(`/api/usuarios/${usuarioOtro.id_usuario}`)
+      .set("Authorization", `Bearer ${crearToken(usuarioOtro.id_usuario, "Admin")}`)
+      .send({ rol: "Residente" });
+
+    expect(response.statusCode).toBe(403);
+    expect(response.body.message).toBe("No puedes cambiar tu propio rol.");
+  });
+
+  it("debe responder 200 si un Admin cambia el rol de otro usuario", async () => {
+    const response = await request(app)
+      .put(`/api/usuarios/${usuarioOtro.id_usuario}`)
+      .set("Authorization", `Bearer ${crearToken(usuarioPrueba.id_usuario + 1000, "Admin")}`)
+      .send({ rol: "Tallerista" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.usuario.rol).toBe("Tallerista");
   });
 
   it("debe modificar el perfil con 200 cuando el usuario edita su propia cuenta", async () => {

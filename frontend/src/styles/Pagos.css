@@ -1,0 +1,701 @@
+.pg-page {
+  background-color: var(--papel);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--fuente-texto);
+  color: var(--cafe-oscuro);
+  position: relative;
+  overflow-x: clip;
+}
+
+.pg-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("../assets/hojaArrugada.jpg");
+  background-color: var(--papel);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.13;
+  pointer-events: none;
+}
+
+.pg-page > :not(.modal-overlay) {
+  position: relative;
+}
+
+.pg-page > .pie-pagina {
+  margin-top: auto;
+}
+
+.pg-hero {
+  padding: 3rem 2rem 1.2rem;
+  text-align: center;
+}
+
+.pg-hero h1 {
+  margin: 0 0 0.6rem;
+  font-family: var(--fuente-titulo);
+  font-size: 3rem;
+  letter-spacing: 3px;
+  color: var(--cafe);
+}
+
+.pg-hero p {
+  margin: 0 auto;
+  max-width: 560px;
+  line-height: 1.5;
+}
+
+.pg-main {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 3rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.pg-panel {
+  background: var(--papel-claro);
+  border: 2px solid var(--cafe);
+  border-radius: var(--radio-papel);
+  box-shadow: var(--sombra-suave);
+  padding: 1.6rem 1.8rem;
+}
+
+.pg-panel h2 {
+  margin: 0 0 1rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.5rem;
+  color: var(--cafe);
+}
+
+.pg-vacio {
+  text-align: center;
+}
+
+.pg-estado-msg {
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.pg-error {
+  color: var(--error-fg);
+}
+
+.pg-nota {
+  margin: 0.6rem 0;
+  line-height: 1.5;
+}
+
+.pg-etiqueta {
+  display: block;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cafe);
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.pg-taller {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.pg-taller-info h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.9rem;
+}
+
+.pg-cuota {
+  border-left: 2px dashed var(--linea);
+  padding-left: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.pg-cuota .btn-primary {
+  margin-top: 1.2rem;
+  padding: 0.5rem 1.5rem;
+  font-size: 0.9rem;
+}
+
+.pg-cuota .pg-nota {
+  margin-top: 1rem;
+}
+
+.pg-monto {
+  font-family: var(--fuente-titulo);
+  font-size: 2.6rem;
+  color: var(--cafe-oscuro);
+  line-height: 1.1;
+}
+
+.pg-vence {
+  margin: 0;
+}
+
+.pg-rechazo {
+  margin: 0.4rem 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--error-bg);
+  color: var(--error-fg);
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.pg-estado {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--aviso-bg);
+  color: var(--aviso-fg);
+}
+
+.pg-estado.pagado {
+  background: var(--exito-bg);
+  color: var(--exito-fg);
+}
+
+.pg-estado.vencido {
+  background: var(--error-bg);
+  color: var(--error-fg);
+}
+
+.pg-estado.por_revisar {
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+
+.pg-metodos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.pg-metodos button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 1rem 1.2rem;
+  border: 2px solid var(--linea);
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  color: var(--cafe-oscuro);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pg-metodos button:hover {
+  border-color: var(--cafe);
+}
+
+.pg-metodos button.seleccionado {
+  border-color: var(--cafe);
+  background: var(--beige-claro);
+  box-shadow: inset 0 0 0 1px var(--cafe);
+}
+
+.pg-metodos span {
+  font-size: 0.9rem;
+}
+
+.pg-tabla-wrap {
+  overflow-x: auto;
+}
+
+.pg-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.02rem;
+}
+
+.pg-tabla th {
+  text-align: left;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 2px solid var(--cafe);
+  color: var(--cafe);
+  font-family: var(--fuente-titulo);
+  white-space: nowrap;
+}
+
+.pg-tabla td {
+  padding: 1rem 1.1rem;
+  border-bottom: 1px dashed var(--linea);
+}
+
+.pg-acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pg-acciones button + button {
+  margin-left: 0.7rem;
+}
+
+.pg-mini {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.pg-tabs {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.pg-tab {
+  background: transparent;
+  border: 2px solid var(--linea);
+  border-radius: 999px;
+  padding: 0.4rem 1.1rem;
+  font: inherit;
+  color: var(--cafe-oscuro);
+  cursor: pointer;
+}
+
+.pg-tab.activo {
+  background: var(--cafe);
+  border-color: var(--cafe);
+  color: var(--papel-claro);
+}
+
+.pg-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.pg-kpi {
+  background: var(--papel-claro);
+  border: 2px solid var(--cafe);
+  border-radius: var(--radio-papel);
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.pg-kpi span {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--cafe);
+}
+
+.pg-kpi strong {
+  font-family: var(--fuente-titulo);
+  font-size: 1.6rem;
+}
+
+.pg-kpi.vencido strong {
+  color: var(--error-fg);
+}
+
+.pg-filtros {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pg-filtros input, .pg-filtros select {
+  padding: 0.5rem 0.8rem;
+  border: 2px solid var(--linea);
+  border-radius: 6px;
+  background: var(--papel-claro);
+  font: inherit;
+  color: var(--cafe-oscuro);
+}
+
+.pg-filtros input[type="search"] {
+  flex: 1;
+  min-width: 200px;
+}
+
+.pg-filtros .btn-primary {
+  margin-left: auto;
+}
+
+.pg-paginas {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.pg-prueba {
+  padding: 0.6rem 0.8rem;
+  background: var(--info-bg);
+  color: var(--info-fg);
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.pg-banco {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1.2rem;
+  margin: 1rem 0 1.4rem;
+  padding: 1rem 1.2rem;
+  background: var(--beige-claro);
+  border-radius: 8px;
+}
+
+.pg-banco dt {
+  font-weight: 600;
+  color: var(--cafe);
+}
+
+.pg-banco dd {
+  margin: 0;
+}
+
+.pg-page textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.8rem;
+  border: 2px solid var(--linea);
+  border-radius: 6px;
+  font: inherit;
+  background: var(--papel-claro);
+  color: var(--cafe-oscuro);
+  resize: vertical;
+}
+
+.pg-reservas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pg-reserva {
+  border: 2px solid var(--linea);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.pg-reserva-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.4rem;
+  background: var(--beige-claro);
+}
+
+.pg-reserva-fecha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  padding: 0.4rem 0.5rem;
+  border: 2px solid var(--cafe);
+  border-radius: 8px;
+  background: var(--papel-claro);
+  line-height: 1.1;
+}
+
+.pg-reserva-fecha b {
+  font-family: var(--fuente-titulo);
+  font-size: 1.4rem;
+  color: var(--cafe);
+}
+
+.pg-reserva-fecha small {
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+}
+
+.pg-reserva-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.pg-reserva-info strong {
+  font-family: var(--fuente-titulo);
+  font-size: 1.15rem;
+  color: var(--cafe);
+}
+
+.pg-reserva-pago {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.1rem 1.4rem;
+  border-top: 1px dashed var(--linea);
+}
+
+.pg-reserva-monto,
+.pg-reserva-plazo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pg-reserva-monto strong {
+  font-family: var(--fuente-titulo);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.pg-reserva-accion {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 110px;
+}
+
+.pg-reserva-accion .btn-primary {
+  padding: 0.5rem 1.8rem;
+}
+
+.pg-kpis-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.pg-kpi small {
+  font-size: 0.8rem;
+  color: var(--cafe-oscuro);
+}
+
+.pg-grafico-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.pg-grafico-cabecera h2 {
+  margin-bottom: 0.2rem;
+}
+
+.pg-grafico-acciones {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.pg-leyenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.pg-punto {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 0.3rem;
+  border-radius: 3px;
+}
+
+.pg-serie-1 {
+  fill: #a8581f;
+  background-color: #a8581f;
+}
+
+.pg-serie-2 {
+  fill: #00958f;
+  background-color: #00958f;
+}
+
+.pg-grafico-caja {
+  position: relative;
+}
+
+.pg-grafico-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.pg-grafico-grilla {
+  stroke: #e6dcc8;
+  stroke-width: 1;
+}
+
+.pg-grafico-base {
+  stroke: #c9b28d;
+  stroke-width: 1;
+}
+
+.pg-grafico-eje {
+  font-size: 11px;
+  fill: #6b5a4a;
+}
+
+.pg-grafico-valor {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--cafe-oscuro);
+}
+
+.pg-grafico-svg rect:focus {
+  outline: none;
+}
+
+.pg-tooltip {
+  position: absolute;
+  top: 8px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 180px;
+  padding: 0.7rem 0.9rem;
+  background: var(--papel-claro);
+  border: 2px solid var(--cafe);
+  border-radius: 8px;
+  box-shadow: var(--sombra-suave);
+  font-size: 0.85rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pg-tooltip span {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pg-tooltip em {
+  font-style: normal;
+}
+
+.pg-tooltip-total {
+  padding-top: 0.3rem;
+  border-top: 1px dashed var(--linea);
+}
+
+.pg-compartido {
+  margin: -0.4rem 0 1.4rem;
+  padding: 1rem 1.2rem;
+  background: var(--beige-claro);
+  border-radius: 8px;
+}
+
+.pg-compartido p {
+  margin: 0 0 0.7rem;
+}
+
+.pg-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.pg-check input {
+  margin-top: 0.25rem;
+  width: auto;
+}
+
+.pg-chip {
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--info-bg);
+  color: var(--info-fg);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.pg-informe {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.pg-informe h2 {
+  margin-bottom: 0.2rem;
+}
+
+.pg-informe .pg-nota {
+  margin: 0;
+}
+
+.pg-informe-acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.pg-informe-acciones input {
+  padding: 0.5rem 0.8rem;
+  border: 2px solid var(--linea);
+  border-radius: 6px;
+  background: var(--papel-claro);
+  font: inherit;
+  color: var(--cafe-oscuro);
+}
+
+@media (max-width: 760px) {
+  .pg-hero h1 {
+    font-size: 2.2rem;
+  }
+
+  .pg-taller {
+    grid-template-columns: 1fr;
+  }
+
+  .pg-cuota {
+    border-left: 0;
+    border-top: 2px dashed var(--linea);
+    padding: 1.2rem 0 0;
+  }
+
+  .pg-metodos {
+    grid-template-columns: 1fr;
+  }
+
+  .pg-reserva-pago {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+
+  .pg-reserva-accion {
+    justify-content: flex-start;
+  }
+
+  .pg-kpis,
+  .pg-kpis-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pg-filtros .btn-primary {
+    margin-left: 0;
+    width: 100%;
+  }
+}

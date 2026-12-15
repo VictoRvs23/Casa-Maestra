@@ -36,9 +36,33 @@ const conDatosDePagina = async (residentes) => {
         return {
             ...publico,
             publicada: Boolean(pagina?.publicada),
-            imagen: pagina?.foto || r.imagen || null,
+            imagen: r.imagen || pagina?.foto || null,
         };
     });
+};
+
+const PREFIJO_TARJETAS = "/uploads/residentes/";
+
+const getResidenteDeUsuario = async (id_usuario) => {
+    const residente = await residenteRepository.findOneBy({ id_usuario: parseInt(id_usuario) });
+    if (!residente) throw { status: 404, message: "Tu cuenta no tiene una tarjeta de residente." };
+    return residente;
+};
+
+const conImagenPropia = async (residente) => {
+    const [datos] = await conDatosDePagina([residente]);
+    return { ...datos, imagen_propia: Boolean(residente.imagen?.startsWith(PREFIJO_TARJETAS)) };
+};
+
+export const getMiTarjetaService = async (id_usuario) => conImagenPropia(await getResidenteDeUsuario(id_usuario));
+
+export const cambiarImagenTarjetaService = async (id_usuario, rutaNueva) => {
+    const residente = await getResidenteDeUsuario(id_usuario);
+
+    await residenteRepository.update(residente.id_residente, { imagen: rutaNueva });
+    borrarImagenLocal(residente.imagen);
+
+    return conImagenPropia(await residenteRepository.findOneBy({ id_residente: residente.id_residente }));
 };
 
 export const getResidentesService = async (query = {}, { esStaff = false } = {}) => {

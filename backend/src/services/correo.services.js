@@ -26,10 +26,10 @@ const getTransporter = () => {
     return transporter;
 };
 
-export const enviarCorreo = async ({ para, asunto, html, texto }) => {
+export const enviarCorreo = async ({ para, asunto, html, texto, adjuntos }) => {
     if (!correoActivo()) return false;
     try {
-        await getTransporter().sendMail({ from: EMAIL_FROM, to: para, subject: asunto, html, text: texto });
+        await getTransporter().sendMail({ from: EMAIL_FROM, to: para, subject: asunto, html, text: texto, attachments: adjuntos });
         return true;
     } catch (error) {
         console.error("No se pudo enviar el correo:", error.message);
@@ -68,6 +68,22 @@ export const plantillaNotificacion = ({ nombre, titulo, mensaje, url }) => ({
         boton: url ? { texto: "Abrir en Casa Maestra", url } : null,
     }),
     texto: `Hola ${nombre},\n\n${titulo}\n${mensaje}\n${url ? `\n${url}\n` : ""}\nCasa Maestra`,
+});
+
+export const plantillaComprobante = ({ nombre, numero, concepto, monto, url }) => ({
+    html: marco({
+        titulo: "Recibimos tu pago",
+        cuerpoHtml: `<p style="margin:0 0 8px;font-size:15px;line-height:1.5;">Hola ${esc(nombre)},</p>
+        <p style="margin:0 0 14px;font-size:15px;line-height:1.5;">Confirmamos tu pago. Adjuntamos tu comprobante en PDF.</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;line-height:1.6;">
+          <tr><td style="padding-right:16px;color:#8a7360;">N° de comprobante</td><td><strong>${esc(numero)}</strong></td></tr>
+          <tr><td style="padding-right:16px;color:#8a7360;">Concepto</td><td><strong>${esc(concepto)}</strong></td></tr>
+          <tr><td style="padding-right:16px;color:#8a7360;">Monto</td><td><strong>${esc(monto)}</strong></td></tr>
+        </table>
+        <p style="margin:14px 0 0;font-size:13px;color:#8a7360;">Este documento es un comprobante interno de pago y no reemplaza a una boleta o factura tributaria.</p>`,
+        boton: url ? { texto: "Ver mis pagos", url } : null,
+    }),
+    texto: `Hola ${nombre},\n\nConfirmamos tu pago.\nN° de comprobante: ${numero}\nConcepto: ${concepto}\nMonto: ${monto}\n\nTu comprobante va adjunto en PDF.\n${url ? `\n${url}\n` : ""}\nCasa Maestra`,
 });
 
 export const plantillaRecuperacion = ({ nombre, url, minutos }) => ({

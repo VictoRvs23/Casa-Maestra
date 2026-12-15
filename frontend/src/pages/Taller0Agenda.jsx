@@ -165,13 +165,16 @@ export default function Taller0Agenda() {
     }
     setReservando(true);
     try {
-      await reservarTaller0(rangos.length === 1 ? rangos[0] : { reservas: rangos });
+      const respuesta = await reservarTaller0(rangos.length === 1 ? rangos[0] : { reservas: rangos });
+      const creadas = respuesta?.reservas || (respuesta?.reserva ? [respuesta.reserva] : []);
+      const pagoInmediato = creadas.some((r) => r.pago?.tipo === "taller0_total");
       alerta(
-        rangos.length === 1
-          ? `Tu reserva quedó confirmada: ${textoRango(rangos[0])}.`
-          : `Quedaron confirmadas ${horasElegidas} horas en ${rangos.length} reservas.`,
-        { tipo: "exito", titulo: rangos.length === 1 ? "Reserva confirmada" : "Reservas confirmadas" }
+        pagoInmediato
+          ? "Reservaste con menos de 24 horas, así que debes pagar el total. Tienes 30 minutos para subir el comprobante o las horas se liberan."
+          : "Apartamos tus horas. Paga el abono del 50% y sube el comprobante en Pagos para confirmarlas.",
+        { tipo: "exito", titulo: "Horas apartadas" }
       );
+      navigate("/pagos");
       setSeleccion([]);
       cargar();
     } catch (err) {
@@ -354,7 +357,7 @@ export default function Taller0Agenda() {
                 disabled={horasElegidas === 0 || reservando || (datos && !datos.disponible)}
                 onClick={confirmar}
               >
-                {!user ? "Inicia sesión para reservar" : reservando ? "Reservando..." : "Confirmar reserva"}
+                {!user ? "Inicia sesión para reservar" : reservando ? "Reservando..." : "Reservar y pagar"}
               </button>
             </div>
             {datos && !datos.disponible && <small className="e0-ayuda">El Taller 0 no acepta reservas por ahora.</small>}

@@ -75,6 +75,7 @@ const datosDeResidente = (r) => ({
     descripcion: r.descripcion,
     slug: r.slug,
     activa: r.activa,
+    imagen: r.imagen,
 });
 
 export const getMiPaginaService = async (id_usuario) => {
@@ -125,9 +126,9 @@ export const updateMiPaginaService = async (id_usuario, data) => {
     if (nombre !== undefined) Object.assign(cambiosTarjeta, await cambiosPorNombre(residente, nombre));
     if (descripcion !== undefined) cambiosTarjeta.descripcion = String(descripcion).trim() || null;
 
-    if ("foto" in cambiosPagina) {
+    if ("foto" in cambiosPagina && residente.imagen && residente.imagen === pagina.foto) {
         if (cambiosPagina.foto) {
-            cambiosTarjeta.imagen = cambiosPagina.foto;
+            cambiosTarjeta.imagen = null;
         } else {
             const cuenta = await usuarioRepository.findOne({ where: { id_usuario }, select: { avatar: true } });
             cambiosTarjeta.imagen = cuenta?.avatar || null;
