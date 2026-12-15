@@ -75,3 +75,45 @@ export const deleteTaller = async (req, res) => {
         res.status(500).json({ message: "Error interno al eliminar el taller" });
     }
 };
+export const getImagenes = async (req, res) => {
+    try {
+        const resultado = await tallerService.getImagenesTallerService(req.params.id_taller);
+        res.status(200).json(resultado);
+    } catch (error) {
+        if (error.status) return res.status(error.status).json({ message: error.message });
+        console.error("Error en getImagenes:", error);
+        res.status(500).json({ message: "Error interno al obtener las fotos" });
+    }
+};
+
+export const agregarImagen = async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ message: "Debes elegir una imagen." });
+        }
+
+        const resultado = await tallerService.agregarImagenTallerService(
+            req.params.id_taller,
+            `/uploads/talleres/${req.file.filename}`
+        );
+        res.status(201).json({ message: "Foto agregada", ...resultado });
+    } catch (error) {
+        if (error.status) return res.status(error.status).json({ message: error.message });
+        console.error("Error en agregarImagen:", error);
+        res.status(500).json({ message: "Error interno al agregar la foto" });
+    }
+};
+
+export const eliminarImagen = async (req, res) => {
+    try {
+        const resultado = await tallerService.eliminarImagenTallerService(
+            req.params.id_taller,
+            req.params.id_imagen
+        );
+        res.status(200).json({ message: "Foto eliminada", ...resultado });
+    } catch (error) {
+        if (error.status) return res.status(error.status).json({ message: error.message });
+        console.error("Error en eliminarImagen:", error);
+        res.status(500).json({ message: "Error interno al eliminar la foto" });
+    }
+};
