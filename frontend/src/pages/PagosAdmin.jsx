@@ -13,6 +13,7 @@ import {
   abrirArchivoPago,
   descargarInforme,
 } from "../services/pago.services.js";
+import { getSolicitudesArriendo, resolverSolicitudArriendo } from "../services/arriendo.services.js";
 import { plata, Estado } from "./Pagos.jsx";
 import ResumenPagos from "./ResumenPagos.jsx";
 import "../styles/Pagos.css";
@@ -29,6 +30,16 @@ const primerVence = (inicio, dia) => {
   return fecha.toLocaleDateString("es-CL", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
 };
 
+const mesLargo = (fecha) =>
+  new Date(`${String(fecha).slice(0, 7)}-01T12:00:00`).toLocaleDateString("es-CL", { month: "long", year: "numeric" });
+
+const ESTADO_SOLICITUD = {
+  pendiente: { texto: "Pendiente", clase: "pendiente" },
+  aprobada: { texto: "Aprobada", clase: "pagado" },
+  rechazada: { texto: "Rechazada", clase: "vencido" },
+  cancelada: { texto: "Cancelada", clase: "cancelado" },
+};
+
 const hoyISO = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -36,7 +47,9 @@ const hoyISO = () => {
 
 export default function PagosAdmin() {
   const { alerta, confirmar } = useAlerta();
-  const [pestana, setPestana] = useState("resumen");
+  const [pestana, setPestana] = useState(() =>
+    new URLSearchParams(window.location.search).get("pestana") === "solicitudes" ? "solicitudes" : "resumen"
+  );
   const tipo = pestana === "taller0" ? "taller0" : "taller_mensual";
   const [mes, setMes] = useState(mesActual());
   const [estado, setEstado] = useState("");
@@ -46,6 +59,14 @@ export default function PagosAdmin() {
   const [datos, setDatos] = useState(null);
   const [asignaciones, setAsignaciones] = useState([]);
   const [error, setError] = useState("");
+
+  const [solicitudes, setSolicitudes] = useState(null);
+  const [estadoSol, setEstadoSol] = useState("pendiente");
+  const [pageSol, setPageSol] = useState(1);
+  const [cuentasSol, setCuentasSol] = useState({ pendiente: 0 });
+  const [revisandoSol, setRevisandoSol] = useState(null);
+  const [rechazandoSol, setRechazandoSol] = useState(false);
+  const [motivoSol, setMotivoSol] = useState("");
 
   const [revisando, setRevisando] = useState(null);
   const [rechazando, setRechazando] = useState(false);
@@ -75,6 +96,18 @@ export default function PagosAdmin() {
     }
   }, [alerta]);
 
+  const cargarSolicitudes = useCallback(async () => {
+    try {
+      const r = await getSolicitudesArriendo({ estado: estadoSol, page: pageSol, limit: 10 });
+      setSolicitudes(r);
+      setCuentasSol(r.cuentas);
+    } catch (err) {
+      alerta(err.response?.data?.message || "No se pudieron cargar las solicitudes.", { tipo: "error" });
+    }
+  }, [estadoSol, pageSol, alerta]);
+
+  useEffect(() => { cargarSolicitudes(); }, [cargarSolicitudes]);
+
   useEffect(() => { cargarPagos(); }, [cargarPagos]);
   useEffect(() => { if (pestana === "asignaciones") cargarAsignaciones(); }, [pestana, cargarAsignaciones]);
 
@@ -85,6 +118,27 @@ export default function PagosAdmin() {
 
   const verArchivo = async (ruta) => {
     try { await abrirArchivoPago(ruta); } catch { alerta("No se pudo abrir el archivo.", { tipo: "error" }); }
+  };
+
+  const abrirSolicitud = (s) => { setRevisandoSol(s); setRechazandoSol(false); setMotivoSol(""); };
+  const cerrarSolicitud = () => { if (!guardando) setRevisandoSol(null); };
+
+  const resolverSolicitud = async (accion) => {
+    if (accion === "rechazar" && motivoSol.trim().length < 3) {
+      alerta("Escribe el motivo del rechazo.", { tipo: "advertencia" });
+      return;
+    }
+    setGuardando(true);
+    try {
+      const r = await resolverSolicitudArriendo(revisandoSol.id_solicitud, { accion, motivo: motivoSol.trim() || undefined });
+      alerta(r.message, { tipo: "exito" });
+      setRevisandoSol(null);
+      await cargarSolicitudes();
+    } catch (err) {
+      alerta(err.response?.data?.message || "No se pudo guardar la revisión.", { tipo: "error" });
+    } finally {
+      setGuardando(false);
+    }
   };
 
   const abrirRevision = (p) => { setRevisando(p); setRechazando(false); setMotivo(""); };
@@ -219,6 +273,9 @@ export default function PagosAdmin() {
           </button>
           <button type="button" role="tab" className={`pg-tab ${pestana === "asignaciones" ? "activo" : ""}`} onClick={() => setPestana("asignaciones")}>
             Asignaciones
+          </button>
+          <button type="button" role="tab" className={`pg-tab ${pestana === "solicitudes" ? "activo" : ""}`} onClick={() => setPestana("solicitudes")}>
+            Solicitudes{cuentasSol.pendiente > 0 ? ` (${cuentasSol.pendiente})` : ""}
           </button>
         </div>
 
@@ -375,7 +432,107 @@ export default function PagosAdmin() {
             </section>
           </>
         )}
+
+        {pestana === "solicitudes" && (
+          <>
+            <div className="pg-filtros">
+              <select value={estadoSol} onChange={(e) => { setEstadoSol(e.target.value); setPageSol(1); }} aria-label="Estado de la solicitud">
+                <option value="pendiente">Pendientes</option>
+                <option value="aprobada">Aprobadas</option>
+                <option value="rechazada">Rechazadas</option>
+                <option value="todas">Todas</option>
+              </select>
+            </div>
+            <section className="pg-panel">
+              {solicitudes && solicitudes.solicitudes.length === 0 ? (
+                <p className="pg-nota">No hay solicitudes en esta lista.</p>
+              ) : (
+                <div className="pg-tabla-wrap">
+                  <table className="pg-tabla">
+                    <thead>
+                      <tr><th>Solicitante</th><th>Taller</th><th>Período</th><th>Rubro</th><th>Enviada</th><th>Estado</th><th aria-label="Acciones" /></tr>
+                    </thead>
+                    <tbody>
+                      {solicitudes?.solicitudes.map((s) => (
+                        <tr key={s.id_solicitud}>
+                          <td>{s.nombre} {s.apellido}</td>
+                          <td>{s.taller?.nombre}</td>
+                          <td>{mesLargo(s.mes_inicio)} · {s.meses} {s.meses === 1 ? "mes" : "meses"}</td>
+                          <td>{s.rubro}</td>
+                          <td>{new Date(s.created_at).toLocaleDateString("es-CL")}</td>
+                          <td>
+                            <span className={`pg-estado ${(ESTADO_SOLICITUD[s.estado] || ESTADO_SOLICITUD.pendiente).clase}`}>
+                              {(ESTADO_SOLICITUD[s.estado] || ESTADO_SOLICITUD.pendiente).texto}
+                            </span>
+                          </td>
+                          <td className="pg-acciones">
+                            <button type="button" className={`${s.estado === "pendiente" ? "btn-primary" : "btn-ghost"} pg-mini`} onClick={() => abrirSolicitud(s)}>
+                              {s.estado === "pendiente" ? "Revisar" : "Ver"}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {solicitudes && solicitudes.totalPages > 1 && (
+                <div className="pg-paginas">
+                  <button type="button" className="btn-ghost pg-mini" disabled={pageSol <= 1} onClick={() => setPageSol(pageSol - 1)}>Anterior</button>
+                  <span>Página {pageSol} de {solicitudes.totalPages}</span>
+                  <button type="button" className="btn-ghost pg-mini" disabled={pageSol >= solicitudes.totalPages} onClick={() => setPageSol(pageSol + 1)}>Siguiente</button>
+                </div>
+              )}
+            </section>
+          </>
+        )}
       </main>
+
+      {revisandoSol && (
+        <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && cerrarSolicitud()}>
+          <div className="modal-box">
+            <h2>Solicitud de arriendo</h2>
+            <p className="pg-nota">
+              <strong>{revisandoSol.taller?.nombre}</strong> · {mesLargo(revisandoSol.mes_inicio)} · {revisandoSol.meses}{" "}
+              {revisandoSol.meses === 1 ? "mes" : "meses"}
+            </p>
+            <ul className="pg-datos-solicitud">
+              <li><b>Nombre:</b> {revisandoSol.nombre} {revisandoSol.apellido}</li>
+              <li><b>RUT:</b> {revisandoSol.rut}</li>
+              <li><b>Rubro:</b> {revisandoSol.rubro}</li>
+              <li><b>Correo:</b> {revisandoSol.email}</li>
+              <li><b>Teléfono:</b> {revisandoSol.telefono}</li>
+              {revisandoSol.redes && <li><b>Redes o web:</b> {revisandoSol.redes}</li>}
+            </ul>
+            <p className="pg-nota"><b>¿Por qué quiere arrendar?</b></p>
+            <p className="pg-motivo-solicitud">{revisandoSol.descripcion}</p>
+
+            {revisandoSol.estado === "rechazada" && revisandoSol.motivo_rechazo && (
+              <p className="pg-nota"><b>Motivo del rechazo:</b> {revisandoSol.motivo_rechazo}</p>
+            )}
+
+            {revisandoSol.estado === "pendiente" && rechazandoSol && (
+              <div className="modal-field" style={{ marginTop: "1.2rem" }}>
+                <label htmlFor="pg-motivo-sol">Motivo del rechazo (lo verá la persona)</label>
+                <textarea id="pg-motivo-sol" rows={3} maxLength={300} value={motivoSol} onChange={(e) => setMotivoSol(e.target.value)} />
+              </div>
+            )}
+
+            <div className="modal-actions" style={{ marginTop: "1.6rem" }}>
+              <button type="button" className="btn-ghost" onClick={cerrarSolicitud} disabled={guardando}>Cerrar</button>
+              {revisandoSol.estado === "pendiente" && (rechazandoSol ? (
+                <button type="button" className="btn-primary" onClick={() => resolverSolicitud("rechazar")} disabled={guardando}>Confirmar rechazo</button>
+              ) : (
+                <>
+                  <button type="button" className="btn-ghost" onClick={() => setRechazandoSol(true)} disabled={guardando}>Rechazar</button>
+                  <button type="button" className="btn-primary" onClick={() => resolverSolicitud("aprobar")} disabled={guardando}>Aprobar</button>
+                </>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {revisando && (
         <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && cerrarRevision()}>
