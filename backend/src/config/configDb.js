@@ -18,6 +18,7 @@ import HorarioResidenteEntity from "../entities/horarioResidente.entity.js";
 import ServicioResidenteEntity from "../entities/servicioResidente.entity.js";
 import CitaResidenteEntity from "../entities/citaResidente.entity.js";
 import AsignacionTallerEntity from "../entities/asignacionTaller.entity.js";
+import TallerImagenEntity from "../entities/tallerImagen.entity.js";
 import PagoEntity from "../entities/pago.entity.js";
 import { createUsuarios, createTalleres} from "./InitDb.js";
 import { createTaller0 } from "./InitTaller0.js";
@@ -48,7 +49,8 @@ export const AppDataSource = new DataSource({
     ServicioResidenteEntity,
     CitaResidenteEntity,
     AsignacionTallerEntity,
-    PagoEntity
+    PagoEntity,
+    TallerImagenEntity
   ],
   synchronize: true,
   logging: false,

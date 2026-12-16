@@ -8,6 +8,7 @@ import { getTaller, getImagenUrl } from "../services/taller.services.js";
 import { getDisponibilidadArriendos, crearArriendo } from "../services/arriendo.services.js";
 import { User, Ruler, CircleCheck, CircleX, ArrowLeft } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
+import CarruselImagenes from "../components/CarruselImagenes.jsx";
 import useSwitchModulo from "../hooks/useSwitchModulo.js";
 import { nombreMes, mesCorto, mesNombreLargo, sumarMeses, plata } from "../constants/meses.js";
 import "../styles/Taller.css";
@@ -185,14 +186,14 @@ export default function TallerDetalle() {
 
         {!loading && !error && taller && (
           <article className="taller-card detalle-card">
-            <div
-              className="taller-img detalle-img"
-              style={taller.imagen ? { backgroundImage: `url(${getImagenUrl(taller.imagen)})` } : undefined}
+            <CarruselImagenes
+              imagenes={(taller.imagenes || (taller.imagen ? [{ ruta: taller.imagen }] : [])).map((i) => getImagenUrl(i.ruta))}
+              alt={taller.nombre}
             >
               <span className={`estado-icono ${taller.disponible ? "libre" : "ocupado"}`}>
                 {taller.disponible ? <Icono icon={CircleCheck} size={22} /> : <Icono icon={CircleX} size={22} />}
               </span>
-            </div>
+            </CarruselImagenes>
 
             <div className="taller-info detalle-info">
               <h1 className="detalle-titulo">{taller.nombre}</h1>
