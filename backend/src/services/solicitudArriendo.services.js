@@ -9,6 +9,7 @@ import {
     diferenciaMeses,
     listaDeMeses,
 } from "../helpers/meses.helper.js";
+import { ascenderRolService } from "./usuario.services.js";
 import { crearArriendoService, getDisponibilidadArriendosService } from "./arriendo.services.js";
 import {
     ROLES_STAFF,
@@ -188,10 +189,17 @@ export const resolverSolicitudService = async (id_solicitud, { accion, motivo })
 
     await solicitudRepository.update({ id_solicitud: id }, { id_arriendo: arriendo.id_arriendo });
 
+    /* quien arrienda un taller pasa a ser Residente; si falla, la aprobación igual queda hecha */
+    try {
+        await ascenderRolService(solicitud.usuario.id_usuario, "Residente");
+    } catch (error) {
+        console.error("No se pudo asignar el rol Residente:", error.message);
+    }
+
     await crearNotificacionService(solicitud.usuario.id_usuario, {
         tipo: "solicitud_arriendo_aprobada",
         titulo: "¡Aprobamos tu solicitud de arriendo!",
-        mensaje: `Tu arriendo del ${nombreTaller} quedó confirmado desde ${desde}. El equipo de Casa Maestra se pondrá en contacto contigo para coordinar el pago.`,
+        mensaje: `Tu arriendo del ${nombreTaller} quedó confirmado desde ${desde}. Ahora tu cuenta tiene rol Residente y puedes ver tus pagos en la sección Pagos.`,
         enlace: "/pagos",
     });
 
