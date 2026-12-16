@@ -16,6 +16,17 @@ export async function login(req, res) {
   }
 }
 
+export async function sesion(req, res) {
+  try {
+    const { token, usuario } = await authService.renovarSesionService(req.usuario.id_usuario);
+    res.status(200).json({ token, usuario });
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ message: error.message });
+    console.error("Error al renovar la sesión:", error);
+    res.status(500).json({ message: "Error en el servidor" });
+  }
+}
+
 export async function registro(req, res) {
   try {
     const { token, usuario } = await authService.registroService(req.body);
