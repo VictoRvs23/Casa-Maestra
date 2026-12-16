@@ -10,14 +10,24 @@ import {
   updateTaller,
   deleteTaller,
   getImagenUrl,
+  getImagenesTaller,
+  subirImagenTaller,
+  eliminarImagenTaller,
 } from "../services/taller.services.js";
 import { plata } from "../constants/meses.js";
-import { Search, User, Pencil, Trash2, Ruler, CircleCheck, CircleX } from "@sketchicon/lucide";
+import { User, Pencil, Trash2, Ruler, CircleCheck, CircleX } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
 import SwitchModulo from "../components/SwitchModulo.jsx";
+import GaleriaAdmin from "../components/GaleriaAdmin.jsx";
 import useSwitchModulo from "../hooks/useSwitchModulo.js";
 import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
 import "../styles/Taller.css";
+
+const API_GALERIA = {
+  listar: getImagenesTaller,
+  subir: subirImagenTaller,
+  eliminar: eliminarImagenTaller,
+};
 
 const ESTADO_INICIAL_FORM = {
   nombre: "",
@@ -41,10 +51,6 @@ export default function Talleres() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [capacidadFiltro, setCapacidadFiltro] = useState("");
-  const [busquedaInput, setBusquedaInput] = useState("");
-  const [busquedaAplicada, setBusquedaAplicada] = useState("");
-
   const [modalAbierto, setModalAbierto] = useState(false);
   const [editandoId, setEditandoId] = useState(null);
 
@@ -57,8 +63,6 @@ export default function Talleres() {
     try {
       const data = await getTalleres({
         tipo_arriendo: "mensual",
-        capacidad: capacidadFiltro,
-        busqueda: busquedaAplicada,
         limit: 24,
       });
       setTalleres(data.talleres);
@@ -68,15 +72,13 @@ export default function Talleres() {
     } finally {
       setLoading(false);
     }
-  }, [capacidadFiltro, busquedaAplicada]);
+  }, []);
 
   useEffect(() => {
     fetchTalleres();
   }, [fetchTalleres]);
 
   const irADetalle = (taller) => navigate(`/talleres/${taller.id_taller}`);
-
-  const aplicarBusqueda = () => setBusquedaAplicada(busquedaInput);
 
   const abrirCrear = () => {
     setEditandoId(null);
@@ -196,49 +198,18 @@ export default function Talleres() {
           </div>
         )}
 
-        <div className="talleres-filters">
-          <div className="filter-field">
-            <label>Capacidad mínima</label>
-            <select value={capacidadFiltro} onChange={(e) => setCapacidadFiltro(e.target.value)}>
-              <option value="">Cualquiera</option>
-              <option value="2">2 o más personas</option>
-              <option value="6">6 o más personas</option>
-              <option value="10">10 o más personas</option>
-            </select>
-          </div>
-
-          <div className="filter-field">
-            <label>Buscar por nombre</label>
-            <input
-              type="text"
-              placeholder="Ej: Taller 2"
-              value={busquedaInput}
-              onChange={(e) => setBusquedaInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && aplicarBusqueda()}
-            />
-          </div>
-
-          <button className="search-btn" onClick={aplicarBusqueda} aria-label="Buscar">
-            <Icono icon={Search} size={20} />
-          </button>
-
-          {user && (
-            <button className="arriendos-link" onClick={() => navigate("/talleres/arriendos")}>
-              {puedeGestionar ? "Ver arriendos" : "Mis arriendos"}
-            </button>
-          )}
-
-          {puedeGestionar && (
+        {puedeGestionar && (
+          <div className="talleres-filters">
             <button className="create-btn" onClick={abrirCrear}>
               + Crear taller
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         {loading && <p className="estado-msg">Cargando talleres...</p>}
         {!loading && error && <p className="estado-msg estado-error">{error}</p>}
         {!loading && !error && talleres.length === 0 && (
-          <p className="estado-msg">No hay talleres que coincidan con tu búsqueda.</p>
+          <p className="estado-msg">Aún no hay talleres disponibles.</p>
         )}
 
         <div className="talleres-lista">
@@ -359,6 +330,12 @@ export default function Talleres() {
                   </span>
                 </div>
               </div>
+
+              {editandoId ? (
+                <GaleriaAdmin idTaller={editandoId} recortar={recortar} api={API_GALERIA} />
+              ) : (
+                <p className="galeria-nota">Podrás agregar más fotos después de crear el taller.</p>
+              )}
 
               <label className="checkbox-row">
                 <input type="checkbox" name="disponible" checked={form.disponible} onChange={handleFormChange} />
