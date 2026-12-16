@@ -1,6 +1,6 @@
 import { AppDataSource } from "../config/configDb.js";
 import TallerEntity from "../entities/taller.entity.js";
-import TallerImagenEntity from "../entities/taller-imagen.entity.js";
+import TallerImagenEntity from "../entities/tallerImagen.entity.js";
 import fs from "fs";
 import path from "path";
 
