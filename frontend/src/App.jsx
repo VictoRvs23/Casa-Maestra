@@ -14,8 +14,6 @@ import PaginaResidente from "./pages/PaginaResidente.jsx";
 import Taller0 from "./pages/Taller0.jsx";
 import Taller0Agenda from "./pages/Taller0Agenda.jsx";
 import Taller0Horarios from "./pages/Taller0Horarios.jsx";
-import Taller0Reservas from "./pages/Taller0Reservas.jsx";
-import TalleresArriendos from "./pages/TallerArriendos.jsx";
 import TallerDetalle from "./pages/TallerDetalle.jsx";
 import MiAgenda from "./pages/MiAgenda.jsx";
 import OlvideClave from "./pages/OlvideClave.jsx";
@@ -56,14 +54,14 @@ function App() {
 
         {/* Rutas de Talleres */}
         <Route path="/talleres" element={<Taller />} />
-        <Route path="/talleres/arriendos" element={<TalleresArriendos />} />
+        <Route path="/talleres/arriendos" element={<Navigate to="/pagos" replace />} />
         <Route path="/talleres/:id_taller" element={<TallerDetalle />} />
 
         {/* Rutas de Taller 0 */}
         <Route path="/taller0" element={<Taller0 />} />
         <Route path="/taller0/agenda" element={<Taller0Agenda />} />
         <Route path="/taller0/horarios" element={<Taller0Horarios />} />
-        <Route path="/taller0/reservas" element={<Taller0Reservas />} />
+        <Route path="/taller0/reservas" element={<Navigate to="/pagos" replace />} />
 
         {/* Ruta de Soporte */}
         <Route path="/soporte" element={<Soporte />} />
