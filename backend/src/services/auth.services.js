@@ -41,6 +41,31 @@ export const loginService = async ({ email, contraseña }) => {
     };
 };
 
+export const renovarSesionService = async (id_usuario) => {
+    const usuario = await usuarioRepository.findOneBy({ id_usuario: parseInt(id_usuario) });
+    if (!usuario) throw { status: 404, message: "Usuario no encontrado" };
+
+    const token = jwt.sign(
+        { id_usuario: usuario.id_usuario, nombre_usuario: usuario.nombre_usuario, nombre: usuario.nombre,
+            apellido: usuario.apellido, email: usuario.email, telefono: usuario.telefono, rol: usuario.rol },
+        JWT_SECRET,
+        { expiresIn: "1d" }
+    );
+
+    return {
+        token,
+        usuario: {
+            id_usuario: usuario.id_usuario,
+            nombre_usuario: usuario.nombre_usuario,
+            nombre: usuario.nombre,
+            apellido: usuario.apellido,
+            email: usuario.email,
+            telefono: usuario.telefono,
+            rol: usuario.rol
+        }
+    };
+};
+
 export const registroService = async ({ nombre_usuario, nombre, apellido, email, contraseña, telefono }) => {
     const usuarioExistente = await usuarioRepository.findOneBy({ email });
     if (usuarioExistente) {
