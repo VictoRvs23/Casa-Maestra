@@ -1,5 +1,4 @@
 import { AppDataSource } from "../config/configDb.js";
-import { IsNull, Not } from "typeorm";
 import UsuarioEntity from "../entities/usuario.entity.js";
 import ReservaEntity from "../entities/reserva.entity.js";
 import bcrypt from "bcrypt";
@@ -14,10 +13,8 @@ const reservaRepository = AppDataSource.getRepository(ReservaEntity);
 
 const pagosHabilitado = async (usuario) => {
     if (usuario.rol !== "Cliente") return true;
-    const aceptadas = await reservaRepository.count({
-        where: { usuario: { id_usuario: usuario.id_usuario }, politicas_aceptadas_en: Not(IsNull()) },
-    });
-    return aceptadas > 0;
+    const reservas = await reservaRepository.count({ where: { usuario: { id_usuario: usuario.id_usuario } } });
+    return reservas > 0;
 };
 
 export const loginService = async ({ email, contraseña }) => {
