@@ -64,21 +64,60 @@
   opacity: 0.85;
 }
 
+.ag-modal.ancho {
+  max-width: 900px;
+}
+
+.ag-seccion {
+  margin-bottom: 1.6rem;
+}
+
+.ag-seccion:last-child {
+  margin-bottom: 0.4rem;
+}
+
+.ag-seccion h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.9rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px dashed var(--linea, #d9c7ae);
+  font-family: var(--fuente-titulo);
+  font-size: 1.25rem;
+  color: var(--cafe-oscuro, #3b2a1d);
+}
+
+.ag-seccion h3 small {
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--beige-claro, #efe3cf);
+  font-family: var(--fuente-texto);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--cafe, #845736);
+}
+
 .ag-lista {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.7rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.ag-lista li {
+  display: flex;
 }
 
 .ag-opcion {
   width: 100%;
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 0.9rem;
-  align-items: center;
-  padding: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
+  padding: 0.6rem 0.6rem 0.9rem;
   text-align: left;
   font: inherit;
   color: inherit;
@@ -94,8 +133,9 @@
 }
 
 .ag-foto {
-  width: 64px;
-  aspect-ratio: 1 / 1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   background-size: cover;
   background-position: center;
   border: 1.5px solid var(--cafe, #845736);
@@ -109,6 +149,7 @@
   display: grid;
   gap: 0.15rem;
   min-width: 0;
+  padding: 0 0.2rem;
 }
 
 .ag-opcion-texto b {
@@ -118,7 +159,12 @@
 }
 
 .ag-opcion-texto span {
-  font-size: 0.88rem;
+  font-size: 0.92rem;
+}
+
+.ag-detalle {
+  opacity: 0.8;
+  font-size: 0.85rem;
 }
 
 .ag-tipo {
@@ -268,10 +314,21 @@
 @media (max-width: 480px) {
   .ag-overlay { padding: 0.5rem; align-items: flex-end; }
   .ag-modal { padding: 1.4rem 1rem 1.2rem; box-shadow: 4px 4px 0 var(--cafe, #845736); }
-  .ag-opcion { grid-template-columns: 52px 1fr; gap: 0.7rem; }
-  .ag-foto { width: 52px; }
+  .ag-lista { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
   .ag-resumen { flex-wrap: wrap; }
   .ag-dia { flex-basis: 58px; }
   .ag-acciones { flex-direction: column-reverse; }
   .ag-acciones > * { width: 100%; }
+}
+
+@media (max-width: 720px) {
+  .ag-lista {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 340px) {
+  .ag-lista {
+    grid-template-columns: 1fr;
+  }
 }
