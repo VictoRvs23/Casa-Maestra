@@ -19,6 +19,7 @@
   padding: 1.8rem 1.6rem 1.5rem;
   background: var(--papel-claro, #fffdf8);
   border: 2px solid var(--cafe, #845736);
+  border-radius: 14px 16px 13px 15px / 15px 13px 16px 14px;
   box-shadow: 7px 7px 0 var(--cafe, #845736);
   color: var(--cafe-oscuro, #3b2a1d);
   font-family: var(--fuente-texto);
@@ -32,6 +33,7 @@
 }
 
 .ag-cerrar {
+  border-radius: 50%;
   position: absolute;
   top: 0.7rem;
   right: 0.8rem;
@@ -64,8 +66,9 @@
   opacity: 0.85;
 }
 
+/* 5 tarjetas por fila en pantallas grandes */
 .ag-modal.ancho {
-  max-width: 900px;
+  max-width: 1180px;
 }
 
 .ag-seccion {
@@ -103,8 +106,8 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.9rem;
 }
 
 .ag-lista li {
@@ -123,6 +126,7 @@
   color: inherit;
   background: var(--papel, #f7f1e6);
   border: 1.5px solid var(--cafe, #845736);
+  border-radius: 14px 12px 15px 13px / 13px 15px 12px 14px;
   cursor: pointer;
 }
 
@@ -139,6 +143,7 @@
   background-size: cover;
   background-position: center;
   border: 1.5px solid var(--cafe, #845736);
+  border-radius: 10px 9px 11px 10px;
 }
 
 .ag-foto.sin-foto {
@@ -159,7 +164,7 @@
 }
 
 .ag-opcion-texto span {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
 }
 
 .ag-detalle {
@@ -184,6 +189,7 @@
   margin-bottom: 0.4rem;
   background: var(--papel, #f7f1e6);
   border: 1.5px solid var(--cafe, #845736);
+  border-radius: 14px 12px 15px 13px / 13px 15px 12px 14px;
 }
 
 .ag-resumen div {
@@ -230,6 +236,7 @@
   color: inherit;
   background: var(--papel, #f7f1e6);
   border: 1.5px solid var(--cafe, #845736);
+  border-radius: 14px 12px 15px 13px / 13px 15px 12px 14px;
   cursor: pointer;
   text-transform: capitalize;
 }
@@ -256,6 +263,7 @@
   color: inherit;
   background: var(--papel, #f7f1e6);
   border: 1.5px solid var(--cafe, #845736);
+  border-radius: 14px 12px 15px 13px / 13px 15px 12px 14px;
   cursor: pointer;
 }
 
@@ -279,6 +287,7 @@
   color: inherit;
   background: #fff;
   border: 1.5px solid var(--cafe, #845736);
+  border-radius: 14px 12px 15px 13px / 13px 15px 12px 14px;
   resize: vertical;
 }
 
@@ -321,7 +330,19 @@
   .ag-acciones > * { width: 100%; }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1100px) {
+  .ag-lista {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .ag-lista {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
   .ag-lista {
     grid-template-columns: repeat(2, 1fr);
   }
