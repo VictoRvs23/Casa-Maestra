@@ -71,6 +71,28 @@ export default function AgendarModal({ slug, onCerrar, onAgendado }) {
         setNota("");
     };
 
+    const servicios = useMemo(() => (oferta?.servicios || []).filter((s) => s.tipo === "servicio"), [oferta]);
+    const productos = useMemo(() => (oferta?.servicios || []).filter((s) => s.tipo !== "servicio"), [oferta]);
+
+    const tarjeta = (s) => (
+        <li key={s.id_servicio}>
+            <button type="button" className="ag-opcion" onClick={() => elegir(s)}>
+                <span
+                    className={`ag-foto ${s.imagen ? "" : "sin-foto"}`}
+                    style={s.imagen ? { backgroundImage: `url(${getImagenUrl(s.imagen)})` } : undefined}
+                />
+                <span className="ag-opcion-texto">
+                    <small className={`ag-tipo ${s.tipo}`}>{s.tipo === "servicio" ? "Servicio" : "Producto"}</small>
+                    <b>{s.nombre}</b>
+                    <span>{plata(s.precio)}</span>
+                    <span className="ag-detalle">
+                        {s.tipo === "servicio" ? textoDuracion(s.duracion_min) : "Entrega a coordinar"}
+                    </span>
+                </span>
+            </button>
+        </li>
+    );
+
     const horasDelDia = useMemo(() => dias.find((d) => d.fecha === fecha)?.horas || [], [dias, fecha]);
     const esServicio = elegido?.tipo === "servicio";
     const puedeEnviar = elegido && (!esServicio || (fecha && hora));
@@ -105,7 +127,7 @@ export default function AgendarModal({ slug, onCerrar, onAgendado }) {
 
     return (
         <div className="ag-overlay" onClick={(e) => e.target === e.currentTarget && onCerrar()}>
-        <div className="ag-modal" role="dialog" aria-modal="true" aria-label="Agendar">
+        <div className={`ag-modal ${!elegido && !listo ? "ancho" : ""}`} role="dialog" aria-modal="true" aria-label="Agendar">
             <button type="button" className="ag-cerrar" onClick={onCerrar} aria-label="Cerrar">
             ×
             </button>
@@ -145,26 +167,24 @@ export default function AgendarModal({ slug, onCerrar, onAgendado }) {
                         {oferta.residente.nombre} aún no abre su agenda. Vuelve pronto o síguelo para enterarte.
                     </p>
                     ) : (
-                    <ul className="ag-lista">
-                        {oferta.servicios.map((s) => (
-                        <li key={s.id_servicio}>
-                            <button type="button" className="ag-opcion" onClick={() => elegir(s)}>
-                            <span
-                                className={`ag-foto ${s.imagen ? "" : "sin-foto"}`}
-                                style={s.imagen ? { backgroundImage: `url(${getImagenUrl(s.imagen)})` } : undefined}
-                            />
-                            <span className="ag-opcion-texto">
-                                <small className={`ag-tipo ${s.tipo}`}>{s.tipo === "servicio" ? "Servicio" : "Producto"}</small>
-                                <b>{s.nombre}</b>
-                                <span>
-                                {plata(s.precio)} ·{" "}
-                                {s.tipo === "servicio" ? textoDuracion(s.duracion_min) : "entrega a coordinar"}
-                                </span>
-                            </span>
-                            </button>
-                        </li>
-                        ))}
-                    </ul>
+                    <>
+                        {servicios.length > 0 && (
+                        <section className="ag-seccion">
+                            <h3>
+                                Servicios <small>{servicios.length}</small>
+                            </h3>
+                            <ul className="ag-lista">{servicios.map(tarjeta)}</ul>
+                        </section>
+                        )}
+                        {productos.length > 0 && (
+                        <section className="ag-seccion">
+                            <h3>
+                                Productos <small>{productos.length}</small>
+                            </h3>
+                            <ul className="ag-lista">{productos.map(tarjeta)}</ul>
+                        </section>
+                        )}
+                    </>
                     )}
                 </>
                 )}
