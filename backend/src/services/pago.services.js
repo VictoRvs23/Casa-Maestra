@@ -623,6 +623,7 @@ export const getPagosAdminService = async ({ tipo = TIPO_MENSUAL, mes, estado = 
     if (estado === "vencido") qb.andWhere(vencido, { hoy: fecha, ahora });
     else if (estado === "pendiente") qb.andWhere(`p.estado = 'pendiente' AND NOT ${vencido}`, { hoy: fecha, ahora });
     else if (estado) qb.andWhere("p.estado = :estado", { estado });
+    else qb.andWhere("p.estado <> 'cancelado'");
     if (q) {
         qb.andWhere(
             "(u.nombre ILIKE :q OR u.apellido ILIKE :q OR CONCAT(u.nombre, ' ', u.apellido) ILIKE :q OR p.concepto ILIKE :q)",
