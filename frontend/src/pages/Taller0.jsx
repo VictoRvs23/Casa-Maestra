@@ -5,8 +5,17 @@ import Footer from "../components/Footer.jsx";
 import Icono from "../components/Icono.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
+import CarruselImagenes from "../components/CarruselImagenes.jsx";
+import GaleriaAdmin from "../components/GaleriaAdmin.jsx";
 import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
-import { getTaller0, editarTaller0, getImagenUrl } from "../services/taller0.services.js";
+import {
+  getTaller0,
+  editarTaller0,
+  getImagenUrl,
+  getImagenesTaller,
+  subirImagenTaller,
+  eliminarImagenTaller,
+} from "../services/taller0.services.js";
 import { User, Pencil, Ruler, CircleCheck, CircleX } from "@sketchicon/lucide";
 
 import "../styles/Taller.css";
@@ -14,6 +23,12 @@ import "../styles/Taller0.css";
 import "../styles/TallerDetalle.css";
 
 const GESTORES = ["Admin", "Fundador/a"];
+
+const API_GALERIA = {
+  listar: getImagenesTaller,
+  subir: subirImagenTaller,
+  eliminar: eliminarImagenTaller,
+};
 
 const numero = (v) => Number(v).toLocaleString("es-CL", { maximumFractionDigits: 2 });
 
@@ -24,6 +39,7 @@ export default function Taller0() {
   const navigate = useNavigate();
 
   const [taller, setTaller] = useState(null);
+  const [fotos, setFotos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -35,7 +51,13 @@ export default function Taller0() {
 
   useEffect(() => {
     getTaller0()
-      .then(setTaller)
+      .then((t) => {
+        setTaller(t);
+        setFotos(t.imagen ? [{ ruta: t.imagen }] : []);
+        getImagenesTaller(t.id_taller)
+          .then((datos) => setFotos(datos.imagenes))
+          .catch((err) => console.error(err));
+      })
       .catch((err) => {
         console.error(err);
         setError(err.response?.data?.message || "No se pudo cargar el Taller 0.");
@@ -71,6 +93,9 @@ export default function Taller0() {
     try {
       const { taller: actualizado } = await editarTaller0(taller.id_taller, fd);
       setTaller(actualizado);
+      getImagenesTaller(actualizado.id_taller)
+        .then((datos) => setFotos(datos.imagenes))
+        .catch((err) => console.error(err));
       setForm(null);
       alerta("El Taller 0 se actualizó correctamente.", { tipo: "exito" });
     } catch (err) {
@@ -112,14 +137,11 @@ export default function Taller0() {
 
         {!loading && taller && (
           <article className="taller-card detalle-card">
-            <div
-              className="taller-img detalle-img"
-              style={taller.imagen ? { backgroundImage: `url(${getImagenUrl(taller.imagen)})` } : undefined}
-            >
+            <CarruselImagenes imagenes={fotos.map((f) => getImagenUrl(f.ruta))} alt="Taller 0">
               <span className={`estado-icono ${taller.disponible ? "libre" : "ocupado"}`}>
                 {taller.disponible ? <Icono icon={CircleCheck} size={22} /> : <Icono icon={CircleX} size={22} />}
               </span>
-            </div>
+            </CarruselImagenes>
 
             <div className="taller-info detalle-info">
               <h1 className="detalle-titulo">Taller 0</h1>
@@ -153,21 +175,14 @@ export default function Taller0() {
                   : "No acepta reservas por ahora."}
               </p>
 
-              <div className="admin-actions">
-                {user && (
-                  <button onClick={() => navigate("/taller0/reservas")}>
-                    {esGestor ? "Ver reservas" : "Mis reservas"}
+              {esGestor && (
+                <div className="admin-actions">
+                  <button onClick={abrirEdicion}>
+                    <Icono icon={Pencil} size={18} /> Editar
                   </button>
-                )}
-                {esGestor && (
-                  <>
-                    <button onClick={abrirEdicion}>
-                      <Icono icon={Pencil} size={18} /> Editar
-                    </button>
-                    <button onClick={() => navigate("/taller0/horarios")}>Gestionar horarios</button>
-                  </>
-                )}
-              </div>
+                  <button onClick={() => navigate("/taller0/horarios")}>Gestionar horarios</button>
+                </div>
+              )}
             </div>
           </article>
         )}
@@ -222,6 +237,8 @@ export default function Taller0() {
                   <span className="file-upload-name">{imagen ? imagen.name : "Ningún archivo seleccionado"}</span>
                 </div>
               </div>
+
+              <GaleriaAdmin idTaller={taller.id_taller} recortar={recortar} api={API_GALERIA} onCambio={setFotos} />
 
               <label className="checkbox-row">
                 <input

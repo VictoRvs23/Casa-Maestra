@@ -26,7 +26,13 @@ const ReservaItem = Joi.object({
         }),
 }).unknown(false);
 
-export const CrearReservaValidation = ReservaItem;
+const AceptaPoliticas = Joi.boolean().valid(true).required().messages({
+    "any.only": "Debes aceptar las políticas de contratación para reservar.",
+    "any.required": "Debes aceptar las políticas de contratación para reservar.",
+    "boolean.base": "Debes aceptar las políticas de contratación para reservar.",
+});
+
+export const CrearReservaValidation = ReservaItem.keys({ acepta_politicas: AceptaPoliticas });
 
 export const CrearReservasValidation = Joi.object({
     reservas: Joi.array()
@@ -39,6 +45,7 @@ export const CrearReservasValidation = Joi.object({
             "array.max": "Puedes reservar hasta 8 horas por confirmación.",
             "any.required": "Debes indicar las reservas.",
         }),
+    acepta_politicas: AceptaPoliticas,
 }).unknown(false);
 
 export const DisponibilidadQueryValidation = Joi.object({

@@ -1,4 +1,5 @@
 import { AppDataSource } from "../config/configDb.js";
+import { In } from "typeorm";
 import ReservaEntity from "../entities/reserva.entity.js";
 import AgendaEntity from "../entities/agenda.entity.js";
 import TallerEntity from "../entities/taller.entity.js";
@@ -12,18 +13,32 @@ import {
     fechasDelMes,
     normalizarHora,
     validarRango,
+    DIAS_HABILES_PARA_CANCELAR,
+    diasHabilesDeAnticipacion,
 } from "../helpers/horarios.helper.js";
 import {
     detalleReserva,
-    notificarReservaConfirmada,
     notificarReservaCancelada,
     notificarStaffReservaNueva,
     notificarStaffReservaCancelada,
 } from "./notificacion.eventos.js";
+import { crearNotificacionService } from "./notificacion.services.js";
+import { cancelarPagosDeReservaService, crearPagosDeReservaService, vencerReservasTaller0Service } from "./pago.services.js";
 
 const reservaRepository = AppDataSource.getRepository(ReservaEntity);
 const agendaRepository = AppDataSource.getRepository(AgendaEntity);
 const tallerRepository = AppDataSource.getRepository(TallerEntity);
+
+export const VERSION_POLITICAS = "2026-S2";
+const ESTADOS_QUE_OCUPAN = ["confirmada", "pendiente_pago"];
+
+const liberarVencidas = async () => {
+    try {
+        await vencerReservasTaller0Service();
+    } catch (error) {
+        console.error("No se pudieron liberar las reservas vencidas:", error.message);
+    }
+};
 
 const simplificar = (reservas) =>
     reservas.map((r) => ({ hora_inicio: normalizarHora(r.hora_inicio), hora_fin: normalizarHora(r.hora_fin) }));
@@ -42,6 +57,7 @@ export const getTaller0Service = async () => {
 };
 
 export const getDisponibilidadService = async (mes) => {
+    await liberarVencidas();
     const taller = await getTaller0Service();
     const fechas = fechasDelMes(mes);
 
@@ -54,7 +70,7 @@ export const getDisponibilidadService = async (mes) => {
     const reservas = await reservaRepository
         .createQueryBuilder("r")
         .where("r.id_taller = :id", { id: taller.id_taller })
-        .andWhere("r.estado = :estado", { estado: "confirmada" })
+        .andWhere("r.estado IN (:...estados)", { estados: ESTADOS_QUE_OCUPAN })
         .andWhere("r.fecha BETWEEN :desde AND :hasta", { desde: fechas[0], hasta: fechas[fechas.length - 1] })
         .getMany();
 
@@ -85,6 +101,8 @@ export const crearReservasService = async (id_usuario, items) => {
         if (!esFechaValida(it.fecha)) throw { status: 400, message: "La fecha no es válida." };
     }
 
+    await liberarVencidas();
+
     const totalHoras = items.reduce((suma, it) => suma + (aMinutos(it.hora_fin) - aMinutos(it.hora_inicio)) / 60, 0);
     if (totalHoras > MAX_HORAS_POR_CONFIRMACION) {
         throw {
@@ -111,7 +129,7 @@ export const crearReservasService = async (id_usuario, items) => {
                 );
                 reservasPorFecha[fecha] = simplificar(
                     await repo.find({
-                        where: { taller: { id_taller: taller.id_taller }, fecha, estado: "confirmada" },
+                        where: { taller: { id_taller: taller.id_taller }, fecha, estado: In(ESTADOS_QUE_OCUPAN) },
                     })
                 );
             }
@@ -133,7 +151,9 @@ export const crearReservasService = async (id_usuario, items) => {
                     fecha,
                     hora_inicio,
                     hora_fin,
-                    estado: "confirmada",
+                    estado: "pendiente_pago",
+                    politicas_version: VERSION_POLITICAS,
+                    politicas_aceptadas_en: new Date(),
                     taller: { id_taller: taller.id_taller },
                     usuario: { id_usuario: parseInt(id_usuario) },
                 })
@@ -142,12 +162,23 @@ export const crearReservasService = async (id_usuario, items) => {
             reservasPorFecha[fecha].push({ hora_inicio, hora_fin });
 
             const horas = (aMinutos(hora_fin) - aMinutos(hora_inicio)) / 60;
-            resultado.push({ ...guardada, horas, total: horas * taller.precio });
+            const cobro = await crearPagosDeReservaService(manager, guardada, id_usuario, taller);
+            resultado.push({
+                ...guardada,
+                horas,
+                total: horas * taller.precio,
+                pago: { id_pago: cobro.pago.id_pago, tipo: cobro.pago.tipo, monto: cobro.pago.monto, limite: cobro.pago.limite },
+            });
         }
         return resultado;
     });
 
-    await notificarReservaConfirmada(id_usuario, guardadas.map((r) => detalleReserva(r)).join("; "));
+    await crearNotificacionService(id_usuario, {
+        tipo: "pago_habilitado",
+        titulo: "Paga para confirmar tu reserva",
+        mensaje: `Apartamos tus horas por 1 hora: ${guardadas.map((r) => detalleReserva(r)).join("; ")}. Paga el total y sube el comprobante en Pagos para confirmarlas; si no, se liberan.`,
+        enlace: "/pagos",
+    });
     for (const r of guardadas) await notificarStaffReservaNueva(id_usuario, r);
 
     return guardadas;
@@ -171,8 +202,19 @@ export const cancelarReservaService = async (id_reserva, id_usuario, rolUsuario)
         throw { status: 403, message: "No puedes cancelar una reserva que no es tuya." };
     }
 
+    if (!esGestor && reserva.estado === "confirmada") {
+        const anticipacion = diasHabilesDeAnticipacion(ahoraEnChile().fecha, String(reserva.fecha).slice(0, 10));
+        if (anticipacion < DIAS_HABILES_PARA_CANCELAR) {
+            throw {
+                status: 409,
+                message: `Según las políticas, las cancelaciones se piden con al menos ${DIAS_HABILES_PARA_CANCELAR} días hábiles de anticipación. Escríbenos por Soporte.`,
+            };
+        }
+    }
+
     const yaCancelada = reserva.estado === "cancelada";
     await reservaRepository.update(id_reserva, { estado: "cancelada" });
+    await cancelarPagosDeReservaService(reserva.id_reserva);
 
     if (!yaCancelada) {
         const detalle = detalleReserva(reserva);
@@ -196,7 +238,7 @@ const aplicarPeriodo = (qb, periodo, hoy, hora) => {
     const futura = "(r.fecha > :hoy OR (r.fecha = :hoy AND r.hora_fin > :hora))";
     switch (periodo) {
         case "proximas":
-            return qb.andWhere("r.estado = 'confirmada'").andWhere(futura, { hoy, hora });
+            return qb.andWhere("r.estado IN ('confirmada', 'pendiente_pago')").andWhere(futura, { hoy, hora });
         case "pasadas":
             return qb.andWhere("r.estado = 'confirmada'").andWhere("NOT " + futura, { hoy, hora });
         case "canceladas":

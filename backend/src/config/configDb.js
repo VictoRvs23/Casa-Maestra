@@ -17,6 +17,10 @@ import SwitchModuloEntity from "../entities/switchModulo.entity.js";
 import HorarioResidenteEntity from "../entities/horarioResidente.entity.js";
 import ServicioResidenteEntity from "../entities/servicioResidente.entity.js";
 import CitaResidenteEntity from "../entities/citaResidente.entity.js";
+import AsignacionTallerEntity from "../entities/asignacionTaller.entity.js";
+import TallerImagenEntity from "../entities/tallerImagen.entity.js";
+import PagoEntity from "../entities/pago.entity.js";
+import SolicitudArriendoEntity from "../entities/solicitudArriendo.entity.js";
 import { createUsuarios, createTalleres} from "./InitDb.js";
 import { createTaller0 } from "./InitTaller0.js";
 
@@ -44,11 +48,15 @@ export const AppDataSource = new DataSource({
     SwitchModuloEntity,
     HorarioResidenteEntity,
     ServicioResidenteEntity,
-    CitaResidenteEntity
+    CitaResidenteEntity,
+    AsignacionTallerEntity,
+    PagoEntity,
+    TallerImagenEntity,
+    SolicitudArriendoEntity
   ],
   synchronize: true,
   logging: false,
-  dropSchema: true,
+  dropSchema: false,
 });
 
 export async function connectDB() {

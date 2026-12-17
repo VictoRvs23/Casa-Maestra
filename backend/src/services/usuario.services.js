@@ -1,7 +1,7 @@
 import { AppDataSource } from "../config/configDb.js";
 import UsuarioEntity from "../entities/usuario.entity.js";
 import bcrypt from "bcrypt";
-import { ILike } from "typeorm";
+import { ILike, In } from "typeorm";
 import { sincronizarTarjetaConRol, ocultarTarjetaDeUsuario } from "./tarjeta.services.js";
 import { notificarCambioContrasena, notificarCambioCorreo, notificarCambioRol } from "./notificacion.eventos.js";
 
@@ -26,6 +26,26 @@ export const getUsuarioService = async (id_usuario) => {
 
     if (!usuario) throw { status: 404, message: "Usuario no encontrado" };
     return usuario;
+};
+
+const ROLES_GESTION = ["Admin", "Fundador/a"];
+
+export const validarCambioRolService = async (id_objetivo, rolNuevo, id_solicitante) => {
+    const objetivo = await usuarioRepository.findOneBy({ id_usuario: parseInt(id_objetivo) });
+    if (!objetivo) throw { status: 404, message: "Usuario no encontrado" };
+
+    if (objetivo.rol === rolNuevo) return;
+
+    if (String(objetivo.id_usuario) === String(id_solicitante)) {
+        throw { status: 403, message: "No puedes cambiar tu propio rol." };
+    }
+
+    if (ROLES_GESTION.includes(objetivo.rol) && !ROLES_GESTION.includes(rolNuevo)) {
+        const gestores = await usuarioRepository.count({ where: { rol: In(ROLES_GESTION) } });
+        if (gestores <= 1) {
+            throw { status: 409, message: "Debe quedar al menos un Admin o Fundador/a en el sistema." };
+        }
+    }
 };
 
 export const getUsuariosService = async (query) => {
@@ -91,6 +111,24 @@ export const createUsuarioService = async ({ nombre_usuario, nombre, apellido, e
 
     const { contraseña: _omitida, ...usuarioPublico } = guardado;
     return usuarioPublico;
+};
+
+const ROLES_QUE_PUEDEN_ASCENDER = {
+    Residente: ["Cliente", "Tallerista"],
+    Tallerista: ["Cliente"],
+};
+
+export const ascenderRolService = async (id_usuario, rolNuevo) => {
+    const usuario = await usuarioRepository.findOneBy({ id_usuario: parseInt(id_usuario) });
+    if (!usuario || !ROLES_QUE_PUEDEN_ASCENDER[rolNuevo]?.includes(usuario.rol)) return false;
+
+    const rolAnterior = usuario.rol;
+    await usuarioRepository.update(usuario.id_usuario, { rol: rolNuevo });
+    const actualizado = await usuarioRepository.findOneBy({ id_usuario: usuario.id_usuario });
+
+    await notificarCambioRol(actualizado.id_usuario, actualizado.rol);
+    await sincronizarTarjetaConRol(actualizado, rolAnterior);
+    return true;
 };
 
 export const updateUsuarioService = async (id_usuario, data) => {

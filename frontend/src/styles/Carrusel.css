@@ -1,0 +1,213 @@
+.carrusel {
+  min-width: 0;
+}
+
+.carrusel:focus-visible {
+  outline: 3px solid var(--cafe);
+  outline-offset: 4px;
+}
+
+.carrusel-marco {
+  overflow: hidden;
+}
+
+.carrusel-pista {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  transition: transform 0.35s ease;
+}
+
+.carrusel-lamina {
+  flex: 0 0 100%;
+  background-size: cover;
+  background-position: center;
+}
+
+.carrusel-marco > .estado-icono {
+  position: relative;
+  z-index: 2;
+}
+
+.carrusel-flecha {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 2px solid var(--cafe);
+  border-radius: 50%;
+  background: var(--papel-claro);
+  color: var(--cafe);
+  box-shadow: 2px 2px 0 var(--cafe);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.carrusel-flecha:hover {
+  background: var(--cafe);
+  color: #ffffff;
+}
+
+.carrusel-flecha:focus-visible {
+  outline: 3px solid var(--negro);
+  outline-offset: 2px;
+}
+
+.carrusel-anterior {
+  left: 0.8rem;
+}
+
+.carrusel-siguiente {
+  right: 0.8rem;
+}
+
+.carrusel-contador {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  z-index: 2;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background-color: rgba(60, 44, 30, 0.78);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.carrusel-miniaturas {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0 0 4px;
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+}
+
+.carrusel-miniaturas button {
+  width: 72px;
+  height: 54px;
+  padding: 0;
+  border: 2px solid var(--linea);
+  border-radius: 4px;
+  background-color: var(--beige-claro);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.carrusel-miniaturas button:hover {
+  opacity: 1;
+}
+
+.carrusel-miniaturas button.activa {
+  border-color: var(--cafe);
+  box-shadow: 2px 2px 0 var(--cafe);
+  opacity: 1;
+}
+
+.carrusel-miniaturas button:focus-visible {
+  outline: 3px solid var(--cafe);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .carrusel-flecha {
+    width: 36px;
+    height: 36px;
+  }
+
+  .carrusel-miniaturas button {
+    width: 60px;
+    height: 45px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carrusel-pista {
+    transition: none;
+  }
+}
+
+/* galería en el formulario de administración */
+
+.galeria-admin-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.galeria-admin-foto {
+  position: relative;
+}
+
+.galeria-admin-img {
+  width: 84px;
+  height: 63px;
+  border: 2px solid var(--linea);
+  border-radius: 4px;
+  background-color: var(--beige-claro);
+  background-size: cover;
+  background-position: center;
+}
+
+.galeria-admin-quitar {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid var(--error-fg);
+  border-radius: 50%;
+  background: var(--error-bg);
+  color: var(--error-fg);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.galeria-admin-quitar:hover:not(:disabled) {
+  background-color: #efc9c5;
+}
+
+.galeria-admin-mas {
+  width: 84px;
+  height: 63px;
+  border: 2px dashed var(--cafe);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--cafe);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.galeria-admin-mas:hover:not(:disabled) {
+  background-color: var(--beige-claro);
+}
+
+.galeria-admin button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.galeria-admin-nota {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+}
+
+.galeria-nota {
+  margin: 0 0 1.2rem;
+  font-size: 0.8rem;
+}

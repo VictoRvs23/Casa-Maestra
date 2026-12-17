@@ -56,3 +56,8 @@ export const deleteUsuario = async (id_usuario) => {
   const { data } = await api.delete(`/usuarios/${id_usuario}`);
   return data;
 };
+
+export const solicitarRestablecerClave = async (email) => {
+  const { data } = await api.post("/auth/olvide-clave", { email });
+  return data;
+};

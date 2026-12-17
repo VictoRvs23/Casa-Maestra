@@ -21,7 +21,7 @@ export async function createTaller0() {
             capacidad: 5,
             ancho_metros: 4,
             largo_metros: 6,
-            precio: 10000,
+            precio: 15000,
             disponible: true,
         })
     );

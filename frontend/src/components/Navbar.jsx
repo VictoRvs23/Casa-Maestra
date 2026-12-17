@@ -70,6 +70,9 @@ const Navbar = () => {
                     {user?.rol === "Residente" && (
                         <li><NavLink to="/mi-agenda" className={({ isActive }) => (isActive ? "activo" : "")}>Mi agenda</NavLink></li>
                     )}
+                    {user?.rol === "Admin" || user?.rol === "Fundador/a" || user?.rol === "Residente" || user?.rol === "Tallerista" || user?.pagos_habilitado ? (
+                        <li><NavLink to="/pagos" className={({ isActive }) => (isActive ? "activo" : "")}>Pagos</NavLink></li>
+                    ) : null}
                     {(user?.rol === "Admin" || user?.rol === "Fundador/a") && (
                         <li><NavLink to="/usuarios" className={({ isActive }) => (isActive ? "activo" : "")}>Usuarios</NavLink></li>
                     )}

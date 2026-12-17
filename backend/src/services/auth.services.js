@@ -1,5 +1,6 @@
 import { AppDataSource } from "../config/configDb.js";
 import UsuarioEntity from "../entities/usuario.entity.js";
+import ReservaEntity from "../entities/reserva.entity.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
@@ -8,6 +9,13 @@ import { notificarBienvenida, notificarCambioContrasena } from "./notificacion.e
 import { enviarCorreo, plantillaRecuperacion } from "./correo.services.js";
 
 const usuarioRepository = AppDataSource.getRepository(UsuarioEntity);
+const reservaRepository = AppDataSource.getRepository(ReservaEntity);
+
+const pagosHabilitado = async (usuario) => {
+    if (usuario.rol !== "Cliente") return true;
+    const reservas = await reservaRepository.count({ where: { usuario: { id_usuario: usuario.id_usuario } } });
+    return reservas > 0;
+};
 
 export const loginService = async ({ email, contraseña }) => {
     const usuario = await usuarioRepository.findOneBy({ email });
@@ -36,8 +44,35 @@ export const loginService = async ({ email, contraseña }) => {
             apellido: usuario.apellido,
             email: usuario.email,
             telefono: usuario.telefono,
-            rol: usuario.rol
+            rol: usuario.rol,
+            pagos_habilitado: await pagosHabilitado(usuario)
         } 
+    };
+};
+
+export const renovarSesionService = async (id_usuario) => {
+    const usuario = await usuarioRepository.findOneBy({ id_usuario: parseInt(id_usuario) });
+    if (!usuario) throw { status: 404, message: "Usuario no encontrado" };
+
+    const token = jwt.sign(
+        { id_usuario: usuario.id_usuario, nombre_usuario: usuario.nombre_usuario, nombre: usuario.nombre,
+            apellido: usuario.apellido, email: usuario.email, telefono: usuario.telefono, rol: usuario.rol },
+        JWT_SECRET,
+        { expiresIn: "1d" }
+    );
+
+    return {
+        token,
+        usuario: {
+            id_usuario: usuario.id_usuario,
+            nombre_usuario: usuario.nombre_usuario,
+            nombre: usuario.nombre,
+            apellido: usuario.apellido,
+            email: usuario.email,
+            telefono: usuario.telefono,
+            rol: usuario.rol,
+            pagos_habilitado: await pagosHabilitado(usuario)
+        }
     };
 };
 

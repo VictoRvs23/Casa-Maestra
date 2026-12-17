@@ -62,3 +62,22 @@ export const hoyEnChile = () =>
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
+
+export const getImagenesTaller = async (id_taller) => {
+  const { data } = await api.get(`/talleres/${id_taller}/imagenes`);
+  return data;
+};
+
+export const subirImagenTaller = async (id_taller, archivo) => {
+  const formData = new FormData();
+  formData.append("imagen", archivo);
+  const { data } = await api.post(`/talleres/${id_taller}/imagenes`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return data;
+};
+
+export const eliminarImagenTaller = async (id_taller, id_imagen) => {
+  const { data } = await api.delete(`/talleres/${id_taller}/imagenes/${id_imagen}`);
+  return data;
+};

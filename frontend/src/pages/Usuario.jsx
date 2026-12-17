@@ -2,10 +2,12 @@ import React, { useEffect, useState, useCallback } from "react";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import { useAlerta } from "../context/AlertaContext.jsx";
-import { getUsuarios, updateUsuario, deleteUsuario, createUsuario } from "../services/usuario.services.js";
+import { getUsuarios, updateUsuario, deleteUsuario, createUsuario, solicitarRestablecerClave } from "../services/usuario.services.js";
 import { Funnel, Pencil, Trash2 } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
 import CampoContrasena from "../components/CampoContrasena.jsx";
+import RolCombobox from "../components/RolCombobox.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 
 import "../styles/Usuario.css";
 
@@ -31,6 +33,7 @@ const ROL_DISPLAY = {
 
 export default function Usuario() {
   const { alerta, confirmar } = useAlerta();
+  const { user } = useAuth();
   const [usuarios, setUsuarios] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -46,6 +49,8 @@ export default function Usuario() {
   const [editando, setEditando] = useState(null);
   const [nuevo, setNuevo] = useState(null);
   const [creando, setCreando] = useState(false);
+  const [guardandoRol, setGuardandoRol] = useState(false);
+  const [enviandoClave, setEnviandoClave] = useState(false);
 
   const fetchUsuarios = useCallback(async () => {
     setLoading(true);
@@ -102,21 +107,50 @@ const usuariosOrdenados = Array.isArray(usuarios)
     }
   };
 
+  const abrirEdicion = (u) => setEditando({ ...u, rolOriginal: u.rol });
+
   const handleSaveEdit = async (e) => {
     e.preventDefault();
+    if (editando.rol === editando.rolOriginal) return;
+
+    const sube = ["Admin", "Fundador/a"].includes(editando.rol) && !["Admin", "Fundador/a"].includes(editando.rolOriginal);
+    if (sube) {
+      const ok = await confirmar(
+        `¿Dar el rol ${editando.rol} a ${editando.nombre} ${editando.apellido || ""}? Podrá gestionar usuarios y contenido del sitio.`,
+        { textoConfirmar: "Cambiar rol" }
+      );
+      if (!ok) return;
+    }
+
+    setGuardandoRol(true);
     try {
-      await updateUsuario(editando.id_usuario, {
-        nombre: editando.nombre,
-        apellido: editando.apellido,
-        telefono: editando.telefono,
-        rol: editando.rol,
-      });
+      await updateUsuario(editando.id_usuario, { rol: editando.rol });
       setEditando(null);
       fetchUsuarios();
-      alerta("El usuario se actualizó correctamente.", { tipo: "exito" });
+      alerta("El rol se actualizó correctamente.", { tipo: "exito" });
     } catch (err) {
       console.error(err);
-      alerta("No se pudo guardar el cambio.", { tipo: "error" });
+      alerta(err.response?.data?.message || "No se pudo guardar el cambio.", { tipo: "error" });
+    } finally {
+      setGuardandoRol(false);
+    }
+  };
+
+  const handleRestablecerClave = async () => {
+    const ok = await confirmar(
+      `Se enviará un correo a ${editando.email} con un enlace para crear una nueva contraseña.`,
+      { textoConfirmar: "Enviar enlace" }
+    );
+    if (!ok) return;
+    setEnviandoClave(true);
+    try {
+      await solicitarRestablecerClave(editando.email);
+      alerta("Enviamos el enlace para restablecer la contraseña.", { tipo: "exito" });
+    } catch (err) {
+      console.error(err);
+      alerta(err.response?.data?.message || "No se pudo enviar el enlace.", { tipo: "error" });
+    } finally {
+      setEnviandoClave(false);
     }
   };
 
@@ -216,7 +250,7 @@ const usuariosOrdenados = Array.isArray(usuarios)
                       </td>
                       <td>
                         <div className="acciones-cell">
-                          <button className="icon-btn" onClick={() => setEditando(u)} aria-label="Editar">
+                          <button className="icon-btn" onClick={() => abrirEdicion(u)} aria-label="Editar">
                             <Icono icon={Pencil} size={18} />
                           </button>
                           <button
@@ -268,47 +302,55 @@ const usuariosOrdenados = Array.isArray(usuarios)
         <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && setEditando(null)}>
           <div className="modal-box">
             <h2>Editar usuario</h2>
+
+            <div className="usuario-resumen">
+              <strong>{editando.nombre} {editando.apellido}</strong>
+              <span>@{editando.nombre_usuario}</span>
+              <span>{editando.email}</span>
+            </div>
+
             <form onSubmit={handleSaveEdit}>
               <div className="modal-field">
-                <label>Nombre</label>
-                <input
-                  value={editando.nombre}
-                  onChange={(e) => setEditando({ ...editando, nombre: e.target.value })}
-                />
-              </div>
-              <div className="modal-field">
-                <label>Apellido</label>
-                <input
-                  value={editando.apellido || ""}
-                  onChange={(e) => setEditando({ ...editando, apellido: e.target.value })}
-                />
-              </div>
-              <div className="modal-field">
-                <label>Teléfono</label>
-                <input
-                  value={editando.telefono || ""}
-                  onChange={(e) => setEditando({ ...editando, telefono: e.target.value })}
-                />
-              </div>
-              <div className="modal-field">
-                <label>Rol</label>
-                <select
+                <label id="editar-rol-label">Rol</label>
+                <RolCombobox
+                  labelId="editar-rol-label"
                   value={editando.rol}
-                  onChange={(e) => setEditando({ ...editando, rol: e.target.value })}
-                >
-                  {ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {ROL_DISPLAY[r]?.label || r}
-                    </option>
-                  ))}
-                </select>
+                  roles={ROLES}
+                  estilos={ROL_DISPLAY}
+                  disabled={String(user?.id_usuario) === String(editando.id_usuario)}
+                  onChange={(rol) => setEditando({ ...editando, rol })}
+                />
+                {String(user?.id_usuario) === String(editando.id_usuario) && (
+                  <p className="modal-ayuda">No puedes cambiar tu propio rol.</p>
+                )}
               </div>
+
+              <div className="modal-field">
+                <label>Contraseña</label>
+                <button
+                  type="button"
+                  className="btn-ghost usuario-reset"
+                  onClick={handleRestablecerClave}
+                  disabled={enviandoClave}
+                >
+                  {enviandoClave ? "Enviando..." : "Enviar enlace para restablecer"}
+                </button>
+                <p className="modal-ayuda">
+                  La persona recibirá un correo para crear una nueva contraseña. Los datos personales los edita ella
+                  misma desde su perfil.
+                </p>
+              </div>
+
               <div className="modal-actions">
                 <button type="button" className="btn-ghost" onClick={() => setEditando(null)}>
                   Cancelar
                 </button>
-                <button type="submit" className="btn-primary">
-                  Guardar cambios
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={guardandoRol || editando.rol === editando.rolOriginal}
+                >
+                  {guardandoRol ? "Guardando..." : "Guardar cambios"}
                 </button>
               </div>
             </form>

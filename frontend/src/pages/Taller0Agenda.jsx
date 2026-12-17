@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import Icono from "../components/Icono.jsx";
+import PoliticasTaller0 from "../components/PoliticasTaller0.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import { ArrowLeft } from "@sketchicon/lucide";
@@ -71,7 +72,7 @@ const armarRangos = (seleccion) => {
 const plata = (n) => `$${Number(n).toLocaleString("es-CL")}`;
 
 export default function Taller0Agenda() {
-  const { user } = useAuth();
+  const { user, refrescarSesion } = useAuth();
   const { alerta } = useAlerta();
   const navigate = useNavigate();
 
@@ -86,6 +87,7 @@ export default function Taller0Agenda() {
   const [fechaSel, setFechaSel] = useState(null);
   const [seleccion, setSeleccion] = useState([]);
   const [reservando, setReservando] = useState(false);
+  const [verPoliticas, setVerPoliticas] = useState(false);
 
   const cargar = useCallback(async () => {
     setLoading(true);
@@ -158,24 +160,34 @@ export default function Taller0Agenda() {
     ? `${horasElegidas} ${horasElegidas === 1 ? "hora elegida" : "horas elegidas"}`
     : "Aún no eliges horas";
 
-  const confirmar = async () => {
+  const pedirReserva = () => {
     if (!user) {
       navigate("/login");
       return;
     }
+    setVerPoliticas(true);
+  };
+
+  const reservar = async () => {
     setReservando(true);
     try {
-      await reservarTaller0(rangos.length === 1 ? rangos[0] : { reservas: rangos });
-      alerta(
+      const cuerpo =
         rangos.length === 1
-          ? `Tu reserva quedó confirmada: ${textoRango(rangos[0])}.`
-          : `Quedaron confirmadas ${horasElegidas} horas en ${rangos.length} reservas.`,
-        { tipo: "exito", titulo: rangos.length === 1 ? "Reserva confirmada" : "Reservas confirmadas" }
+          ? { ...rangos[0], acepta_politicas: true }
+          : { reservas: rangos, acepta_politicas: true };
+      await reservarTaller0(cuerpo);
+      setVerPoliticas(false);
+      alerta(
+        "Apartamos tus horas por 1 hora. Paga el total y sube el comprobante en Pagos para confirmarlas; si no, se liberan.",
+        { tipo: "exito", titulo: "Horas apartadas" }
       );
+      await refrescarSesion();
+      navigate("/pagos");
       setSeleccion([]);
       cargar();
     } catch (err) {
       console.error(err);
+      setVerPoliticas(false);
       alerta(err.response?.data?.message || "No se pudo crear la reserva.", { tipo: "error" });
       if (err.response?.status === 409) {
         setSeleccion([]);
@@ -352,17 +364,29 @@ export default function Taller0Agenda() {
                 type="button"
                 className="btn-primary"
                 disabled={horasElegidas === 0 || reservando || (datos && !datos.disponible)}
-                onClick={confirmar}
+                onClick={pedirReserva}
               >
-                {!user ? "Inicia sesión para reservar" : reservando ? "Reservando..." : "Confirmar reserva"}
+                {!user ? "Inicia sesión para agendar" : reservando ? "Agendando..." : "Agendar"}
               </button>
             </div>
+            {horasElegidas > 0 && (
+              <small className="e0-ayuda">Tienes 1 hora para pagar el total y confirmar tus horas.</small>
+            )}
             {datos && !datos.disponible && <small className="e0-ayuda">El Taller 0 no acepta reservas por ahora.</small>}
           </div>
         </section>
       </main>
 
       <Footer />
+
+      {verPoliticas && (
+        <PoliticasTaller0
+          precio={precioHora}
+          enviando={reservando}
+          onAceptar={reservar}
+          onRechazar={() => setVerPoliticas(false)}
+        />
+      )}
     </div>
   );
 }
