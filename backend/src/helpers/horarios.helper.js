@@ -102,3 +102,17 @@ export const validarRango = ({ fecha, hora_inicio, hora_fin, bloques, reservas, 
     }
     return null;
 };
+
+export const DIAS_HABILES_PARA_CANCELAR = 7;
+
+export const diasHabilesDeAnticipacion = (desde, hasta) => {
+    const [y, m, d] = desde.split("-").map(Number);
+    const [y2, m2, d2] = hasta.split("-").map(Number);
+    const fin = Date.UTC(y2, m2 - 1, d2);
+    let cuenta = 0;
+    for (let t = Date.UTC(y, m - 1, d) + 86400000; t < fin; t += 86400000) {
+        const dia = new Date(t).getUTCDay();
+        if (dia !== 0 && dia !== 6) cuenta++;
+    }
+    return cuenta;
+};

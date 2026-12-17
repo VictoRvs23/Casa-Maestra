@@ -13,6 +13,8 @@ import {
     fechasDelMes,
     normalizarHora,
     validarRango,
+    DIAS_HABILES_PARA_CANCELAR,
+    diasHabilesDeAnticipacion,
 } from "../helpers/horarios.helper.js";
 import {
     detalleReserva,
@@ -21,14 +23,22 @@ import {
     notificarStaffReservaCancelada,
 } from "./notificacion.eventos.js";
 import { crearNotificacionService } from "./notificacion.services.js";
-import { cancelarPagosDeReservaService, crearPagosDeReservaService } from "./pago.services.js";
+import { cancelarPagosDeReservaService, crearPagosDeReservaService, vencerReservasTaller0Service } from "./pago.services.js";
 
 const reservaRepository = AppDataSource.getRepository(ReservaEntity);
 const agendaRepository = AppDataSource.getRepository(AgendaEntity);
 const tallerRepository = AppDataSource.getRepository(TallerEntity);
 
-const MINUTOS_PAGO_INMEDIATO = 30;
+export const VERSION_POLITICAS = "2026-S2";
 const ESTADOS_QUE_OCUPAN = ["confirmada", "pendiente_pago"];
+
+const liberarVencidas = async () => {
+    try {
+        await vencerReservasTaller0Service();
+    } catch (error) {
+        console.error("No se pudieron liberar las reservas vencidas:", error.message);
+    }
+};
 
 const simplificar = (reservas) =>
     reservas.map((r) => ({ hora_inicio: normalizarHora(r.hora_inicio), hora_fin: normalizarHora(r.hora_fin) }));
@@ -47,6 +57,7 @@ export const getTaller0Service = async () => {
 };
 
 export const getDisponibilidadService = async (mes) => {
+    await liberarVencidas();
     const taller = await getTaller0Service();
     const fechas = fechasDelMes(mes);
 
@@ -89,6 +100,8 @@ export const crearReservasService = async (id_usuario, items) => {
     for (const it of items) {
         if (!esFechaValida(it.fecha)) throw { status: 400, message: "La fecha no es válida." };
     }
+
+    await liberarVencidas();
 
     const totalHoras = items.reduce((suma, it) => suma + (aMinutos(it.hora_fin) - aMinutos(it.hora_inicio)) / 60, 0);
     if (totalHoras > MAX_HORAS_POR_CONFIRMACION) {
@@ -139,6 +152,8 @@ export const crearReservasService = async (id_usuario, items) => {
                     hora_inicio,
                     hora_fin,
                     estado: "pendiente_pago",
+                    politicas_version: VERSION_POLITICAS,
+                    politicas_aceptadas_en: new Date(),
                     taller: { id_taller: taller.id_taller },
                     usuario: { id_usuario: parseInt(id_usuario) },
                 })
@@ -161,9 +176,7 @@ export const crearReservasService = async (id_usuario, items) => {
     await crearNotificacionService(id_usuario, {
         tipo: "pago_habilitado",
         titulo: "Paga para confirmar tu reserva",
-        mensaje: guardadas.some((r) => r.pago.tipo === "taller0_total")
-            ? `Apartamos tus horas por ${MINUTOS_PAGO_INMEDIATO} minutos: ${guardadas.map((r) => detalleReserva(r)).join("; ")}. Como reservaste con menos de 24 horas, paga el total y sube el comprobante en Pagos; si no, se liberan.`
-            : `Apartamos tus horas: ${guardadas.map((r) => detalleReserva(r)).join("; ")}. Paga el abono del 50% y sube el comprobante en Pagos para confirmarlas.`,
+        mensaje: `Apartamos tus horas por 1 hora: ${guardadas.map((r) => detalleReserva(r)).join("; ")}. Paga el total y sube el comprobante en Pagos para confirmarlas; si no, se liberan.`,
         enlace: "/pagos",
     });
     for (const r of guardadas) await notificarStaffReservaNueva(id_usuario, r);
@@ -187,6 +200,16 @@ export const cancelarReservaService = async (id_reserva, id_usuario, rolUsuario)
     const esGestor = rolUsuario === "Admin" || rolUsuario === "Fundador/a";
     if (!esDueño && !esGestor) {
         throw { status: 403, message: "No puedes cancelar una reserva que no es tuya." };
+    }
+
+    if (!esGestor && reserva.estado === "confirmada") {
+        const anticipacion = diasHabilesDeAnticipacion(ahoraEnChile().fecha, String(reserva.fecha).slice(0, 10));
+        if (anticipacion < DIAS_HABILES_PARA_CANCELAR) {
+            throw {
+                status: 409,
+                message: `Según las políticas, las cancelaciones se piden con al menos ${DIAS_HABILES_PARA_CANCELAR} días hábiles de anticipación. Escríbenos por Soporte.`,
+            };
+        }
     }
 
     const yaCancelada = reserva.estado === "cancelada";

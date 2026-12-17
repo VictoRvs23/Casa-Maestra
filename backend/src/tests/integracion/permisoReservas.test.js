@@ -63,7 +63,7 @@ describe("Permisos y 'Mis reservas' del Taller 0 - Pruebas de Integración", () 
     const reserva = await request(app)
       .post("/api/taller0/reservas")
       .set("Authorization", `Bearer ${tokenDueño}`)
-      .send({ fecha, hora_inicio: "14:00", hora_fin: "15:00" });
+      .send({ fecha, hora_inicio: "14:00", hora_fin: "15:00", acepta_politicas: true });
     idReserva = reserva.body.reserva?.id_reserva;
   });
 
@@ -72,6 +72,16 @@ describe("Permisos y 'Mis reservas' del Taller 0 - Pruebas de Integración", () 
       await AppDataSource.getRepository(UsuarioEntity).delete([dueño.id_usuario, otro.id_usuario, fundador.id_usuario]);
       await AppDataSource.destroy();
     }
+  });
+
+  it("debe responder 400 si se reserva sin aceptar las políticas de contratación", async () => {
+    const response = await request(app)
+      .post("/api/taller0/reservas")
+      .set("Authorization", `Bearer ${tokenOtro}`)
+      .send({ fecha, hora_inicio: "16:00", hora_fin: "17:00" });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.message).toMatch(/políticas/);
   });
 
   it("debe responder 401 al pedir 'mis reservas' sin sesión", async () => {

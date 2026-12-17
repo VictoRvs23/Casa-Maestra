@@ -46,7 +46,8 @@ export const crearReserva = async (req, res) => {
         const { error, value } = CrearReservaValidation.validate(req.body);
         if (error) return res.status(400).json({ message: error.details[0].message });
 
-        const reserva = await reservaService.crearReservaService(req.usuario.id_usuario, value);
+        const { acepta_politicas, ...datos } = value;
+        const reserva = await reservaService.crearReservaService(req.usuario.id_usuario, datos);
         res.status(201).json({ message: "Reserva creada, falta el pago", reserva });
     } catch (error) {
         if (error.status) return res.status(error.status).json({ message: error.message });
