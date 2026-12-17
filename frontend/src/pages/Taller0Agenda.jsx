@@ -72,7 +72,7 @@ const armarRangos = (seleccion) => {
 const plata = (n) => `$${Number(n).toLocaleString("es-CL")}`;
 
 export default function Taller0Agenda() {
-  const { user } = useAuth();
+  const { user, refrescarSesion } = useAuth();
   const { alerta } = useAlerta();
   const navigate = useNavigate();
 
@@ -181,6 +181,7 @@ export default function Taller0Agenda() {
         "Apartamos tus horas por 1 hora. Paga el total y sube el comprobante en Pagos para confirmarlas; si no, se liberan.",
         { tipo: "exito", titulo: "Horas apartadas" }
       );
+      await refrescarSesion();
       navigate("/pagos");
       setSeleccion([]);
       cargar();
