@@ -5,7 +5,7 @@ import Footer from "../components/Footer.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import { getTaller, getImagenUrl } from "../services/taller.services.js";
-import { getDisponibilidadArriendos, crearArriendo } from "../services/arriendo.services.js";
+import { getDisponibilidadArriendos, crearSolicitudArriendo } from "../services/arriendo.services.js";
 import { User, Ruler, CircleCheck, CircleX, ArrowLeft } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
 import CarruselImagenes from "../components/CarruselImagenes.jsx";
@@ -28,7 +28,18 @@ export default function TallerDetalle() {
 
   const [disp, setDisp] = useState(null);
   const [arrendando, setArrendando] = useState(false);
-  const [arriendoForm, setArriendoForm] = useState({ mes_inicio: "", meses: 1 });
+  const [arriendoForm, setArriendoForm] = useState({
+    mes_inicio: "",
+    meses: 1,
+    nombre: "",
+    apellido: "",
+    rut: "",
+    email: "",
+    telefono: "",
+    rubro: "",
+    redes: "",
+    descripcion: "",
+  });
   const [enviandoArriendo, setEnviandoArriendo] = useState(false);
 
   useEffect(() => {
@@ -95,7 +106,18 @@ export default function TallerDetalle() {
       alerta("Este taller no tiene meses libres por ahora.", { tipo: "info", titulo: "Sin disponibilidad" });
       return;
     }
-    setArriendoForm({ mes_inicio: libres[0], meses: 1 });
+    setArriendoForm({
+      mes_inicio: libres[0],
+      meses: 1,
+      nombre: user.nombre || "",
+      apellido: user.apellido || "",
+      rut: user.rut || "",
+      email: user.email || "",
+      telefono: user.telefono || "",
+      rubro: "",
+      redes: "",
+      descripcion: "",
+    });
     setArrendando(true);
   };
 
@@ -104,23 +126,33 @@ export default function TallerDetalle() {
     setArriendoForm((f) => ({ mes_inicio, meses: Math.min(f.meses, max) || 1 }));
   };
 
+  const cambiarDato = (campo) => (e) => setArriendoForm((f) => ({ ...f, [campo]: e.target.value }));
+
   const confirmarArriendo = async (e) => {
     e.preventDefault();
     setEnviandoArriendo(true);
     try {
-      await crearArriendo({
+      await crearSolicitudArriendo({
         id_taller: taller.id_taller,
         mes_inicio: arriendoForm.mes_inicio,
         meses: Number(arriendoForm.meses),
+        nombre: arriendoForm.nombre.trim(),
+        apellido: arriendoForm.apellido.trim(),
+        rut: arriendoForm.rut.trim(),
+        email: arriendoForm.email.trim(),
+        telefono: arriendoForm.telefono.trim(),
+        rubro: arriendoForm.rubro.trim(),
+        redes: arriendoForm.redes.trim(),
+        descripcion: arriendoForm.descripcion.trim(),
       });
       setArrendando(false);
       alerta(
-        `Tu arriendo de ${taller.nombre} quedó confirmado desde ${nombreMes(arriendoForm.mes_inicio)}.`,
-        { tipo: "exito", titulo: "Arriendo confirmado" }
+        `Recibimos tu solicitud para arrendar ${taller.nombre}. El equipo la revisará y te avisaremos por notificación y correo.`,
+        { tipo: "exito", titulo: "Solicitud enviada" }
       );
     } catch (err) {
       console.error(err);
-      alerta(err.response?.data?.message || "No se pudo crear el arriendo.", { tipo: "error" });
+      alerta(err.response?.data?.message || "No se pudo enviar la solicitud.", { tipo: "error" });
     } finally {
       setEnviandoArriendo(false);
       fetchDisponibilidad();
@@ -240,7 +272,7 @@ export default function TallerDetalle() {
                   disabled={!taller.disponible || (disp && libres.length === 0)}
                   onClick={handleReservar}
                 >
-                  {user ? "Arrendar" : "Inicia sesión para arrendar"}
+                  {user ? "Solicitar arriendo" : "Inicia sesión para solicitar"}
                 </button>
               </div>
             </div>
@@ -252,9 +284,10 @@ export default function TallerDetalle() {
 
       {arrendando && resumenArriendo && (
         <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && setArrendando(false)}>
-          <div className="modal-box">
-            <h2>Arrendar {taller.nombre}</h2>
+          <div className="modal-box modal-box-solicitud">
+            <h2>Solicitar {taller.nombre}</h2>
             <form onSubmit={confirmarArriendo}>
+              <h3 className="solicitud-subtitulo">¿Qué período necesitas?</h3>
               <div className="form-row">
                 <div className="form-group">
                   <label htmlFor="arriendo-mes">Mes de inicio</label>
@@ -291,16 +324,70 @@ export default function TallerDetalle() {
                 <p className="arriendo-total">
                   {plata(taller.precio)} x {arriendoForm.meses} = <b>{plata(resumenArriendo.total)}</b>
                 </p>
-                <small>
-                  Los meses se arriendan completos. La confirmación es inmediata si siguen libres. El pago se
-                  coordina con el equipo de Casa Maestra.
-                </small>
               </div>
+
+              <h3 className="solicitud-subtitulo">Tus datos</h3>
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="sol-nombre">Nombre</label>
+                  <input id="sol-nombre" value={arriendoForm.nombre} onChange={cambiarDato("nombre")} maxLength={60} required />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="sol-apellido">Apellido</label>
+                  <input id="sol-apellido" value={arriendoForm.apellido} onChange={cambiarDato("apellido")} maxLength={60} required />
+                </div>
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="sol-rut">RUT</label>
+                  <input id="sol-rut" placeholder="12.345.678-9" value={arriendoForm.rut} onChange={cambiarDato("rut")} maxLength={12} required />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="sol-rubro">Rubro u oficio</label>
+                  <input id="sol-rubro" placeholder="Ej: cerámica, fotografía" value={arriendoForm.rubro} onChange={cambiarDato("rubro")} maxLength={80} required />
+                </div>
+              </div>
+
+              <h3 className="solicitud-subtitulo">Contacto</h3>
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="sol-email">Correo</label>
+                  <input id="sol-email" type="email" value={arriendoForm.email} onChange={cambiarDato("email")} maxLength={120} required />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="sol-telefono">Teléfono</label>
+                  <input id="sol-telefono" type="tel" placeholder="+56 9 1234 5678" value={arriendoForm.telefono} onChange={cambiarDato("telefono")} maxLength={15} required />
+                </div>
+              </div>
+              <div className="form-group">
+                <label htmlFor="sol-redes">Instagram o sitio web (opcional)</label>
+                <input id="sol-redes" value={arriendoForm.redes} onChange={cambiarDato("redes")} maxLength={150} />
+              </div>
+
+              <h3 className="solicitud-subtitulo">Cuéntanos de ti</h3>
+              <div className="form-group">
+                <label htmlFor="sol-descripcion">¿Por qué quieres arrendar un espacio y ser parte de Casa Maestra?</label>
+                <textarea
+                  id="sol-descripcion"
+                  rows={4}
+                  minLength={20}
+                  maxLength={800}
+                  value={arriendoForm.descripcion}
+                  onChange={cambiarDato("descripcion")}
+                  required
+                />
+                <small className="solicitud-contador">{arriendoForm.descripcion.length}/800 (mínimo 20)</small>
+              </div>
+
+              <p className="solicitud-aviso">
+                El equipo de Casa Maestra revisará tu solicitud. Si la aprueba, el arriendo queda confirmado y te
+                contactaremos para coordinar el pago. Te avisaremos por notificación y correo.
+              </p>
 
               <div className="modal-actions">
                 <button type="button" className="btn-ghost" onClick={() => setArrendando(false)}>Cancelar</button>
                 <button type="submit" className="btn-primary" disabled={enviandoArriendo}>
-                  {enviandoArriendo ? "Confirmando..." : "Confirmar arriendo"}
+                  {enviandoArriendo ? "Enviando..." : "Enviar solicitud"}
                 </button>
               </div>
             </form>

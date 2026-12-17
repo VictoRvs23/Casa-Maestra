@@ -9,6 +9,11 @@ export const loginService = async (credenciales) => {
   }
 };
 
+export const renovarSesionService = async () => {
+  const response = await api.get("/auth/sesion");
+  return response.data;
+};
+
 export const registroService = async (datosUsuario) => {
   try {
     const response = await api.post("/auth/registro", datosUsuario);

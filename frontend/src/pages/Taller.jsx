@@ -14,6 +14,7 @@ import {
   subirImagenTaller,
   eliminarImagenTaller,
 } from "../services/taller.services.js";
+import { getMisSolicitudesArriendo } from "../services/arriendo.services.js";
 import { plata } from "../constants/meses.js";
 import { User, Pencil, Trash2, Ruler, CircleCheck, CircleX } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
@@ -50,6 +51,7 @@ export default function Talleres() {
   const [talleres, setTalleres] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [tieneSolicitudes, setTieneSolicitudes] = useState(false);
 
   const [modalAbierto, setModalAbierto] = useState(false);
   const [editandoId, setEditandoId] = useState(null);
@@ -77,6 +79,13 @@ export default function Talleres() {
   useEffect(() => {
     fetchTalleres();
   }, [fetchTalleres]);
+
+  useEffect(() => {
+    if (!user || puedeGestionar) return;
+    getMisSolicitudesArriendo()
+      .then((lista) => setTieneSolicitudes(lista.length > 0))
+      .catch((err) => console.error(err));
+  }, [user, puedeGestionar]);
 
   const irADetalle = (taller) => navigate(`/talleres/${taller.id_taller}`);
 
@@ -195,6 +204,14 @@ export default function Talleres() {
         {puedeGestionar && (
           <div className="talleres-admin-barra">
             <SwitchModulo />
+          </div>
+        )}
+
+        {tieneSolicitudes && (
+          <div className="talleres-filters">
+            <button className="create-btn" onClick={() => navigate("/talleres/solicitudes")}>
+              Mis solicitudes
+            </button>
           </div>
         )}
 

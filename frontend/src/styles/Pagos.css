@@ -186,6 +186,29 @@
   gap: 1rem;
 }
 
+.pg-metodos li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.2rem;
+  border: 2px solid var(--linea);
+  border-radius: 8px;
+}
+
+.pg-metodos li.activo {
+  border-color: var(--cafe);
+  background: var(--beige-claro);
+}
+
+.pg-metodos li.proximo {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.pg-metodos span {
+  font-size: 0.9rem;
+}
+
 .pg-metodos button {
   display: flex;
   flex-direction: column;
@@ -194,25 +217,32 @@
   padding: 1rem 1.2rem;
   border: 2px solid var(--linea);
   border-radius: 8px;
-  background: transparent;
-  font: inherit;
+  background: var(--papel-claro);
   color: var(--cafe-oscuro);
+  font-family: var(--fuente-texto);
   text-align: left;
   cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
 }
 
 .pg-metodos button:hover {
   border-color: var(--cafe);
 }
 
+.pg-metodos button:focus-visible {
+  outline: 2px solid var(--cafe-oscuro);
+  outline-offset: 2px;
+}
+
 .pg-metodos button.seleccionado {
   border-color: var(--cafe);
   background: var(--beige-claro);
-  box-shadow: inset 0 0 0 1px var(--cafe);
+  box-shadow: var(--sombra-suave);
 }
 
-.pg-metodos span {
-  font-size: 0.9rem;
+.pg-metodos button strong {
+  font-family: var(--fuente-titulo);
+  font-size: 1.05rem;
 }
 
 .pg-tabla-wrap {
@@ -338,14 +368,6 @@
   align-items: center;
   gap: 1rem;
   margin-top: 1.2rem;
-}
-
-.pg-prueba {
-  padding: 0.6rem 0.8rem;
-  background: var(--info-bg);
-  color: var(--info-fg);
-  border-radius: 6px;
-  font-size: 0.85rem;
 }
 
 .pg-banco {
@@ -698,4 +720,36 @@
     margin-left: 0;
     width: 100%;
   }
+}
+
+.pg-datos-solicitud {
+  list-style: none;
+  margin: 0.8rem 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.92rem;
+}
+
+.pg-motivo-solicitud {
+  margin: 0.2rem 0 0;
+  padding: 0.8rem 1rem;
+  border: 2px dashed var(--linea);
+  border-radius: 10px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pg-plazo-vencido {
+  color: var(--error-fg);
+  font-weight: 600;
+}
+
+.pg-reserva-accion button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
 }

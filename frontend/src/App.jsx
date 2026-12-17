@@ -15,6 +15,7 @@ import Taller0 from "./pages/Taller0.jsx";
 import Taller0Agenda from "./pages/Taller0Agenda.jsx";
 import Taller0Horarios from "./pages/Taller0Horarios.jsx";
 import TallerDetalle from "./pages/TallerDetalle.jsx";
+import MisSolicitudes from "./pages/MisSolicitudes.jsx";
 import MiAgenda from "./pages/MiAgenda.jsx";
 import OlvideClave from "./pages/OlvideClave.jsx";
 import RestablecerClave from "./pages/RestablecerClave.jsx";
@@ -55,6 +56,7 @@ function App() {
         {/* Rutas de Talleres */}
         <Route path="/talleres" element={<Taller />} />
         <Route path="/talleres/arriendos" element={<Navigate to="/pagos" replace />} />
+        <Route path="/talleres/solicitudes" element={<MisSolicitudes />} />
         <Route path="/talleres/:id_taller" element={<TallerDetalle />} />
 
         {/* Rutas de Taller 0 */}

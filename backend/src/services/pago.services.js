@@ -8,6 +8,7 @@ import TallerEntity from "../entities/taller.entity.js";
 import UsuarioEntity from "../entities/usuario.entity.js";
 import { ahoraEnChile, aHora, aMinutos, normalizarHora } from "../helpers/horarios.helper.js";
 import ReservaEntity from "../entities/reserva.entity.js";
+import { ascenderRolService } from "./usuario.services.js";
 import { detalleReserva, notificarReservaConfirmada, notificarReservaCancelada } from "./notificacion.eventos.js";
 import {
     DIAS_HABILITADO,
@@ -57,8 +58,7 @@ const ahoraLocal = () => {
 };
 const esTaller0 = (tipo) => String(tipo).startsWith("taller0");
 const ETIQUETAS_TALLER0 = { taller0_abono: "Abono 50%", taller0_saldo: "Saldo 50%", taller0_total: "Pago total" };
-const HORAS_RETENCION = 24;
-const MINUTOS_RETENCION_TOTAL = 30;
+const MINUTOS_RETENCION_TOTAL = 60;
 const reservaRepository = AppDataSource.getRepository(ReservaEntity);
 const plata = (n) => `$${Number(n).toLocaleString("es-CL")}`;
 const esStaff = (rol) => ROLES_STAFF.includes(rol);
@@ -382,13 +382,19 @@ export const getMisPagosService = async (id_usuario) => {
         .sort((a, b) => String(a.vence).localeCompare(String(b.vence)));
     const cuotaActual = abiertos[0] || null;
 
+    const ahora = ahoraLocal();
+    const hace24h = sumarMinutosLocal(ahora, -24 * 60);
     const reservasTaller0 = pagos
         .filter(
             (p) =>
                 esTaller0(p.tipo) &&
-                (p.estado === "pendiente" || p.estado === "por_revisar") &&
                 p.reserva &&
-                p.reserva.estado !== "cancelada"
+                (((p.estado === "pendiente" || p.estado === "por_revisar") && p.reserva.estado !== "cancelada") ||
+                    (p.estado === "cancelado" &&
+                        p.reserva.estado === "cancelada" &&
+                        p.limite &&
+                        String(p.limite) < ahora &&
+                        String(p.limite) >= hace24h))
         )
         .sort((a, b) =>
             `${a.reserva.fecha} ${a.reserva.hora_inicio}`.localeCompare(`${b.reserva.fecha} ${b.reserva.hora_inicio}`)
@@ -671,7 +677,6 @@ export const crearPagosDeReservaService = async (manager, reserva, id_usuario, t
     const total = Math.round(horas * taller.precio);
     const ahora = ahoraLocal();
     const inicio = `${reserva.fecha} ${normalizarHora(reserva.hora_inicio)}`;
-    const anticipacion = minutosEntreLocal(ahora, inicio);
     const detalle = detalleReserva(reserva);
     const periodo = `${String(reserva.fecha).slice(0, 7)}-01`;
 
@@ -691,12 +696,7 @@ export const crearPagosDeReservaService = async (manager, reserva, id_usuario, t
             })
         );
 
-    if (anticipacion >= 24 * 60) {
-        const abono = Math.ceil(total / 2);
-        const limite = limiteMasTemprano(sumarMinutosLocal(ahora, HORAS_RETENCION * 60), sumarMinutosLocal(inicio, -24 * 60));
-        return { tipo: "abono", pago: await nuevo("taller0_abono", abono, limite), total };
-    }
-
+    /* según las políticas, la reserva se confirma solo con el pago del 100% y se mantiene 1 hora */
     const limite = limiteMasTemprano(sumarMinutosLocal(ahora, MINUTOS_RETENCION_TOTAL), inicio);
     return { tipo: "total", pago: await nuevo("taller0_total", total, limite), total };
 };
@@ -719,6 +719,12 @@ const alConfirmarPagoDeReserva = async (pago) => {
     if (reserva.estado === "pendiente_pago") {
         await reservaRepository.update(reserva.id_reserva, { estado: "confirmada" });
         await notificarReservaConfirmada(pago.usuario.id_usuario, detalleReserva(reserva));
+
+        try {
+            await ascenderRolService(pago.usuario.id_usuario, "Tallerista");
+        } catch (error) {
+            console.error("No se pudo asignar el rol Tallerista:", error.message);
+        }
     }
 
     if (pago.tipo === "taller0_abono") {
