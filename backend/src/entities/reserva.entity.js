@@ -28,6 +28,15 @@ const ReservaEntity = new EntitySchema({
             length: 20,
             default: "confirmada",
         },
+        politicas_version: {
+            type: "varchar",
+            length: 20,
+            nullable: true,
+        },
+        politicas_aceptadas_en: {
+            type: "timestamp",
+            nullable: true,
+        },
         created_at: {
             type: "timestamp",
             createDate: true,
