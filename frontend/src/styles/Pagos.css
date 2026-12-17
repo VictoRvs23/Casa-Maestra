@@ -209,6 +209,42 @@
   font-size: 0.9rem;
 }
 
+.pg-metodos button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 1rem 1.2rem;
+  border: 2px solid var(--linea);
+  border-radius: 8px;
+  background: var(--papel-claro);
+  color: var(--cafe-oscuro);
+  font-family: var(--fuente-texto);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.pg-metodos button:hover {
+  border-color: var(--cafe);
+}
+
+.pg-metodos button:focus-visible {
+  outline: 2px solid var(--cafe-oscuro);
+  outline-offset: 2px;
+}
+
+.pg-metodos button.seleccionado {
+  border-color: var(--cafe);
+  background: var(--beige-claro);
+  box-shadow: var(--sombra-suave);
+}
+
+.pg-metodos button strong {
+  font-family: var(--fuente-titulo);
+  font-size: 1.05rem;
+}
+
 .pg-tabla-wrap {
   overflow-x: auto;
 }
@@ -705,4 +741,15 @@
   line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.pg-plazo-vencido {
+  color: var(--error-fg);
+  font-weight: 600;
+}
+
+.pg-reserva-accion button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
 }
