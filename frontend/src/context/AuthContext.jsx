@@ -15,7 +15,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const ultimaRenovacion = useRef(0);
-  
+
   const refrescarSesion = useCallback(async () => {
     const almacen = localStorage.getItem("token") ? localStorage : sessionStorage;
     if (!almacen.getItem("token")) return;
@@ -73,7 +73,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, login, logout, loading, refrescarSesion }}>
       {children}
     </AuthContext.Provider>
   );
