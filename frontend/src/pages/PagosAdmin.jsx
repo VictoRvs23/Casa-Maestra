@@ -296,7 +296,7 @@ export default function PagosAdmin() {
               <input type="search" placeholder="Buscar residente o taller" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
               <input type="month" value={mes} onChange={(e) => { setMes(e.target.value); setPage(1); }} aria-label="Mes" />
               <select value={estado} onChange={(e) => { setEstado(e.target.value); setPage(1); }} aria-label="Estado">
-                <option value="">Todos los estados</option>
+                <option value="">Todos (sin cancelados)</option>
                 <option value="pendiente">Pendiente</option>
                 <option value="vencido">Vencido</option>
                 <option value="por_revisar">Por revisar</option>
