@@ -56,7 +56,7 @@ describe("Listado de reservas del Taller 0 - Pruebas de Integración", () => {
     await request(app)
       .post("/api/taller0/reservas")
       .set("Authorization", `Bearer ${tokenCliente}`)
-      .send({ fecha: lunesLejano(), hora_inicio: "17:00", hora_fin: "18:00" });
+      .send({ fecha: lunesLejano(), hora_inicio: "17:00", hora_fin: "18:00", acepta_politicas: true });
   });
 
   afterAll(async () => {
