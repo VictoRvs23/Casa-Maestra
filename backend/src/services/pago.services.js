@@ -382,13 +382,19 @@ export const getMisPagosService = async (id_usuario) => {
         .sort((a, b) => String(a.vence).localeCompare(String(b.vence)));
     const cuotaActual = abiertos[0] || null;
 
+    const ahora = ahoraLocal();
+    const hace24h = sumarMinutosLocal(ahora, -24 * 60);
     const reservasTaller0 = pagos
         .filter(
             (p) =>
                 esTaller0(p.tipo) &&
-                (p.estado === "pendiente" || p.estado === "por_revisar") &&
                 p.reserva &&
-                p.reserva.estado !== "cancelada"
+                (((p.estado === "pendiente" || p.estado === "por_revisar") && p.reserva.estado !== "cancelada") ||
+                    (p.estado === "cancelado" &&
+                        p.reserva.estado === "cancelada" &&
+                        p.limite &&
+                        String(p.limite) < ahora &&
+                        String(p.limite) >= hace24h))
         )
         .sort((a, b) =>
             `${a.reserva.fecha} ${a.reserva.hora_inicio}`.localeCompare(`${b.reserva.fecha} ${b.reserva.hora_inicio}`)
