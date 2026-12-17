@@ -1,5 +1,7 @@
 import { AppDataSource } from "../config/configDb.js";
+import { IsNull, Not } from "typeorm";
 import UsuarioEntity from "../entities/usuario.entity.js";
+import ReservaEntity from "../entities/reserva.entity.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
@@ -8,6 +10,15 @@ import { notificarBienvenida, notificarCambioContrasena } from "./notificacion.e
 import { enviarCorreo, plantillaRecuperacion } from "./correo.services.js";
 
 const usuarioRepository = AppDataSource.getRepository(UsuarioEntity);
+const reservaRepository = AppDataSource.getRepository(ReservaEntity);
+
+const pagosHabilitado = async (usuario) => {
+    if (usuario.rol !== "Cliente") return true;
+    const aceptadas = await reservaRepository.count({
+        where: { usuario: { id_usuario: usuario.id_usuario }, politicas_aceptadas_en: Not(IsNull()) },
+    });
+    return aceptadas > 0;
+};
 
 export const loginService = async ({ email, contraseña }) => {
     const usuario = await usuarioRepository.findOneBy({ email });
@@ -36,7 +47,8 @@ export const loginService = async ({ email, contraseña }) => {
             apellido: usuario.apellido,
             email: usuario.email,
             telefono: usuario.telefono,
-            rol: usuario.rol
+            rol: usuario.rol,
+            pagos_habilitado: await pagosHabilitado(usuario)
         } 
     };
 };
@@ -61,7 +73,8 @@ export const renovarSesionService = async (id_usuario) => {
             apellido: usuario.apellido,
             email: usuario.email,
             telefono: usuario.telefono,
-            rol: usuario.rol
+            rol: usuario.rol,
+            pagos_habilitado: await pagosHabilitado(usuario)
         }
     };
 };
