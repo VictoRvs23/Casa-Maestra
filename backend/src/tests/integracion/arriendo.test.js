@@ -31,8 +31,10 @@ describe("Arriendo mensual de talleres - Pruebas de Integración", () => {
   let taller0;
   let dueño;
   let otro;
+  let ajeno;
   let tokenDueño;
   let tokenOtro;
+  let tokenAjeno;
   let idArriendo;
 
   const arrendar = (token, datos) =>
@@ -54,7 +56,7 @@ describe("Arriendo mensual de talleres - Pruebas de Integración", () => {
     });
 
     const repo = AppDataSource.getRepository(UsuarioEntity);
-    const crear = (nombre) =>
+    const crear = (nombre, rol) =>
       repo.save({
         nombre_usuario: `${nombre}_${sufijo}`,
         nombre,
@@ -62,18 +64,21 @@ describe("Arriendo mensual de talleres - Pruebas de Integración", () => {
         email: `${nombre}.${sufijo}@ejemplo.com`,
         contraseña: "no-importa",
         telefono: telefono(),
-        rol: "Cliente",
+        rol,
       });
-    dueño = await crear("dueno");
-    otro = await crear("otro");
+    /* crear un arriendo directo es solo de Admin y Fundador/a; el cliente pasa por una solicitud */
+    dueño = await crear("dueno", "Admin");
+    otro = await crear("otro", "Admin");
+    ajeno = await crear("ajeno", "Cliente");
     tokenDueño = firmar(dueño);
     tokenOtro = firmar(otro);
+    tokenAjeno = firmar(ajeno);
   });
 
   afterAll(async () => {
     if (AppDataSource.isInitialized) {
       await AppDataSource.getRepository(TallerEntity).delete(taller.id_taller);
-      await AppDataSource.getRepository(UsuarioEntity).delete([dueño.id_usuario, otro.id_usuario]);
+      await AppDataSource.getRepository(UsuarioEntity).delete([dueño.id_usuario, otro.id_usuario, ajeno.id_usuario]);
       await AppDataSource.destroy();
     }
   });
@@ -98,15 +103,22 @@ describe("Arriendo mensual de talleres - Pruebas de Integración", () => {
     expect(response.statusCode).toBe(401);
   });
 
+  it("debe responder 403 si un cliente intenta crear un arriendo directo", async () => {
+    const response = await arrendar(tokenAjeno, { id_taller: taller.id_taller, mes_inicio: mesInicio, meses: 1 });
+
+    // Expectativa 5
+    expect(response.statusCode).toBe(403);
+  });
+
   it("debe confirmar un arriendo de 3 meses y calcular el total", async () => {
     const response = await arrendar(tokenDueño, { id_taller: taller.id_taller, mes_inicio: mesInicio, meses: 3 });
     idArriendo = response.body.arriendo?.id_arriendo;
 
-    // Expectativa 5
-    expect(response.statusCode).toBe(201);
     // Expectativa 6
-    expect(response.body.arriendo.total).toBe(precio * 3);
+    expect(response.statusCode).toBe(201);
     // Expectativa 7
+    expect(response.body.arriendo.total).toBe(precio * 3);
+    // Expectativa 8
     expect(response.body.arriendo.fecha_inicio).toBe(`${mesInicio}-01`);
   });
 
@@ -114,9 +126,9 @@ describe("Arriendo mensual de talleres - Pruebas de Integración", () => {
     const response = await request(app).get("/api/arriendos/disponibilidad");
     const ocupados = response.body.ocupados[String(taller.id_taller)];
 
-    // Expectativa 8
-    expect(ocupados).toEqual(mesesArrendados);
     // Expectativa 9
+    expect(ocupados).toEqual(mesesArrendados);
+    // Expectativa 10
     expect(response.body.ocupados[String(taller0.id_taller)]).toBeUndefined();
   });
 
@@ -127,7 +139,7 @@ describe("Arriendo mensual de talleres - Pruebas de Integración", () => {
       meses: 2,
     });
 
-    // Expectativa 10
+    // Expectativa 11
     expect(response.statusCode).toBe(409);
   });
 
@@ -135,7 +147,7 @@ describe("Arriendo mensual de talleres - Pruebas de Integración", () => {
     const siguiente = sumarMeses(mesesArrendados[2], 1);
     const response = await arrendar(tokenOtro, { id_taller: taller.id_taller, mes_inicio: siguiente, meses: 1 });
 
-    // Expectativa 11
+    // Expectativa 12
     expect(response.statusCode).toBe(201);
   });
 
@@ -152,27 +164,27 @@ describe("Arriendo mensual de talleres - Pruebas de Integración", () => {
     });
     const demasiados = await arrendar(tokenOtro, { id_taller: taller.id_taller, mes_inicio: mesInicio, meses: 13 });
 
-    // Expectativa 12
-    expect(pasado.statusCode).toBe(400);
     // Expectativa 13
-    expect(lejano.statusCode).toBe(400);
+    expect(pasado.statusCode).toBe(400);
     // Expectativa 14
+    expect(lejano.statusCode).toBe(400);
+    // Expectativa 15
     expect(demasiados.statusCode).toBe(400);
   });
 
   it("no debe permitir arrendar el Taller 0, que se reserva por hora", async () => {
     const response = await arrendar(tokenOtro, { id_taller: taller0.id_taller, mes_inicio: mesInicio, meses: 1 });
 
-    // Expectativa 15
+    // Expectativa 16
     expect(response.statusCode).toBe(400);
   });
 
   it("debe responder 403 si alguien cancela un arriendo que no es suyo", async () => {
     const response = await request(app)
       .delete(`/api/arriendos/${idArriendo}`)
-      .set("Authorization", `Bearer ${tokenOtro}`);
+      .set("Authorization", `Bearer ${tokenAjeno}`);
 
-    // Expectativa 16
+    // Expectativa 17
     expect(response.statusCode).toBe(403);
   });
 
@@ -183,9 +195,9 @@ describe("Arriendo mensual de talleres - Pruebas de Integración", () => {
     const disponibilidad = await request(app).get("/api/arriendos/disponibilidad");
     const ocupados = disponibilidad.body.ocupados[String(taller.id_taller)] || [];
 
-    // Expectativa 17
-    expect(cancelar.statusCode).toBe(200);
     // Expectativa 18
+    expect(cancelar.statusCode).toBe(200);
+    // Expectativa 19
     expect(ocupados.filter((m) => mesesArrendados.slice(0, 3).includes(m))).toEqual([]);
   });
 
@@ -194,7 +206,7 @@ describe("Arriendo mensual de talleres - Pruebas de Integración", () => {
       .delete(`/api/arriendos/${idArriendo}`)
       .set("Authorization", `Bearer ${tokenDueño}`);
 
-    // Expectativa 19
+    // Expectativa 20
     expect(response.statusCode).toBe(409);
   });
 });
