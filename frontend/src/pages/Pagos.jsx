@@ -22,6 +22,8 @@ export function Estado({ valor }) {
   return <span className={`pg-estado ${valor}`}>{ETIQUETAS[valor] || valor}</span>;
 }
 
+const pagoVencido = (p) => p.estado === "cancelado" || p.estado_visible === "vencido";
+
 const METODOS = { transferencia: "Transferencia", credito: "Tarjeta de crédito", debito: "Tarjeta de débito" };
 
 const RESULTADOS_WEBPAY = {
@@ -208,7 +210,7 @@ function PagosResidente() {
           </>
         )}
 
-        {datos && (asignacion || gruposReserva.length > 0) && (
+        {datos && (asignacion || gruposReserva.some((g) => g.pagos.some((p) => !pagoVencido(p)))) && (
           <section className="pg-panel">
             <h2>Método de pago</h2>
             <p className="pg-nota">Elige cómo quieres pagar. Se usará al pulsar el botón de pagar.</p>
@@ -257,8 +259,8 @@ function PagosResidente() {
                       <strong>{g.reserva.fecha_texto}</strong>
                       <span>{g.reserva.hora_inicio} a {g.reserva.hora_fin}</span>
                     </div>
-                    <span className={`pg-estado ${g.reserva.estado === "confirmada" ? "pagado" : "pendiente"}`}>
-                      {g.reserva.estado === "confirmada" ? "Reserva confirmada" : "Falta el pago"}
+                    <span className={`pg-estado ${g.reserva.estado === "confirmada" ? "pagado" : g.pagos.every(pagoVencido) ? "vencido" : "pendiente"}`}>
+                      {g.reserva.estado === "confirmada" ? "Reserva confirmada" : g.pagos.every(pagoVencido) ? "Pago vencido" : "Falta el pago"}
                     </span>
                   </div>
 
@@ -269,7 +271,14 @@ function PagosResidente() {
                         <strong>{plata(p.monto)}</strong>
                       </div>
                       <div className="pg-reserva-plazo">
-                        {p.limite_texto && p.estado === "pendiente" && (
+                        {p.limite_texto && pagoVencido(p) && (
+                          <>
+                            <span className="pg-etiqueta">Venció el</span>
+                            <span className="pg-plazo-vencido">{p.limite_texto}</span>
+                            <small className="pg-rechazo">Se acabó el plazo y las horas fueron liberadas. Puedes agendar de nuevo.</small>
+                          </>
+                        )}
+                        {p.limite_texto && p.estado === "pendiente" && !pagoVencido(p) && (
                           <>
                             <span className="pg-etiqueta">Pagar antes del</span>
                             <span>{p.limite_texto}</span>
@@ -282,6 +291,10 @@ function PagosResidente() {
                       <div className="pg-reserva-accion">
                         {p.estado === "por_revisar" ? (
                           <span className="pg-estado por_revisar">Por revisar</span>
+                        ) : pagoVencido(p) ? (
+                          <button type="button" className="btn-primary pg-mini" disabled>
+                            Vencido
+                          </button>
                         ) : (
                           <button type="button" className="btn-primary pg-mini" onClick={() => iniciarPago(p)} disabled={yendoAWebpay}>
                             {yendoAWebpay ? "..." : "Pagar"}
@@ -294,7 +307,7 @@ function PagosResidente() {
               ))}
             </ul>
             <p className="pg-nota">
-              Si no pagas a tiempo, la reserva se cancela sola. El abono no se devuelve, salvo casos especiales avisados con anticipación.
+              Si no pagas dentro de 1 hora, la reserva se cancela sola. Para cancelar o reagendar una reserva ya confirmada, revisa las políticas del Taller 0 y escríbenos por Soporte.
             </p>
           </section>
         )}
