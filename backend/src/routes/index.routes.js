@@ -17,6 +17,7 @@ import notificacionRoutes from "./notificacion.routes.js";
 import switchModuloRoutes from "./switchModulo.routes.js";
 import agendaResidenteRoutes from "./agendaResidente.routes.js";
 import pagoRoutes from "./pago.routes.js";
+import eventoRoutes from "./evento.routes.js";
 import { bloquearSiTalleresDeshabilitado, bloquearNuevosArriendos } from "../middleware/moduloTalleres.middleware.js";
 
 const router = Router();
@@ -38,5 +39,6 @@ router.use("/notificaciones", notificacionRoutes);
 router.use("/switch-modulos", switchModuloRoutes);
 router.use("/agenda-residente", agendaResidenteRoutes);
 router.use("/pagos", pagoRoutes);
+router.use("/eventos", eventoRoutes);
 
 export default router;
