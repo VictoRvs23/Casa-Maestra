@@ -96,3 +96,18 @@ export const plantillaRecuperacion = ({ nombre, url, minutos }) => ({
     }),
     texto: `Hola ${nombre},\n\nPara crear una nueva contraseña entra a este enlace (sirve una vez y vence en ${minutos} minutos):\n${url}\n\nSi no fuiste tú, ignora este correo.\n\nCasa Maestra`,
 });
+
+export const plantillaEvento = ({ nombre, etiqueta, titulo, intro, datos, imagenUrl, url }) => ({
+    html: marco({
+        titulo: etiqueta,
+        cuerpoHtml: `${imagenUrl ? `<p style="margin:0 0 16px;"><img src="${esc(imagenUrl)}" alt="" width="504" style="display:block;width:100%;max-width:504px;border-radius:8px;border:1px solid #e2d3bf;"></p>` : ""}
+        <h2 style="margin:0 0 10px;font-size:19px;color:#3b2a1d;">${esc(titulo)}</h2>
+        <p style="margin:0 0 8px;font-size:15px;line-height:1.5;">Hola ${esc(nombre)},</p>
+        <p style="margin:0 0 14px;font-size:15px;line-height:1.5;">${esc(intro)}</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;line-height:1.7;">
+          ${datos.map(([k, v]) => `<tr><td style="padding-right:16px;color:#8a7360;vertical-align:top;">${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join("")}
+        </table>`,
+        boton: url ? { texto: "Ver el evento", url } : null,
+    }),
+    texto: `Hola ${nombre},\n\n${etiqueta}: ${titulo}\n${intro}\n\n${datos.map(([k, v]) => `${k}: ${v}`).join("\n")}\n${url ? `\n${url}\n` : ""}\nCasa Maestra`,
+});
