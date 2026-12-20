@@ -1,0 +1,143 @@
+.evg-barra {
+  margin-bottom: 1rem;
+}
+
+.evg-tabla-wrap {
+  overflow-x: auto;
+}
+
+.evg-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--papel-claro);
+}
+
+.evg-tabla th,
+.evg-tabla td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--linea);
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+.evg-tabla th {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cafe);
+}
+
+.evg-tabla a {
+  font-weight: 700;
+  color: var(--cafe-oscuro);
+}
+
+.evg-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.evg-tabla .evg-acciones {
+  margin-top: 0;
+}
+
+.evg-peligro {
+  color: var(--error-fg);
+}
+
+.evg-estado {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--exito-bg);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: capitalize;
+  color: var(--exito-fg);
+}
+
+.evg-estado.aplazado,
+.evg-estado.pendiente {
+  background: var(--aviso-bg);
+  color: var(--aviso-fg);
+}
+
+.evg-estado.terminado,
+.evg-estado.cancelada {
+  background: var(--beige-claro);
+  color: var(--cafe);
+}
+
+.evg-estado.rechazada {
+  background: var(--error-bg);
+  color: var(--error-fg);
+}
+
+.evg-modal {
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.evg-ayuda {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--cafe);
+}
+
+.evg-previa {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 4 / 3;
+  margin-top: 0.6rem;
+  border: 1.5px solid var(--cafe);
+  border-radius: 10px;
+  background-size: cover;
+  background-position: center;
+}
+
+.evg-solicitudes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evg-solicitud {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem 1.2rem;
+  border: 2px solid var(--cafe);
+  border-radius: 12px;
+  background: var(--papel-claro);
+}
+
+.evg-solicitud p {
+  margin: 0;
+}
+
+.evg-sol-cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.evg-sol-cabecera span:not(.evg-estado) {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--cafe);
+}
+
+.evg-sol-evento {
+  font-weight: 700;
+  color: var(--cafe-oscuro);
+}
+
+.evg-motivo {
+  margin-top: 1rem;
+}
