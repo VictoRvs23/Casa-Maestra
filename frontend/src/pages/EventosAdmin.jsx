@@ -40,7 +40,7 @@ const FORM_VACIO = {
   fecha_fin: "",
   hora_inicio: "10:00",
   hora_fin: "18:00",
-  lugar: "Casa Maestra",
+  lugar: "Casa Maestra, Mac Iver 1668, Concepción",
   estado: "proximamente",
   motivo_aplazo: "",
   participan_residentes: true,
@@ -251,7 +251,7 @@ export default function EventosAdmin() {
             {!cargando && eventos.length === 0 && <p className="estado-msg">Todavía no hay eventos creados.</p>}
 
             {eventos.length > 0 && (
-              <div className="evg-tabla-wrap taller-card">
+              <div className="evg-tabla-wrap">
                 <table className="evg-tabla">
                   <thead>
                     <tr>
@@ -259,7 +259,7 @@ export default function EventosAdmin() {
                       <th>Fecha</th>
                       <th>Estado</th>
                       <th>Expositores</th>
-                      <th aria-label="Acciones" />
+                      <th aria-label="Acciones" className="evg-th-acciones" />
                     </tr>
                   </thead>
                   <tbody>
@@ -273,13 +273,15 @@ export default function EventosAdmin() {
                           <span className={`evg-estado ${ev.estado}`}>{ETIQUETA_ESTADO_EVENTO[ev.estado]}</span>
                         </td>
                         <td>{ev.acepta_expositores ? ev.expositores : "No recibe"}</td>
-                        <td className="evg-acciones">
-                          <button type="button" className="btn-ghost" onClick={() => abrirEditar(ev)}>
-                            Editar
-                          </button>
-                          <button type="button" className="btn-ghost evg-peligro" onClick={() => eliminar(ev)}>
-                            Eliminar
-                          </button>
+                        <td>
+                          <div className="evg-acciones evg-acciones-fila">
+                            <button type="button" className="btn-ghost evg-mini" onClick={() => abrirEditar(ev)}>
+                              Editar
+                            </button>
+                            <button type="button" className="btn-ghost evg-mini evg-peligro" onClick={() => eliminar(ev)}>
+                              Eliminar
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -381,14 +383,16 @@ export default function EventosAdmin() {
                   <label>Lugar</label>
                   <input name="lugar" value={form.lugar} onChange={cambiar} maxLength={120} required />
                 </div>
-                <div className="form-group">
-                  <label>Estado</label>
-                  <select name="estado" value={form.estado} onChange={cambiar}>
-                    <option value="proximamente">Próximamente</option>
-                    <option value="aplazado">Aplazado</option>
-                    <option value="terminado">Terminado</option>
-                  </select>
-                </div>
+                {editando && (
+                  <div className="form-group">
+                    <label>Estado</label>
+                    <select name="estado" value={form.estado} onChange={cambiar}>
+                      <option value="proximamente">Próximamente</option>
+                      <option value="aplazado">Aplazado</option>
+                      <option value="terminado">Terminado</option>
+                    </select>
+                  </div>
+                )}
               </div>
 
               {form.estado === "aplazado" && (
