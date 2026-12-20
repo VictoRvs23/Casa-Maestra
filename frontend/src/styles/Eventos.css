@@ -1,28 +1,29 @@
 .ev-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
+  margin-bottom: 1.6rem;
+}
+
+.ev-btn {
+  margin-left: 0;
 }
 
 .ev-filtros {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.6rem;
-  margin: 1rem 0 1.4rem;
+  margin: 0 0 2.4rem;
 }
 
 .ev-filtro {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.45rem 1rem;
-  border: 1.5px solid var(--cafe);
+  padding: 0.4rem 1.1rem;
+  border: 2px solid var(--linea);
   border-radius: 999px;
   background: transparent;
   font: inherit;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--cafe);
+  color: var(--cafe-oscuro);
   cursor: pointer;
 }
 
@@ -41,8 +42,9 @@
 }
 
 .ev-filtro.activo {
+  border-color: var(--cafe);
   background: var(--cafe);
-  color: #fff;
+  color: var(--papel-claro);
 }
 
 .ev-filtro.activo span {
@@ -55,24 +57,21 @@
 .ev-destacado {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
-  margin-bottom: 1.8rem;
-  border: 2px solid var(--cafe);
-  border-radius: 16px 14px 17px 15px / 15px 17px 14px 16px;
-  background: var(--papel-claro);
-  box-shadow: 5px 5px 0 var(--cafe);
-  overflow: hidden;
+  gap: 1.8rem;
+  margin-bottom: 3.2rem;
   cursor: pointer;
 }
 
-.ev-destacado:hover,
-.ev-destacado:focus-visible {
-  box-shadow: 7px 7px 0 var(--cafe);
-  outline: none;
+.ev-destacado:focus-visible,
+.ev-card:focus-visible {
+  outline: 3px solid var(--negro);
+  outline-offset: 4px;
 }
 
 .ev-destacado-img {
   position: relative;
   min-height: 300px;
+  border-radius: 3px;
   background-size: cover;
   background-position: center;
 }
@@ -82,7 +81,7 @@
   flex-direction: column;
   justify-content: center;
   gap: 0.6rem;
-  padding: 1.8rem;
+  padding: 1rem 1.2rem 1rem 0.4rem;
 }
 
 .ev-etiqueta {
@@ -105,29 +104,19 @@
 .ev-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.4rem;
+  gap: 3.2rem 2.4rem;
 }
 
 .ev-card {
   display: flex;
   flex-direction: column;
-  border: 2px solid var(--cafe);
-  border-radius: 14px 12px 15px 13px / 13px 15px 12px 14px;
-  background: var(--papel-claro);
-  box-shadow: 4px 4px 0 var(--cafe);
-  overflow: hidden;
   cursor: pointer;
-}
-
-.ev-card:hover,
-.ev-card:focus-visible {
-  box-shadow: 6px 6px 0 var(--cafe);
-  outline: none;
 }
 
 .ev-card-img {
   position: relative;
   aspect-ratio: 4 / 3;
+  border-radius: 3px;
   background-size: cover;
   background-position: center;
 }
@@ -141,7 +130,7 @@
   flex: 1;
   flex-direction: column;
   gap: 0.6rem;
-  padding: 1rem 1.1rem 1.2rem;
+  padding: 1rem 0.4rem 0;
 }
 
 .ev-card-cabecera {
