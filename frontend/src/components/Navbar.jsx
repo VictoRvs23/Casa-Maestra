@@ -64,6 +64,8 @@ const Navbar = () => {
                     )}
                     <li><NavLink to="/taller0" className={({ isActive }) => (isActive ? "activo" : "")}>Taller 0</NavLink></li>
                     <li><NavLink to="/soporte" className={({ isActive }) => (isActive ? "activo" : "")}>Soporte</NavLink></li>
+                    <li><NavLink to="/eventos" className={({ isActive }) => (isActive ? "activo" : "")}>Eventos</NavLink></li>
+                    
                     {user?.rol === "Residente" && (
                         <li><NavLink to="/mi-pagina" className={({ isActive }) => (isActive ? "activo" : "")}>Mi página</NavLink></li>
                     )}
