@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft } from "@sketchicon/lucide";
+import Icono from "../components/Icono.jsx";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import GaleriaEvento from "../components/GaleriaEvento.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
 import { getImagenUrl } from "../services/taller.services.js";
@@ -21,6 +23,7 @@ import {
   ETIQUETA_ESTADO_EVENTO,
 } from "../services/evento.services.js";
 import "../styles/Taller.css";
+import "../styles/TallerDetalle.css";
 import "../styles/Eventos.css";
 import "../styles/EventosAdmin.css";
 
@@ -57,6 +60,7 @@ export default function EventosAdmin() {
   const { alerta, confirmar } = useAlerta();
   const { recortar, modalRecorte } = useRecorteImagen();
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const esStaff = user?.rol === "Fundador/a" || user?.rol === "Admin";
   const pestana = params.get("pestana") === "solicitudes" ? "solicitudes" : "eventos";
@@ -208,16 +212,24 @@ export default function EventosAdmin() {
     <div className="talleres-page">
       <Navbar />
 
+      <div className="detalle-esquina">
+        <button
+          type="button"
+          className="detalle-volver"
+          aria-label="Volver a eventos"
+          title="Volver a eventos"
+          onClick={() => navigate("/eventos")}
+        >
+          <Icono icon={ArrowLeft} size={18} />
+        </button>
+      </div>
+
       <div className="talleres-hero">
         <h1>Gestionar eventos</h1>
         <p>Crea eventos, súbeles el afiche, agrega fotos cuando terminen y responde las solicitudes de expositores.</p>
       </div>
 
       <div className="talleres-wrap">
-        <Link to="/eventos" className="evd-volver">
-          ← Ver página pública
-        </Link>
-
         <div className="ev-filtros" role="tablist">
           <button type="button" role="tab" aria-selected={pestana === "eventos"} className={`ev-filtro ${pestana === "eventos" ? "activo" : ""}`} onClick={() => cambiarPestana("eventos")}>
             Eventos <span>{eventos.length}</span>
@@ -229,8 +241,8 @@ export default function EventosAdmin() {
 
         {pestana === "eventos" && (
           <>
-            <div className="evg-barra">
-              <button type="button" className="create-btn" onClick={abrirCrear}>
+            <div className="evg-barra talleres-filters">
+              <button type="button" className="create-btn ev-btn" onClick={abrirCrear}>
                 + Crear evento
               </button>
             </div>
@@ -239,7 +251,7 @@ export default function EventosAdmin() {
             {!cargando && eventos.length === 0 && <p className="estado-msg">Todavía no hay eventos creados.</p>}
 
             {eventos.length > 0 && (
-              <div className="evg-tabla-wrap">
+              <div className="evg-tabla-wrap taller-card">
                 <table className="evg-tabla">
                   <thead>
                     <tr>
@@ -295,7 +307,7 @@ export default function EventosAdmin() {
             {solicitudes && solicitudes.length > 0 && (
               <ul className="evg-solicitudes">
                 {solicitudes.map((s) => (
-                  <li key={s.id_solicitud} className="evg-solicitud">
+                  <li key={s.id_solicitud} className="evg-solicitud taller-card">
                     <div className="evg-sol-cabecera">
                       <div>
                         <b>{s.emprendimiento}</b>
