@@ -253,13 +253,20 @@ export default function EventosAdmin() {
             {eventos.length > 0 && (
               <div className="evg-tabla-wrap">
                 <table className="evg-tabla">
+                  <colgroup>
+                    <col style={{ width: "24%" }} />
+                    <col style={{ width: "26%" }} />
+                    <col style={{ width: "16%" }} />
+                    <col style={{ width: "12%" }} />
+                    <col style={{ width: "22%" }} />
+                  </colgroup>
                   <thead>
                     <tr>
                       <th>Evento</th>
                       <th>Fecha</th>
                       <th>Estado</th>
                       <th>Expositores</th>
-                      <th aria-label="Acciones" className="evg-th-acciones" />
+                      <th>Acciones</th>
                     </tr>
                   </thead>
                   <tbody>

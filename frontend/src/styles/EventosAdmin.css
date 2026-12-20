@@ -4,23 +4,33 @@
 
 .evg-tabla-wrap {
   overflow-x: auto;
-  padding: 0.9rem 1rem 1rem;
+  border: 2px solid var(--cafe);
+  border-radius: var(--radio-papel);
+  background: var(--papel-claro);
+  box-shadow: var(--sombra-suave);
 }
 
 .evg-tabla {
   width: 100%;
+  min-width: 640px;
   border-collapse: collapse;
 }
 
 .evg-tabla th,
 .evg-tabla td {
-  padding: 0.7rem 0.9rem;
-  border-bottom: 1px solid var(--linea);
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px dashed var(--linea);
   text-align: left;
-  font-size: 0.92rem;
+  vertical-align: middle;
+  font-size: 0.95rem;
+}
+
+.evg-tabla tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .evg-tabla th {
+  border-bottom: 2px solid var(--cafe);
   font-size: 0.74rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -32,6 +42,15 @@
   color: var(--cafe-oscuro);
 }
 
+.evg-tabla .evg-th-acciones {
+  width: 1%;
+}
+
+.evg-tabla td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
 .evg-acciones {
   display: flex;
   flex-wrap: wrap;
@@ -39,7 +58,14 @@
   margin-top: 0.4rem;
 }
 
-.evg-tabla .evg-acciones {
+
+.evg-mini {
+  padding: 0.3rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.evg-acciones-fila {
+  justify-content: flex-end;
   margin-top: 0;
 }
 
