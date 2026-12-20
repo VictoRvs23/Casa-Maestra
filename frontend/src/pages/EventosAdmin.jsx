@@ -3,7 +3,7 @@ import { Link, Navigate, useSearchParams } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import GaleriaEvento from "../components/GaleriaEvento.jsx";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/AuthContext.jsx";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
 import { getImagenUrl } from "../services/taller.services.js";
