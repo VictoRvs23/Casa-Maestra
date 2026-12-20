@@ -1,15 +1,15 @@
 .evg-barra {
-  margin-bottom: 1rem;
+  margin-bottom: 1.6rem;
 }
 
 .evg-tabla-wrap {
   overflow-x: auto;
+  padding: 0.9rem 1rem 1rem;
 }
 
 .evg-tabla {
   width: 100%;
   border-collapse: collapse;
-  background: var(--papel-claro);
 }
 
 .evg-tabla th,
@@ -111,10 +111,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  padding: 1rem 1.2rem;
-  border: 2px solid var(--cafe);
-  border-radius: 12px;
-  background: var(--papel-claro);
+  padding: 1.1rem 1.4rem 1.3rem;
 }
 
 .evg-solicitud p {
