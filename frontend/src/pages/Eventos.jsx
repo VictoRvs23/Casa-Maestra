@@ -108,12 +108,12 @@ export default function Eventos() {
         {(esStaff || tieneSolicitudes) && (
           <div className="talleres-filters ev-acciones">
             {esStaff && (
-              <button type="button" className="create-btn" onClick={() => navigate("/eventos/gestionar")}>
+              <button type="button" className="create-btn ev-btn" onClick={() => navigate("/eventos/gestionar")}>
                 Gestionar eventos
               </button>
             )}
             {tieneSolicitudes && (
-              <button type="button" className="create-btn" onClick={() => navigate("/eventos/solicitudes")}>
+              <button type="button" className="create-btn ev-btn" onClick={() => navigate("/eventos/solicitudes")}>
                 Mis solicitudes
               </button>
             )}
@@ -142,7 +142,7 @@ export default function Eventos() {
 
         {destacado && (
           <article
-            className="ev-destacado"
+            className="ev-destacado taller-card"
             role="link"
             tabIndex={0}
             aria-label={`Ver detalles de ${destacado.titulo}`}
@@ -172,7 +172,7 @@ export default function Eventos() {
             const f = diaMesEvento(e.fecha_inicio);
             return (
               <article
-                className="ev-card"
+                className="ev-card taller-card"
                 key={e.id_evento}
                 role="link"
                 tabIndex={0}
