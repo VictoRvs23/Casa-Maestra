@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
+import { ArrowLeft } from "@sketchicon/lucide";
+import Icono from "../components/Icono.jsx";
 import CarruselImagenes from "../components/CarruselImagenes.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
@@ -15,6 +17,7 @@ import {
 } from "../services/evento.services.js";
 import "../styles/Taller.css";
 import "../styles/Eventos.css";
+import "../styles/TallerDetalle.css";
 import "../styles/EventoDetalle.css";
 
 const FORM_VACIO = {
@@ -32,6 +35,7 @@ export default function EventoDetalle() {
   const { id_evento } = useParams();
   const { user } = useAuth();
   const { alerta } = useAlerta();
+  const navigate = useNavigate();
 
   const [evento, setEvento] = useState(null);
   const [error, setError] = useState("");
@@ -84,7 +88,7 @@ export default function EventoDetalle() {
       setEnviando(false);
     }
   };
- 
+  
   const imagenes =
     evento?.estado === "terminado" && evento.galeria.length > 0
       ? evento.galeria.map((i) => getImagenUrl(i.ruta))
@@ -98,25 +102,34 @@ export default function EventoDetalle() {
     <div className="talleres-page">
       <Navbar />
 
-      <div className="talleres-wrap evd-wrap">
-        <Link to="/eventos" className="evd-volver">
-          ← Volver a eventos
-        </Link>
+      <div className="detalle-esquina">
+        <button
+          type="button"
+          className="detalle-volver"
+          aria-label="Volver a eventos"
+          title="Volver a eventos"
+          onClick={() => navigate("/eventos")}
+        >
+          <Icono icon={ArrowLeft} size={18} />
+        </button>
+      </div>
+
+      <div className="talleres-wrap detalle-wrap evd-wrap">
 
         {!evento && !error && <p className="estado-msg">Cargando evento...</p>}
         {error && <p className="estado-msg estado-error">{error}</p>}
 
         {evento && (
-          <article className="evd-card">
+          <article className="taller-card detalle-card evd-card">
             {imagenes.length > 0 ? (
               <CarruselImagenes imagenes={imagenes} alt={evento.titulo} />
             ) : (
-              <div className="evd-sin-imagen" role="img" aria-label="Evento sin imagen" />
+              <div className="taller-img detalle-img ev-sin-imagen" role="img" aria-label="Evento sin imagen" />
             )}
 
-            <div className="evd-info">
+            <div className="taller-info detalle-info evd-info">
               <span className={`ev-estado evd-estado ${evento.estado}`}>{ETIQUETA_ESTADO_EVENTO[evento.estado]}</span>
-              <h1>{evento.titulo}</h1>
+              <h1 className="detalle-titulo">{evento.titulo}</h1>
 
               {evento.estado === "aplazado" && (
                 <div className="evd-aviso">
