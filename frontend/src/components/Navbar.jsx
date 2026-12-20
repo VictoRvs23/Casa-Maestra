@@ -64,14 +64,13 @@ const Navbar = () => {
                     )}
                     <li><NavLink to="/taller0" className={({ isActive }) => (isActive ? "activo" : "")}>Taller 0</NavLink></li>
                     <li><NavLink to="/soporte" className={({ isActive }) => (isActive ? "activo" : "")}>Soporte</NavLink></li>
-                    <li><NavLink to="/eventos" className={({ isActive }) => (isActive ? "activo" : "")}>Eventos</NavLink></li>
-                    
                     {user?.rol === "Residente" && (
                         <li><NavLink to="/mi-pagina" className={({ isActive }) => (isActive ? "activo" : "")}>Mi página</NavLink></li>
                     )}
                     {user?.rol === "Residente" && (
                         <li><NavLink to="/mi-agenda" className={({ isActive }) => (isActive ? "activo" : "")}>Mi agenda</NavLink></li>
                     )}
+                    <li><NavLink to="/eventos" className={({ isActive }) => (isActive ? "activo" : "")}>Eventos</NavLink></li>
                     {user?.rol === "Admin" || user?.rol === "Fundador/a" || user?.rol === "Residente" || user?.rol === "Tallerista" || user?.pagos_habilitado ? (
                         <li><NavLink to="/pagos" className={({ isActive }) => (isActive ? "activo" : "")}>Pagos</NavLink></li>
                     ) : null}
