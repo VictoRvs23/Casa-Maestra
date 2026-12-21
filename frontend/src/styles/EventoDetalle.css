@@ -105,15 +105,9 @@
   font-size: 0.92rem;
 }
 
-.evd-login,
-.evd-gestionar {
+.evd-login {
   display: inline-block;
   text-decoration: none;
-}
-
-.evd-gestionar {
-  font-weight: 700;
-  color: var(--cafe);
 }
 
 .evd-modal {
