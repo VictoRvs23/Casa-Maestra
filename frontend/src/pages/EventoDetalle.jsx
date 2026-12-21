@@ -88,7 +88,7 @@ export default function EventoDetalle() {
       setEnviando(false);
     }
   };
-  
+
   const imagenes =
     evento?.estado === "terminado" && evento.galeria.length > 0
       ? evento.galeria.map((i) => getImagenUrl(i.ruta))
@@ -195,12 +195,6 @@ export default function EventoDetalle() {
                     </Link>
                   )}
                 </div>
-              )}
-
-              {esStaff && (
-                <Link to="/eventos/gestionar" className="evd-gestionar">
-                  Gestionar este evento
-                </Link>
               )}
             </div>
           </article>
