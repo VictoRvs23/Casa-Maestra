@@ -60,6 +60,7 @@ export const getUsuariosService = async (query) => {
             "usuario.email",
             "usuario.telefono",
             "usuario.rol",
+            "usuario.tambien_residente",
         ])
         .orderBy("usuario.created_at", "DESC");
 
@@ -127,7 +128,7 @@ export const ascenderRolService = async (id_usuario, rolNuevo) => {
     const actualizado = await usuarioRepository.findOneBy({ id_usuario: usuario.id_usuario });
 
     await notificarCambioRol(actualizado.id_usuario, actualizado.rol);
-    await sincronizarTarjetaConRol(actualizado, rolAnterior);
+    await sincronizarTarjetaConRol(actualizado, rolAnterior, usuario.tambien_residente);
     return true;
 };
 
@@ -142,14 +143,16 @@ export const updateUsuarioService = async (id_usuario, data) => {
 
     if (data.fecha_nacimiento === "") data.fecha_nacimiento = null;
 
-    const { rol: rolAnterior, email: emailAnterior } = usuario;
+    const { rol: rolAnterior, email: emailAnterior, tambien_residente: tambienAnterior } = usuario;
 
     await usuarioRepository.update(id_usuario, data);
     const actualizado = await usuarioRepository.findOneBy({ id_usuario: parseInt(id_usuario) });
 
     if (actualizado.rol !== rolAnterior) {
         await notificarCambioRol(actualizado.id_usuario, actualizado.rol);
-        await sincronizarTarjetaConRol(actualizado, rolAnterior);
+    }
+    if (actualizado.rol !== rolAnterior || actualizado.tambien_residente !== tambienAnterior) {
+        await sincronizarTarjetaConRol(actualizado, rolAnterior, tambienAnterior);
     }
     if (actualizado.email !== emailAnterior) await notificarCambioCorreo(actualizado.id_usuario);
 
