@@ -58,6 +58,11 @@ const UsuarioEntity = new EntitySchema({
             length: 20,
             nullable: false,
         },
+        tambien_residente: {
+            type: "boolean",
+            default: false,
+            nullable: false,
+        },
         reset_token_hash: {
             type: "varchar",
             length: 64,
