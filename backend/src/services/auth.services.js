@@ -17,6 +17,9 @@ const pagosHabilitado = async (usuario) => {
     return reservas > 0;
 };
 
+const esResidente = (usuario) =>
+    usuario.rol === "Residente" || (["Admin", "Fundador/a"].includes(usuario.rol) && Boolean(usuario.tambien_residente));
+
 export const loginService = async ({ email, contraseña }) => {
     const usuario = await usuarioRepository.findOneBy({ email });
     if (!usuario) {
@@ -45,6 +48,7 @@ export const loginService = async ({ email, contraseña }) => {
             email: usuario.email,
             telefono: usuario.telefono,
             rol: usuario.rol,
+            es_residente: esResidente(usuario),
             pagos_habilitado: await pagosHabilitado(usuario)
         } 
     };
@@ -71,6 +75,7 @@ export const renovarSesionService = async (id_usuario) => {
             email: usuario.email,
             telefono: usuario.telefono,
             rol: usuario.rol,
+            es_residente: esResidente(usuario),
             pagos_habilitado: await pagosHabilitado(usuario)
         }
     };
