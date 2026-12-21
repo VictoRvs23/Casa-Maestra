@@ -38,7 +38,7 @@
   color: var(--cafe);
 }
 
-.evg-tabla a {
+.evg-tabla .evg-nombre {
   font-weight: 700;
   color: var(--cafe-oscuro);
 }
