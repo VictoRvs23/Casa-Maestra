@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
 import Navbar from "../components/Navbar.jsx";
@@ -272,9 +272,7 @@ export default function EventosAdmin() {
                   <tbody>
                     {eventos.map((ev) => (
                       <tr key={ev.id_evento}>
-                        <td>
-                          <Link to={`/eventos/${ev.id_evento}`}>{ev.titulo}</Link>
-                        </td>
+                        <td className="evg-nombre">{ev.titulo}</td>
                         <td>{rangoEvento(ev)}</td>
                         <td>
                           <span className={`evg-estado ${ev.estado}`}>{ETIQUETA_ESTADO_EVENTO[ev.estado]}</span>
