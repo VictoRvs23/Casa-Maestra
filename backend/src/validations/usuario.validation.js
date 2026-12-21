@@ -162,6 +162,9 @@ export const ActualizarUsuarioValidation = Joi.object({
     rol: Joi.string().valid(...ROLES_VALIDOS).messages({
         "any.only": "El rol elegido no es válido.",
     }),
+    tambien_residente: Joi.boolean().messages({
+        "boolean.base": "El valor de residente no es válido.",
+    }),
 })
     .min(1)
     .unknown(false)
