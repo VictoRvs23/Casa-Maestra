@@ -18,7 +18,7 @@ import {
     responderCita,
 } from "../controllers/citaResidente.controller.js";
 import { verifyToken } from "../middleware/auth.middleware.js";
-import { authorizeRoles } from "../middleware/authorization.middleware.js";
+import { esResidente } from "../middleware/residente.middleware.js";
 import { uploadImagenServicio } from "../upload/servicio.upload.js";
 import { handleMulterError } from "../middleware/multerError.middleware.js";
 import { validateBody } from "../middleware/validateBody.js";
@@ -33,10 +33,10 @@ router.post("/citas", verifyToken, validateBody(CitaValidation), crearCita);
 router.get("/citas/mias", verifyToken, getMisCitas);
 router.patch("/citas/:id_cita/cancelar", verifyToken, cancelarCita);
 
-router.get("/citas", verifyToken, authorizeRoles("Residente"), getCitasResidente);
-router.patch("/citas/:id_cita/responder", verifyToken, authorizeRoles("Residente"), validateBody(RespuestaCitaValidation), responderCita);
+router.get("/citas", verifyToken, esResidente, getCitasResidente);
+router.patch("/citas/:id_cita/responder", verifyToken, esResidente, validateBody(RespuestaCitaValidation), responderCita);
 
-router.use(verifyToken, authorizeRoles("Residente"));
+router.use(verifyToken, esResidente);
 
 router.get("/servicios", getMisServicios);
 router.post("/servicios", uploadImagenServicio.single("imagen"), handleMulterError, validateBody(ServicioValidation), crearServicio);
