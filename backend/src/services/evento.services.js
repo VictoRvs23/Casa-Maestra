@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { In, Not } from "typeorm";
 import { AppDataSource } from "../config/configDb.js";
 import EventoEntity from "../entities/evento.entity.js";
@@ -137,8 +139,9 @@ const enviarAvisos = async (evento, { etiqueta, intro, asunto }) => {
     ];
     if (visible === "aplazado" && evento.motivo_aplazo) datos.push(["Motivo", evento.motivo_aplazo]);
 
-    const base = process.env.BACKEND_URL;
-    const imagenUrl = evento.imagen && base ? `${base}${evento.imagen}` : null;
+    const rutaAfiche = evento.imagen ? path.resolve(String(evento.imagen).slice(1)) : null;
+    const conImagen = Boolean(rutaAfiche && fs.existsSync(rutaAfiche));
+    const adjuntos = conImagen ? [{ filename: path.basename(rutaAfiche), path: rutaAfiche, cid: "afiche-evento" }] : undefined;
 
     for (const persona of personas) {
         if (!persona.email) continue;
@@ -148,10 +151,10 @@ const enviarAvisos = async (evento, { etiqueta, intro, asunto }) => {
             titulo: evento.titulo,
             intro,
             datos,
-            imagenUrl,
+            conImagen,
             url: `${FRONTEND_URL}/eventos/${evento.id_evento}`,
         });
-        await enviarCorreo({ para: persona.email, asunto, html, texto });
+        await enviarCorreo({ para: persona.email, asunto, html, texto, adjuntos });
     }
 };
 
