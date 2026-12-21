@@ -259,8 +259,7 @@ export const actualizarEventoService = async (id, datos, archivo) => {
 
     const actualizado = await eventoRepository.findOneBy({ id_evento });
 
-    const cambioAlgoImportante = Object.keys(antes).some((k) => String(antes[k]) !== String(k === "fecha_fin" ? fecha_fin : cambios[k]));
-    if (datos.avisar && cambioAlgoImportante && actualizado.estado !== "terminado") {
+    if (datos.avisar && actualizado.estado !== "terminado") {
         const aplazado = actualizado.estado === "aplazado";
         avisarEnSegundoPlano(actualizado, {
             etiqueta: aplazado ? "Evento aplazado" : "Cambios en el evento",
