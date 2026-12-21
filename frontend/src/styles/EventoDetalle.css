@@ -1,0 +1,139 @@
+.evd-card {
+  align-items: start;
+}
+
+.evd-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.evd-info .detalle-titulo {
+  margin: 0;
+}
+
+.evd-estado {
+  position: static;
+  align-self: flex-start;
+}
+
+.evd-aviso {
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background: var(--aviso-bg);
+  color: var(--aviso-fg);
+  font-size: 0.92rem;
+}
+
+.evd-aviso small {
+  display: block;
+  margin-top: 0.3rem;
+}
+
+.evd-datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem 1.2rem;
+  margin: 0;
+}
+
+.evd-datos dt {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cafe);
+}
+
+.evd-datos dd {
+  margin: 0.1rem 0 0;
+}
+
+.evd-desc {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.evd-nota {
+  margin: 0;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.evd-expositores h2,
+.evd-solicitar h2 {
+  margin: 0 0 0.5rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.2rem;
+  color: var(--cafe-oscuro);
+}
+
+.evd-expositores ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evd-expositores li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  padding: 0.6rem 0.9rem;
+  border: 1.5px solid var(--linea);
+  border-radius: 10px;
+  background: var(--papel-claro);
+}
+
+.evd-expositores li span,
+.evd-expositores li small {
+  color: var(--cafe);
+}
+
+.evd-solicitar {
+  padding: 1.1rem 1.2rem;
+  border: 2px dashed var(--cafe);
+  border-radius: 12px;
+  background: var(--papel-claro);
+}
+
+.evd-solicitar p {
+  margin: 0 0 0.8rem;
+  font-size: 0.92rem;
+}
+
+.evd-login {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.evd-modal {
+  max-width: 640px;
+}
+
+.evd-modal-sub {
+  margin: -0.4rem 0 1rem;
+  color: var(--cafe);
+}
+
+.evd-contador {
+  display: block;
+  margin-top: 0.2rem;
+  text-align: right;
+  color: var(--cafe);
+}
+
+.evd-modal-aviso {
+  margin: 0.4rem 0 0;
+  font-size: 0.86rem;
+  color: var(--cafe);
+}
+
+@media (max-width: 560px) {
+  .evd-datos {
+    grid-template-columns: 1fr;
+  }
+}

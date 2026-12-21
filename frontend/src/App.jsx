@@ -20,6 +20,10 @@ import MiAgenda from "./pages/MiAgenda.jsx";
 import OlvideClave from "./pages/OlvideClave.jsx";
 import RestablecerClave from "./pages/RestablecerClave.jsx";
 import Pagos from "./pages/Pagos.jsx";
+import Eventos from "./pages/Eventos.jsx";
+import EventoDetalle from "./pages/EventoDetalle.jsx";
+import EventosAdmin from "./pages/EventosAdmin.jsx";
+import MisSolicitudesEvento from "./pages/MisSolicitudesEvento.jsx";
 
 function App() {
   return (
@@ -70,6 +74,12 @@ function App() {
 
         {/* Ruta de Usuarios */}
         <Route path="/usuarios" element={<Usuario />} />
+
+        {/* Rutas de Eventos */}
+        <Route path="/eventos" element={<Eventos />} />
+        <Route path="/eventos/solicitudes" element={<MisSolicitudesEvento />} />
+        <Route path="/eventos/gestionar" element={<EventosAdmin />} />
+        <Route path="/eventos/:id_evento" element={<EventoDetalle />} />
 
         {/* Ruta de Pagos */}
         <Route path="/pagos" element={<Pagos />} />

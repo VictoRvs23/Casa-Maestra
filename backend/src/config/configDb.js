@@ -21,6 +21,9 @@ import AsignacionTallerEntity from "../entities/asignacionTaller.entity.js";
 import TallerImagenEntity from "../entities/tallerImagen.entity.js";
 import PagoEntity from "../entities/pago.entity.js";
 import SolicitudArriendoEntity from "../entities/solicitudArriendo.entity.js";
+import EventoEntity from "../entities/evento.entity.js";
+import EventoImagenEntity from "../entities/eventoImagen.entity.js";
+import SolicitudExpositorEntity from "../entities/solicitudExpositor.entity.js";
 import { createUsuarios, createTalleres} from "./InitDb.js";
 import { createTaller0 } from "./InitTaller0.js";
 
@@ -52,7 +55,10 @@ export const AppDataSource = new DataSource({
     AsignacionTallerEntity,
     PagoEntity,
     TallerImagenEntity,
-    SolicitudArriendoEntity
+    SolicitudArriendoEntity,
+    EventoEntity,
+    EventoImagenEntity,
+    SolicitudExpositorEntity
   ],
   synchronize: true,
   logging: false,
