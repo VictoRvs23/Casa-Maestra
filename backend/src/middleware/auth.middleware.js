@@ -1,8 +1,10 @@
 "use strict";
 import jwt from "jsonwebtoken";
 import { JWT_SECRET } from "../config/configEnv.js";
+import { AppDataSource } from "../config/configDb.js";
+import UsuarioEntity from "../entities/usuario.entity.js";
 
-export function verifyToken(req, res, next) {
+export async function verifyToken(req, res, next) {
     try {
         const authHeader = req.headers["authorization"];
         
@@ -20,7 +22,18 @@ export function verifyToken(req, res, next) {
             rol: decoded.rol, 
             nombre: decoded.nombre,
         };
-        
+
+        const cuenta = await AppDataSource.getRepository(UsuarioEntity).findOne({
+            where: { id_usuario: parseInt(decoded.id_usuario) },
+            select: ["id_usuario", "activo"],
+        });
+        if (cuenta && cuenta.activo === false) {
+            return res.status(401).json({
+                code: "CUENTA_DESACTIVADA",
+                message: "Tu cuenta está desactivada. Contacta al equipo de Casa Maestra.",
+            });
+        }
+
         return next();
     } catch (error) {
         return res.status(403).json({ 
