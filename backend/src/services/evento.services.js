@@ -124,7 +124,7 @@ export const getEventoService = async (id) => {
 
 const destinatarios = async () =>
     await usuarioRepository.find({
-        where: { rol: Not(In(ROLES_STAFF)) },
+        where: { rol: Not(In(ROLES_STAFF)), activo: true },
         select: { id_usuario: true, nombre: true, email: true },
     });
 
