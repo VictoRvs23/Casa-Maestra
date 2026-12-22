@@ -2,7 +2,7 @@ import { AppDataSource } from "../config/configDb.js";
 import UsuarioEntity from "../entities/usuario.entity.js";
 import bcrypt from "bcrypt";
 import { ILike, In } from "typeorm";
-import { sincronizarTarjetaConRol, ocultarTarjetaDeUsuario } from "./tarjeta.services.js";
+import { sincronizarTarjetaConRol, ocultarTarjetaDeUsuario, asegurarTarjetaDeUsuario, debeTenerTarjeta } from "./tarjeta.services.js";
 import { notificarCambioContrasena, notificarCambioCorreo, notificarCambioRol } from "./notificacion.eventos.js";
 
 const usuarioRepository = AppDataSource.getRepository(UsuarioEntity);
@@ -61,6 +61,7 @@ export const getUsuariosService = async (query) => {
             "usuario.telefono",
             "usuario.rol",
             "usuario.tambien_residente",
+            "usuario.activo",
         ])
         .orderBy("usuario.created_at", "DESC");
 
@@ -183,4 +184,34 @@ export const deleteUsuarioService = async (id_usuario) => {
     await ocultarTarjetaDeUsuario(usuario.id_usuario);
     await usuarioRepository.delete(id_usuario);
     return true;
+};
+
+export const cambiarEstadoUsuarioService = async (id_usuario, activo, id_solicitante) => {
+    const usuario = await usuarioRepository.findOneBy({ id_usuario: parseInt(id_usuario) });
+    if (!usuario) throw { status: 404, message: "Usuario no encontrado" };
+
+    if (usuario.activo === activo) return usuario;
+
+    if (!activo) {
+        if (String(usuario.id_usuario) === String(id_solicitante)) {
+            throw { status: 403, message: "No puedes desactivar tu propia cuenta." };
+        }
+
+        if (ROLES_GESTION.includes(usuario.rol)) {
+            const gestoresActivos = await usuarioRepository.count({ where: { rol: In(ROLES_GESTION), activo: true } });
+            if (gestoresActivos <= 1) {
+                throw { status: 409, message: "Debe quedar al menos un Admin o Fundador/a activo en el sistema." };
+            }
+        }
+    }
+
+    await usuarioRepository.update(usuario.id_usuario, { activo });
+    const actualizado = await usuarioRepository.findOneBy({ id_usuario: usuario.id_usuario });
+
+    if (debeTenerTarjeta(actualizado)) {
+        if (activo) await asegurarTarjetaDeUsuario(actualizado);
+        else await ocultarTarjetaDeUsuario(actualizado.id_usuario);
+    }
+
+    return actualizado;
 };

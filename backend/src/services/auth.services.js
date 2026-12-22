@@ -31,6 +31,10 @@ export const loginService = async ({ email, contraseña }) => {
         throw { status: 401, message: "Contraseña incorrecta" };
     }
 
+    if (usuario.activo === false) {
+        throw { status: 403, message: "Tu cuenta está desactivada. Contacta al equipo de Casa Maestra." };
+    }
+
     const token = jwt.sign(
         { id_usuario: usuario.id_usuario, nombre_usuario: usuario.nombre_usuario, nombre: usuario.nombre,
             apellido: usuario.apellido, email: usuario.email, telefono: usuario.telefono, rol: usuario.rol },
@@ -57,6 +61,9 @@ export const loginService = async ({ email, contraseña }) => {
 export const renovarSesionService = async (id_usuario) => {
     const usuario = await usuarioRepository.findOneBy({ id_usuario: parseInt(id_usuario) });
     if (!usuario) throw { status: 404, message: "Usuario no encontrado" };
+    if (usuario.activo === false) {
+        throw { status: 401, message: "Tu cuenta está desactivada. Contacta al equipo de Casa Maestra." };
+    }
 
     const token = jwt.sign(
         { id_usuario: usuario.id_usuario, nombre_usuario: usuario.nombre_usuario, nombre: usuario.nombre,

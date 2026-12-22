@@ -2,8 +2,8 @@ import React, { useEffect, useState, useCallback } from "react";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import { useAlerta } from "../context/AlertaContext.jsx";
-import { getUsuarios, updateUsuario, deleteUsuario, createUsuario, solicitarRestablecerClave } from "../services/usuario.services.js";
-import { Funnel, Pencil, Trash2 } from "@sketchicon/lucide";
+import { getUsuarios, updateUsuario, deleteUsuario, createUsuario, solicitarRestablecerClave, cambiarEstadoUsuario } from "../services/usuario.services.js";
+import { Funnel, Pencil, Trash2, Ban, UserCheck } from "@sketchicon/lucide";
 import Icono from "../components/Icono.jsx";
 import CampoContrasena from "../components/CampoContrasena.jsx";
 import RolCombobox from "../components/RolCombobox.jsx";
@@ -104,6 +104,25 @@ const usuariosOrdenados = Array.isArray(usuarios)
     } catch (err) {
       console.error(err);
       alerta("No se pudo eliminar el usuario.", { tipo: "error" });
+    }
+  };
+
+  const handleEstado = async (usuario) => {
+    const desactivar = usuario.activo !== false;
+    const ok = await confirmar(
+      desactivar
+        ? `¿Desactivar la cuenta de ${usuario.nombre} ${usuario.apellido}? No podrá iniciar sesión, pero sus datos se conservan y puedes reactivarla cuando quieras.`
+        : `¿Reactivar la cuenta de ${usuario.nombre} ${usuario.apellido}?`,
+      { textoConfirmar: desactivar ? "Desactivar" : "Reactivar" }
+    );
+    if (!ok) return;
+    try {
+      await cambiarEstadoUsuario(usuario.id_usuario, !desactivar);
+      fetchUsuarios();
+      alerta(desactivar ? "La cuenta se desactivó." : "La cuenta se reactivó.", { tipo: "exito" });
+    } catch (err) {
+      console.error(err);
+      alerta(err.response?.data?.message || "No se pudo cambiar el estado de la cuenta.", { tipo: "error" });
     }
   };
 
@@ -244,7 +263,7 @@ const usuariosOrdenados = Array.isArray(usuarios)
                 usuariosOrdenados.map((u) => {
                   const rolInfo = ROL_DISPLAY[u.rol] || { label: u.rol, cls: "rol-cliente" };
                   return (
-                    <tr key={u.id_usuario}>
+                    <tr key={u.id_usuario} className={u.activo === false ? "fila-desactivada" : ""}>
                       <td>{u.nombre_usuario}</td>
                       <td>{u.nombre}</td>
                       <td>{u.apellido || "-----"}</td>
@@ -252,12 +271,23 @@ const usuariosOrdenados = Array.isArray(usuarios)
                       <td>{u.telefono || "-----"}</td>
                       <td>
                         <span className={`rol-pill ${rolInfo.cls}`}>{rolInfo.label}</span>
+                        {u.activo === false && <span className="estado-pill">Desactivada</span>}
                       </td>
                       <td>
                         <div className="acciones-cell">
                           <button className="icon-btn" onClick={() => abrirEdicion(u)} aria-label="Editar">
                             <Icono icon={Pencil} size={18} />
                           </button>
+                          {String(u.id_usuario) !== String(user?.id_usuario) && (
+                            <button
+                              className="icon-btn"
+                              onClick={() => handleEstado(u)}
+                              aria-label={u.activo === false ? "Reactivar cuenta" : "Desactivar cuenta"}
+                              title={u.activo === false ? "Reactivar cuenta" : "Desactivar cuenta"}
+                            >
+                              <Icono icon={u.activo === false ? UserCheck : Ban} size={18} />
+                            </button>
+                          )}
                           <button
                             className="icon-btn danger"
                             onClick={() => handleDelete(u)}

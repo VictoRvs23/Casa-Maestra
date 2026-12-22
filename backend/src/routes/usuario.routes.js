@@ -6,7 +6,8 @@ import { getUsuario,
     updateUsuario,
     cambiarContrasena,
     subirAvatar,
-    deleteUsuario
+    deleteUsuario,
+    cambiarEstadoUsuario
 } from "../controllers/usuario.controller.js";
 import { verifyToken} from "../middleware/auth.middleware.js";
 import { authorizeRoles } from "../middleware/authorization.middleware.js";
@@ -35,6 +36,7 @@ router.post("/", verifyToken, accesosPermitidos, validateBody(CrearUsuarioValida
 router.get("/:id_usuario", verifyToken, canEditarPerfil, getUsuario);
 
 router.put("/:id_usuario", verifyToken, canEditarPerfil, validateBody(ActualizarUsuarioValidation), updateUsuario);
+router.patch("/:id_usuario/estado", verifyToken, accesosPermitidos, cambiarEstadoUsuario);
 router.put("/:id_usuario/contrasena", verifyToken, canEditarPerfil, cambiarContrasena);
 router.put("/:id_usuario/avatar", verifyToken, canEditarPerfil, uploadAvatar.single("avatar"), handleMulterError, subirAvatar);
 

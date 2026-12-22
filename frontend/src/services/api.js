@@ -12,4 +12,18 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use(
+  (respuesta) => respuesta,
+  (error) => {
+    if (error.response?.data?.code === "CUENTA_DESACTIVADA") {
+      ["token", "user"].forEach((k) => {
+        localStorage.removeItem(k);
+        sessionStorage.removeItem(k);
+      });
+      if (window.location.pathname !== "/login") window.location.href = "/login";
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default api;
