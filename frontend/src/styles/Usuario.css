@@ -453,3 +453,20 @@ table.usuarios-table tbody td.celda-email {
   accent-color: var(--cafe);
   cursor: pointer;
 }
+
+.estado-pill {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.3rem 0.8rem;
+  border: 1.5px solid var(--error-fg);
+  border-radius: 14px;
+  background-color: var(--error-bg);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--error-fg);
+}
+
+tr.fila-desactivada td:not(:last-child) {
+  opacity: 0.6;
+}
