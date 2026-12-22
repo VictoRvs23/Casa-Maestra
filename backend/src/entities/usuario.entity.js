@@ -58,6 +58,11 @@ const UsuarioEntity = new EntitySchema({
             length: 20,
             nullable: false,
         },
+        activo: {
+            type: "boolean",
+            default: true,
+            nullable: false,
+        },
         tambien_residente: {
             type: "boolean",
             default: false,
