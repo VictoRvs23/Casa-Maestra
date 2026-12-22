@@ -73,9 +73,9 @@ export default function Rubro() {
             </section>
 
             <section className="rubro-seccion">
-              <h2>Residentes</h2>
+              <h2>Residentes y talleristas</h2>
               {rubro.artistas.length === 0 ? (
-                <p className="rubro-descripcion">Aún no hay residentes asignados a este rubro.</p>
+                <p className="rubro-descripcion">Aún no hay residentes ni talleristas asignados a este rubro.</p>
               ) : (
                 <div className="artistas-grid">
                   {rubro.artistas.map((a) => (
