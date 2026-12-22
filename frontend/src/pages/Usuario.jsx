@@ -107,11 +107,13 @@ const usuariosOrdenados = Array.isArray(usuarios)
     }
   };
 
-  const abrirEdicion = (u) => setEditando({ ...u, rolOriginal: u.rol });
+  const abrirEdicion = (u) => setEditando({ ...u, rolOriginal: u.rol, residenteOriginal: Boolean(u.tambien_residente) });
 
   const handleSaveEdit = async (e) => {
     e.preventDefault();
-    if (editando.rol === editando.rolOriginal) return;
+    const esStaffEditando = ["Admin", "Fundador/a"].includes(editando.rol);
+    const cambioResidente = esStaffEditando && Boolean(editando.tambien_residente) !== editando.residenteOriginal;
+    if (editando.rol === editando.rolOriginal && !cambioResidente) return;
 
     const sube = ["Admin", "Fundador/a"].includes(editando.rol) && !["Admin", "Fundador/a"].includes(editando.rolOriginal);
     if (sube) {
@@ -124,10 +126,13 @@ const usuariosOrdenados = Array.isArray(usuarios)
 
     setGuardandoRol(true);
     try {
-      await updateUsuario(editando.id_usuario, { rol: editando.rol });
+      await updateUsuario(editando.id_usuario, {
+        rol: editando.rol,
+        ...(esStaffEditando && { tambien_residente: Boolean(editando.tambien_residente) }),
+      });
       setEditando(null);
       fetchUsuarios();
-      alerta("El rol se actualizó correctamente.", { tipo: "exito" });
+      alerta("Los cambios se guardaron correctamente.", { tipo: "exito" });
     } catch (err) {
       console.error(err);
       alerta(err.response?.data?.message || "No se pudo guardar el cambio.", { tipo: "error" });
@@ -325,6 +330,22 @@ const usuariosOrdenados = Array.isArray(usuarios)
                 )}
               </div>
 
+              {["Admin", "Fundador/a"].includes(editando.rol) && (
+                <div className="modal-field">
+                  <label className="checkbox-row">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(editando.tambien_residente)}
+                      onChange={(e) => setEditando({ ...editando, tambien_residente: e.target.checked })}
+                    />
+                    También es residente
+                  </label>
+                  <p className="modal-ayuda">
+                    Tendrá su tarjeta, "Mi página" y "Mi agenda" como cualquier residente. No paga ni genera cuotas.
+                  </p>
+                </div>
+              )}
+
               <div className="modal-field">
                 <label>Contraseña</label>
                 <button
@@ -348,7 +369,11 @@ const usuariosOrdenados = Array.isArray(usuarios)
                 <button
                   type="submit"
                   className="btn-primary"
-                  disabled={guardandoRol || editando.rol === editando.rolOriginal}
+                  disabled={
+                    guardandoRol ||
+                    (editando.rol === editando.rolOriginal &&
+                      Boolean(editando.tambien_residente) === editando.residenteOriginal)
+                  }
                 >
                   {guardandoRol ? "Guardando..." : "Guardar cambios"}
                 </button>
