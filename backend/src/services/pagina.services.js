@@ -6,7 +6,7 @@ import ResidenteEntity from "../entities/residente.entity.js";
 import UsuarioEntity from "../entities/usuario.entity.js";
 import SeguimientoEntity from "../entities/seguimiento.entity.js";
 import { PREFIJO_URL_PAGINA } from "../config/paginaEstilos.js";
-import { asegurarTarjetaDeUsuario, buscarPorSlug, cambiosPorNombre } from "./tarjeta.services.js";
+import { asegurarTarjetaDeUsuario, debeTenerTarjeta, buscarPorSlug, cambiosPorNombre } from "./tarjeta.services.js";
 
 const paginaRepository = AppDataSource.getRepository(PaginaResidenteEntity);
 const residenteRepository = AppDataSource.getRepository(ResidenteEntity);
@@ -50,11 +50,11 @@ const getResidenteDeUsuario = async (id_usuario) => {
     if (residente) return residente;
 
     const usuario = await usuarioRepository.findOneBy({ id_usuario });
-    if (usuario?.rol === "Residente") return (await asegurarTarjetaDeUsuario(usuario)).residente;
+    if (usuario && debeTenerTarjeta(usuario)) return (await asegurarTarjetaDeUsuario(usuario)).residente;
 
     throw {
         status: 404,
-        message: "Tu cuenta no tiene una página de residente. Se crea cuando el equipo te asigna el rol Residente.",
+        message: "Tu cuenta no tiene una página de residente. Se crea cuando el equipo te asigna como residente.",
     };
 };
 

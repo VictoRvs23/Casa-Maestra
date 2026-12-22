@@ -102,9 +102,15 @@ export const ocultarTarjetaDeUsuario = async (id_usuario) => {
     await residenteRepository.update({ id_usuario: parseInt(id_usuario) }, { activa: false });
 };
 
-export const sincronizarTarjetaConRol = async (usuario, rolAnterior) => {
-    if (usuario.rol === rolAnterior) return;
+const ROLES_STAFF = ["Admin", "Fundador/a"];
 
-    if (usuario.rol === "Residente") await asegurarTarjetaDeUsuario(usuario);
-    else if (rolAnterior === "Residente") await ocultarTarjetaDeUsuario(usuario.id_usuario);
+export const debeTenerTarjeta = (usuario) =>
+    usuario.rol === "Residente" || (ROLES_STAFF.includes(usuario.rol) && Boolean(usuario.tambien_residente));
+
+export const sincronizarTarjetaConRol = async (usuario, rolAnterior, tambienResidenteAnterior = false) => {
+    const tenia = debeTenerTarjeta({ rol: rolAnterior, tambien_residente: tambienResidenteAnterior });
+    const tiene = debeTenerTarjeta(usuario);
+
+    if (tiene && !tenia) await asegurarTarjetaDeUsuario(usuario);
+    else if (!tiene && tenia) await ocultarTarjetaDeUsuario(usuario.id_usuario);
 };

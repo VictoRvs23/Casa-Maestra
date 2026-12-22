@@ -423,3 +423,33 @@ table.usuarios-table tbody td.celda-email {
   opacity: 0.6;
   cursor: wait;
 }
+
+.usuario-resumen ~ form .usuario-check {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border: 2px solid var(--linea);
+  border-radius: 12px;
+  background: var(--papel-claro);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cafe-oscuro);
+  cursor: pointer;
+}
+
+.usuario-resumen ~ form .usuario-check:hover {
+  border-color: var(--cafe);
+}
+
+.usuario-resumen ~ form .usuario-check input {
+  flex-shrink: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--cafe);
+  cursor: pointer;
+}

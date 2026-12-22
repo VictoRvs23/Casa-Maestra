@@ -11,6 +11,7 @@ import {
 } from "../controllers/residente.controller.js";
 import { verifyToken, identificarSiHay } from "../middleware/auth.middleware.js";
 import { authorizeRoles } from "../middleware/authorization.middleware.js";
+import { esResidente } from "../middleware/residente.middleware.js";
 import { validateBody } from "../middleware/validateBody.js";
 import { uploadImagenResidente } from "../upload/residente.upload.js";
 import { handleMulterError } from "../middleware/multerError.middleware.js";
@@ -19,8 +20,6 @@ import { ActualizarResidenteValidation } from "../validations/residente.validati
 const router = Router();
 
 const puedeGestionarResidentes = authorizeRoles("Fundador/a", "Admin");
-
-const esResidente = authorizeRoles("Residente");
 
 router.get("/", identificarSiHay, getResidentes);
 
