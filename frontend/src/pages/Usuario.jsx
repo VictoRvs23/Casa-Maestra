@@ -332,14 +332,17 @@ const usuariosOrdenados = Array.isArray(usuarios)
 
               {["Admin", "Fundador/a"].includes(editando.rol) && (
                 <div className="modal-field">
-                  <label className="checkbox-row">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(editando.tambien_residente)}
-                      onChange={(e) => setEditando({ ...editando, tambien_residente: e.target.checked })}
-                    />
-                    También es residente
-                  </label>
+                  <label id="tambien-residente-label">Residente</label>
+                  <div className="usuario-check-fila">
+                    <label className="usuario-check" aria-labelledby="tambien-residente-label">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(editando.tambien_residente)}
+                        onChange={(e) => setEditando({ ...editando, tambien_residente: e.target.checked })}
+                      />
+                      <span>También es residente</span>
+                    </label>
+                  </div>
                   <p className="modal-ayuda">
                     Tendrá su tarjeta, "Mi página" y "Mi agenda" como cualquier residente. No paga ni genera cuotas.
                   </p>
