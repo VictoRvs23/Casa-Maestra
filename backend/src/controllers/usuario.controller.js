@@ -129,3 +129,22 @@ export const deleteUsuario = async (req, res) => {
         res.status(500).json({ message: "Error interno al eliminar" });
     }
 };
+
+export const cambiarEstadoUsuario = async (req, res) => {
+    try {
+        const { activo } = req.body;
+        if (typeof activo !== "boolean") {
+            return res.status(400).json({ message: "Indica si la cuenta debe quedar activa o desactivada." });
+        }
+
+        const usuario = await usuarioService.cambiarEstadoUsuarioService(req.params.id_usuario, activo, req.usuario.id_usuario);
+        res.status(200).json({
+            message: activo ? "Cuenta activada" : "Cuenta desactivada",
+            usuario: { id_usuario: usuario.id_usuario, activo: usuario.activo },
+        });
+    } catch (error) {
+        if (error.status) return res.status(error.status).json({ message: error.message });
+        console.error("Error en cambiarEstadoUsuario:", error);
+        res.status(500).json({ message: "Error interno al cambiar el estado de la cuenta" });
+    }
+};
