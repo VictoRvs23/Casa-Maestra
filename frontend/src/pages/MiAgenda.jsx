@@ -109,13 +109,13 @@ export default function MiAgenda() {
   }, []);
 
   useEffect(() => {
-    if (!cargandoSesion && user?.rol === "Residente") cargar();
+    if (!cargandoSesion && (user?.rol === "Residente" || user?.es_residente)) cargar();
   }, [cargandoSesion, user, cargar]);
 
   const hayCambiosHorarios = useMemo(() => JSON.stringify(bloques) !== original, [bloques, original]);
 
   if (cargandoSesion) return null;
-  if (!user || user.rol !== "Residente") return <Navigate to="/" replace />;
+  if (!user || !(user.rol === "Residente" || user.es_residente)) return <Navigate to="/" replace />;
 
   const abrirCrear = () => {
     setEditandoId(null);
