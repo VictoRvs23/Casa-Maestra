@@ -30,7 +30,7 @@ export default function Residente() {
   const navigate = useNavigate();
   const { alerta, confirmar } = useAlerta();
   const puedeGestionar = user?.rol === "Fundador/a" || user?.rol === "Admin";
-  const esResidente = user?.rol === "Residente";
+  const esResidente = user?.rol === "Residente" || Boolean(user?.es_residente);
   const { recortar, modalRecorte } = useRecorteImagen();
   const [miTarjeta, setMiTarjeta] = useState(null);
   const [subiendoImagen, setSubiendoImagen] = useState(false);

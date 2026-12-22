@@ -291,9 +291,9 @@ const Inicio = () => {
               </div>
 
               <div className="form-group">
-                <label>Residentes que trabajan aquí</label>
+                <label>Residentes y talleristas que trabajan aquí</label>
                 {artistasDisponibles.length === 0 ? (
-                  <p className="artistas-vacio">No hay residentes registrados todavía.</p>
+                  <p className="artistas-vacio">No hay residentes ni talleristas registrados todavía.</p>
                 ) : (
                   <div className="artistas-checklist">
                     {artistasDisponibles.map((a) => (
