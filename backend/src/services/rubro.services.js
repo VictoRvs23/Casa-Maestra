@@ -8,7 +8,7 @@ import path from "path";
 const rubroRepository = AppDataSource.getRepository(RubroEntity);
 const usuarioRepository = AppDataSource.getRepository(UsuarioEntity);
 
-const ROLES_ARTISTA = ["Residente"];
+const ROLES_ARTISTA = ["Residente", "Tallerista"];
 
 const CAMPOS_ARTISTA = [
     "artista.id_usuario",
@@ -39,7 +39,7 @@ const resolverArtistas = async (ids) => {
     if (artistas.length !== ids.length) {
         throw {
             status: 400,
-            message: "Alguno de los artistas seleccionados no existe o no tiene rol de Residente.",
+            message: "Alguno de los artistas seleccionados no existe o no es Residente ni Tallerista.",
         };
     }
     return artistas;
