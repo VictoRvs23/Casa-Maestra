@@ -1,5 +1,6 @@
 "use strict";
 import * as usuarioService from "../services/usuario.services.js";
+import { registrarActividad } from "../services/actividad.services.js";
 
 export const getUsuario = async (req, res) => {
     try {
@@ -29,6 +30,7 @@ export const getUsuarios = async (req, res) => {
 export const createUsuario = async (req, res) => {
     try {
         const usuario = await usuarioService.createUsuarioService(req.body);
+        registrarActividad({ tipo: "cuentas", descripcion: `Creó la cuenta de ${usuario?.nombre_usuario ?? "un usuario"} (${usuario?.rol ?? "sin rol"})`, req });
         res.status(201).json({ message: "Usuario creado correctamente.", usuario });
 
     } catch (error) {
@@ -64,6 +66,9 @@ export const updateUsuario = async (req, res) => {
         }
 
         const usuario = await usuarioService.updateUsuarioService(req.params.id_usuario, data);
+        if (data.rol !== undefined && esGestor && !esPropio) {
+            registrarActividad({ tipo: "cuentas", descripcion: `Cambió el rol de ${usuario?.nombre_usuario ?? `la cuenta #${req.params.id_usuario}`} a ${data.rol}`, req });
+        }
         res.status(200).json({ message: "Usuario actualizado", usuario });
 
     } catch (error) {
@@ -91,6 +96,7 @@ export const cambiarContrasena = async (req, res) => {
         }
 
         await usuarioService.cambiarContrasenaService(req.params.id_usuario, contraseña_actual, contraseña_nueva);
+        registrarActividad({ tipo: "seguridad", descripcion: "Cambió su contraseña", req });
         res.status(200).json({ message: "Contraseña actualizada correctamente" });
 
     } catch (error) {
@@ -119,7 +125,19 @@ export const subirAvatar = async (req, res) => {
 
 export const deleteUsuario = async (req, res) => {
     try {
+        let nombreEliminado = "";
+        try {
+            nombreEliminado = (await usuarioService.getUsuarioService(req.params.id_usuario))?.nombre_usuario ?? "";
+        } catch {
+            nombreEliminado = "";
+        }
         await usuarioService.deleteUsuarioService(req.params.id_usuario);
+        const propia = String(req.usuario.id_usuario) === String(req.params.id_usuario);
+        registrarActividad({
+            tipo: "cuentas",
+            descripcion: propia ? "Eliminó su propia cuenta" : `Eliminó la cuenta de ${nombreEliminado || `#${req.params.id_usuario}`}`,
+            req,
+        });
         res.status(200).json({ message: "Usuario eliminado" });
 
     } catch (error) {
@@ -138,6 +156,11 @@ export const cambiarEstadoUsuario = async (req, res) => {
         }
 
         const usuario = await usuarioService.cambiarEstadoUsuarioService(req.params.id_usuario, activo, req.usuario.id_usuario);
+        registrarActividad({
+            tipo: "cuentas",
+            descripcion: `${activo ? "Activó" : "Desactivó"} la cuenta de ${usuario.nombre_usuario ?? `#${usuario.id_usuario}`}`,
+            req,
+        });
         res.status(200).json({
             message: activo ? "Cuenta activada" : "Cuenta desactivada",
             usuario: { id_usuario: usuario.id_usuario, activo: usuario.activo },
