@@ -1,5 +1,6 @@
 "use strict";
 import * as authService from "../services/auth.services.js";
+import { registrarActividad } from "../services/actividad.services.js";
 
 export async function login(req, res) {
   try {
@@ -7,6 +8,17 @@ export async function login(req, res) {
     res.status(200).json({ message: "Inicio de sesión exitoso", token, usuario});
 
   } catch (error) {
+
+    if ([401, 403, 404].includes(error.status)) {
+      const correo = String(req.body?.email ?? "").slice(0, 100);
+      registrarActividad({
+        tipo: "seguridad",
+        descripcion: error.status === 403
+          ? `Intento de ingreso a una cuenta desactivada (${correo})`
+          : `Intento fallido de ingreso con el correo ${correo}`,
+        req,
+      });
+    }
 
     if (error.status) return res.status(error.status).json({ message: error.message });
     console.error("Error en el login:", error);
@@ -30,6 +42,7 @@ export async function sesion(req, res) {
 export async function registro(req, res) {
   try {
     const { token, usuario } = await authService.registroService(req.body);
+    registrarActividad({ tipo: "cuentas", descripcion: "Se registró como cliente", req, actor: usuario });
     res.status(200).json({ message: "Registro exitoso", token, usuario});
 
   } catch (error) {
