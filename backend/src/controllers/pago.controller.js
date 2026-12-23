@@ -2,6 +2,7 @@
 import fs from "fs";
 import path from "path";
 import * as pagoService from "../services/pago.services.js";
+import { registrarActividad } from "../services/actividad.services.js";
 import { enviarBoletaPdf } from "../services/comprobante.pdf.js";
 import { enviarInformePdf } from "../services/informe.pdf.js";
 import { DIRECTORIO_COMPROBANTES } from "../upload/comprobante.upload.js";
@@ -31,6 +32,7 @@ export const getMisPagos = manejar("getMisPagos", "Error interno al obtener tus 
 export const subirComprobante = async (req, res) => {
     try {
         const pago = await pagoService.subirComprobanteService(req.usuario.id_usuario, req.params.id_pago, req.file);
+        registrarActividad({ tipo: "pagos", descripcion: `Subió el comprobante de transferencia del pago #${req.params.id_pago}`, req });
         res.status(200).json({ message: "Comprobante enviado. Lo revisaremos pronto.", pago });
     } catch (error) {
         if (req.file) fs.unlink(req.file.path, () => {});
@@ -64,6 +66,11 @@ export const revisarPago = manejar("revisarPago", "Error interno al revisar el p
     const { error, value } = RevisionPagoValidation.validate(req.body);
     if (error) return res.status(400).json({ message: error.details[0].message });
     const pago = await pagoService.revisarPagoService(req.params.id_pago, value, req.usuario.id_usuario);
+    registrarActividad({
+        tipo: "pagos",
+        descripcion: `${value.accion === "aprobar" ? "Confirmó" : "Rechazó el comprobante de"} el pago #${req.params.id_pago}`,
+        req,
+    });
     res.status(200).json({
         message: value.accion === "aprobar" ? "Pago confirmado" : "Comprobante rechazado",
         pago,
@@ -82,11 +89,13 @@ export const asignarTaller = manejar("asignarTaller", "Error interno al asignar 
     const { error, value } = AsignarTallerValidation.validate(req.body);
     if (error) return res.status(400).json({ message: error.details[0].message });
     const asignacion = await pagoService.asignarTallerService(value);
+    registrarActividad({ tipo: "reservas", descripcion: `Asignó un taller a un usuario (asignación #${asignacion?.id_asignacion ?? "nueva"})`, req });
     res.status(201).json({ message: "Taller asignado", asignacion });
 });
 
 export const terminarAsignacion = manejar("terminarAsignacion", "Error interno al terminar la asignación", async (req, res) => {
     await pagoService.terminarAsignacionService(req.params.id_asignacion);
+    registrarActividad({ tipo: "reservas", descripcion: `Terminó la asignación de taller #${req.params.id_asignacion}`, req });
     res.status(200).json({ message: "Asignación terminada" });
 });
 
@@ -124,6 +133,10 @@ export const retornoWebpay = async (req, res) => {
     } catch (error) {
         console.error("Error en retornoWebpay:", error);
         resultado = { estado: "error" };
+    }
+
+    if (resultado.id_pago) {
+        registrarActividad({ tipo: "pagos", descripcion: `Pago con tarjeta (Webpay) del pago #${resultado.id_pago}: ${resultado.estado}`, req });
     }
 
     const destino = new URL("/pagos", FRONTEND_URL);
