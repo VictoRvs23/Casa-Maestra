@@ -1,5 +1,6 @@
 "use strict";
 import * as reservaService from "../services/reserva.services.js";
+import { registrarActividad } from "../services/actividad.services.js";
 import {
     CrearReservaValidation,
     CrearReservasValidation,
@@ -39,6 +40,7 @@ export const crearReserva = async (req, res) => {
             if (error) return res.status(400).json({ message: error.details[0].message });
 
             const reservas = await reservaService.crearReservasService(req.usuario.id_usuario, value.reservas);
+            registrarActividad({ tipo: "reservas", descripcion: `Reservó ${reservas.length} ${reservas.length === 1 ? "hora" : "horas"} en el Taller 0`, req });
             const mensaje = reservas.length === 1 ? "Reserva creada, falta el pago" : "Reservas creadas, falta el pago";
             return res.status(201).json({ message: mensaje, reservas });
         }
@@ -48,6 +50,7 @@ export const crearReserva = async (req, res) => {
 
         const { acepta_politicas, ...datos } = value;
         const reserva = await reservaService.crearReservaService(req.usuario.id_usuario, datos);
+        registrarActividad({ tipo: "reservas", descripcion: "Reservó una hora en el Taller 0", req });
         res.status(201).json({ message: "Reserva creada, falta el pago", reserva });
     } catch (error) {
         if (error.status) return res.status(error.status).json({ message: error.message });
@@ -59,6 +62,7 @@ export const crearReserva = async (req, res) => {
 export const cancelarReserva = async (req, res) => {
     try {
         await reservaService.cancelarReservaService(req.params.id_reserva, req.usuario.id_usuario, req.usuario.rol);
+        registrarActividad({ tipo: "reservas", descripcion: `Canceló la reserva #${req.params.id_reserva} del Taller 0`, req });
         res.status(200).json({ message: "Reserva cancelada" });
     } catch (error) {
         if (error.status) return res.status(error.status).json({ message: error.message });
