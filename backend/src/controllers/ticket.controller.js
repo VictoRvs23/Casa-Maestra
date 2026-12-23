@@ -1,11 +1,13 @@
 "use strict";
 import * as ticketService from "../services/ticket.services.js";
+import { registrarActividad } from "../services/actividad.services.js";
 import { CATEGORIAS_SOPORTE } from "../config/categoriasSoporte.js";
 import { ESTADOS_TICKET } from "../config/estadosTicket.js";
 
 export const createTicket = async (req, res) => {
     try {
         const ticket = await ticketService.createTicketService(req.usuario.id_usuario, req.body);
+        registrarActividad({ tipo: "soporte", descripcion: "Abrió un ticket de soporte", req });
         res.status(201).json({ message: "Ticket creado", ticket });
     } catch (error) {
         console.error("Error en createTicket:", error);
@@ -45,6 +47,7 @@ export const getTickets = async (req, res) => {
 export const updateTicket = async (req, res) => {
     try {
         const ticket = await ticketService.updateTicketService(req.params.id_ticket, req.body, req.usuario.id_usuario);
+        registrarActividad({ tipo: "soporte", descripcion: `Actualizó el ticket de soporte #${req.params.id_ticket}`, req });
         res.status(200).json({ message: "Ticket actualizado", ticket });
     } catch (error) {
         if (error.status) return res.status(error.status).json({ message: error.message });
