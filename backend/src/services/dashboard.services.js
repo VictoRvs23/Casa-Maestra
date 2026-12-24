@@ -83,10 +83,10 @@ export const getResumenDashboardService = async ({ dias = 7 } = {}) => {
     ]);
 
     const pendientes = [
-        { clave: "solicitudes_arriendo", titulo: "Solicitudes de arriendo", detalle: "Esperan tu respuesta", n: solicitudesArriendo, ruta: "/talleres/solicitudes" },
+        { clave: "solicitudes_arriendo", titulo: "Solicitudes de arriendo", detalle: "Esperan tu respuesta", n: solicitudesArriendo, ruta: "/pagos?pestana=solicitudes" },
         { clave: "solicitudes_expositor", titulo: "Solicitudes de expositor", detalle: "Esperan tu respuesta", n: solicitudesExpositor, ruta: "/eventos/gestionar?pestana=solicitudes" },
         { clave: "pagos", titulo: "Pagos por revisar", detalle: "Transferencias con comprobante", n: pagosPorRevisar, ruta: "/pagos" },
-        { clave: "tickets", titulo: "Tickets de soporte abiertos", detalle: "Sin responder", n: ticketsAbiertos, ruta: "/soporte" },
+        { clave: "tickets", titulo: "Tickets de soporte abiertos", detalle: "Sin responder", n: ticketsAbiertos, ruta: "/soporte?tab=tickets" },
     ];
 
     return {
