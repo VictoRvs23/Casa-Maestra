@@ -24,6 +24,8 @@ import Eventos from "./pages/Eventos.jsx";
 import EventoDetalle from "./pages/EventoDetalle.jsx";
 import EventosAdmin from "./pages/EventosAdmin.jsx";
 import MisSolicitudesEvento from "./pages/MisSolicitudesEvento.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import DashboardActividad from "./pages/DashboardActividad.jsx";
 
 function App() {
   return (
@@ -80,6 +82,10 @@ function App() {
         <Route path="/eventos/solicitudes" element={<MisSolicitudesEvento />} />
         <Route path="/eventos/gestionar" element={<EventosAdmin />} />
         <Route path="/eventos/:id_evento" element={<EventoDetalle />} />
+
+        {/* Rutas del Dashboard */}
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard/actividad" element={<DashboardActividad />} />
 
         {/* Ruta de Pagos */}
         <Route path="/pagos" element={<Pagos />} />
