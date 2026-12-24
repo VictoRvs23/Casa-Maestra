@@ -1,5 +1,8 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft } from "@sketchicon/lucide";
+import Icono from "../components/Icono.jsx";
+import useVolver from "../hooks/useVolver.js";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import { useAuth } from "../context/AuthContext";
@@ -7,12 +10,17 @@ import PreguntasFrecuentes from "../components/soporte/PreguntaFrecuente.jsx";
 import MisTickets from "../components/soporte/MisTickets.jsx";
 import RegistroTickets from "../components/soporte/RegistroTickets.jsx";
 import "../styles/Soporte.css";
+import "../styles/TallerDetalle.css";
 
 export default function Soporte() {
   const { user } = useAuth();
   const esEquipo = user?.rol === "Fundador/a" || user?.rol === "Admin";
 
-  const [tab, setTab] = useState("preguntas");
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const { desdeDashboard, destino, etiqueta } = useVolver("/");
+
+  const [tab, setTab] = useState(params.get("tab") === "tickets" ? "tickets" : "preguntas");
 
   const tabs = [{ id: "preguntas", label: "Preguntas frecuentes" }];
   if (user) {
@@ -22,6 +30,14 @@ export default function Soporte() {
   return (
     <div className="soporte-page">
       <Navbar />
+
+      {desdeDashboard && (
+        <div className="detalle-esquina">
+          <button type="button" className="detalle-volver" aria-label={etiqueta} title={etiqueta} onClick={() => navigate(destino)}>
+            <Icono icon={ArrowLeft} size={18} />
+          </button>
+        </div>
+      )}
 
       <div className="soporte-hero">
         <h1>Soporte</h1>
