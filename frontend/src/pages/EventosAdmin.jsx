@@ -8,6 +8,7 @@ import GaleriaEvento from "../components/GaleriaEvento.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import useRecorteImagen from "../hooks/useRecorteImagen.jsx";
+import useVolver from "../hooks/useVolver.js";
 import { getImagenUrl } from "../services/taller.services.js";
 import {
   getEventos,
@@ -61,6 +62,7 @@ export default function EventosAdmin() {
   const { recortar, modalRecorte } = useRecorteImagen();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
+  const { destino, etiqueta, state: estadoRuta } = useVolver("/eventos");
 
   const esStaff = user?.rol === "Fundador/a" || user?.rol === "Admin";
   const pestana = params.get("pestana") === "solicitudes" ? "solicitudes" : "eventos";
@@ -115,7 +117,7 @@ export default function EventosAdmin() {
   if (loading) return null;
   if (!esStaff) return <Navigate to="/eventos" replace />;
 
-  const cambiarPestana = (p) => setParams(p === "solicitudes" ? { pestana: "solicitudes" } : {});
+  const cambiarPestana = (p) => setParams(p === "solicitudes" ? { pestana: "solicitudes" } : {}, { state: estadoRuta });
 
   const abrirCrear = () => {
     setEditando(null);
@@ -216,9 +218,9 @@ export default function EventosAdmin() {
         <button
           type="button"
           className="detalle-volver"
-          aria-label="Volver a eventos"
-          title="Volver a eventos"
-          onClick={() => navigate("/eventos")}
+          aria-label={etiqueta || "Volver a eventos"}
+          title={etiqueta || "Volver a eventos"}
+          onClick={() => navigate(destino)}
         >
           <Icono icon={ArrowLeft} size={18} />
         </button>
