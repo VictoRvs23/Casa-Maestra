@@ -77,6 +77,9 @@ const Navbar = () => {
                     {(user?.rol === "Admin" || user?.rol === "Fundador/a") && (
                         <li><NavLink to="/usuarios" className={({ isActive }) => (isActive ? "activo" : "")}>Usuarios</NavLink></li>
                     )}
+                    {(user?.rol === "Admin" || user?.rol === "Fundador/a") && (
+                        <li><NavLink to="/dashboard" className={({ isActive }) => (isActive ? "activo" : "")}>Dashboard</NavLink></li>
+                    )}
                 </ul>
             </div>
 
