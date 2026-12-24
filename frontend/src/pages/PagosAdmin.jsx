@@ -1,4 +1,8 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "@sketchicon/lucide";
+import Icono from "../components/Icono.jsx";
+import useVolver from "../hooks/useVolver.js";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import { useAlerta } from "../context/AlertaContext.jsx";
@@ -17,6 +21,7 @@ import { getSolicitudesArriendo, resolverSolicitudArriendo } from "../services/a
 import { plata, Estado } from "./Pagos.jsx";
 import ResumenPagos from "./ResumenPagos.jsx";
 import "../styles/Pagos.css";
+import "../styles/TallerDetalle.css";
 
 const mesActual = () => {
   const d = new Date();
@@ -47,6 +52,8 @@ const hoyISO = () => {
 
 export default function PagosAdmin() {
   const { alerta, confirmar } = useAlerta();
+  const navigate = useNavigate();
+  const { desdeDashboard, destino, etiqueta } = useVolver("/");
   const [pestana, setPestana] = useState(() =>
     new URLSearchParams(window.location.search).get("pestana") === "solicitudes" ? "solicitudes" : "resumen"
   );
@@ -255,6 +262,13 @@ export default function PagosAdmin() {
   return (
     <div className="pg-page">
       <Navbar />
+      {desdeDashboard && (
+        <div className="detalle-esquina">
+          <button type="button" className="detalle-volver" aria-label={etiqueta} title={etiqueta} onClick={() => navigate(destino)}>
+            <Icono icon={ArrowLeft} size={18} />
+          </button>
+        </div>
+      )}
       <div className="pg-hero">
         <h1>Pagos</h1>
         <p>Controla los arriendos mensuales de los talleres.</p>
