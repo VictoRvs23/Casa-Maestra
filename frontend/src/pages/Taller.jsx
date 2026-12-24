@@ -209,7 +209,7 @@ export default function Talleres() {
 
         {tieneSolicitudes && (
           <div className="talleres-filters">
-            <button className="create-btn" onClick={() => navigate("/talleres/solicitudes")}>
+            <button className="create-btn create-btn-centrado" onClick={() => navigate("/talleres/solicitudes")}>
               Mis solicitudes
             </button>
           </div>
@@ -217,7 +217,7 @@ export default function Talleres() {
 
         {puedeGestionar && (
           <div className="talleres-filters">
-            <button className="create-btn" onClick={abrirCrear}>
+            <button className="create-btn create-btn-centrado" onClick={abrirCrear}>
               + Crear taller
             </button>
           </div>
