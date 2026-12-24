@@ -9,7 +9,7 @@ import { useAlerta } from "../context/AlertaContext.jsx";
 import { getMisSolicitudesArriendo, cancelarSolicitudArriendo } from "../services/arriendo.services.js";
 import "../styles/Taller.css";
 import "../styles/TallerDetalle.css";
-import "../styles/MisSolicitudes.css";
+import "../styles/Solicitudes.css";
 
 const mesLargo = (fecha) =>
   new Date(`${String(fecha).slice(0, 7)}-01T12:00:00`).toLocaleDateString("es-CL", { month: "long", year: "numeric" });
