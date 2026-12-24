@@ -9,7 +9,7 @@ import { useAlerta } from "../context/AlertaContext.jsx";
 import { getMisSolicitudesExpositor, cancelarSolicitudExpositor } from "../services/evento.services.js";
 import "../styles/Taller.css";
 import "../styles/TallerDetalle.css";
-import "../styles/MisSolicitudes.css";
+import "../styles/Solicitudes.css";
 
 const ESTADOS = {
   pendiente: ["En revisión", "pendiente"],
