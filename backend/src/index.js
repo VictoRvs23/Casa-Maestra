@@ -8,6 +8,7 @@ import indexRoutes from "./routes/index.routes.js";
 import { PORT, HOST } from "./config/configEnv.js";
 import { createUsuarios } from "./config/InitDb.js";
 import { iniciarRecordatorios } from "./services/notificacion.recordatorios.js";
+import { iniciarLimpiezaActividad } from "./services/actividad.services.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -36,6 +37,7 @@ async function startServer() {
     app.use("/api", indexRoutes);
 
     iniciarRecordatorios();
+    iniciarLimpiezaActividad();
 
     app.listen(PORT, () => {
         console.log ("\n-------------------------------------------");

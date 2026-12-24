@@ -102,6 +102,10 @@
   margin-left: auto;
 }
 
+.create-btn-centrado {
+  margin-left: 0;
+}
+
 .talleres-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

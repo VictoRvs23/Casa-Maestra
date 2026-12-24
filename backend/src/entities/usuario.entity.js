@@ -68,6 +68,10 @@ const UsuarioEntity = new EntitySchema({
             default: false,
             nullable: false,
         },
+        ultima_actividad: {
+            type: "timestamp",
+            nullable: true,
+        },
         reset_token_hash: {
             type: "varchar",
             length: 64,

@@ -1,11 +1,15 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { ArrowLeft } from "@sketchicon/lucide";
+import Icono from "../components/Icono.jsx";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import { getMisSolicitudesArriendo, cancelarSolicitudArriendo } from "../services/arriendo.services.js";
-import "../styles/MisSolicitudes.css";
+import "../styles/Taller.css";
+import "../styles/TallerDetalle.css";
+import "../styles/Solicitudes.css";
 
 const mesLargo = (fecha) =>
   new Date(`${String(fecha).slice(0, 7)}-01T12:00:00`).toLocaleDateString("es-CL", { month: "long", year: "numeric" });
@@ -17,9 +21,10 @@ const ESTADOS = {
   cancelada: ["Cancelada", "cancelada"],
 };
 
-export default function MisSolicitudes() {
+export default function Solicitudes() {
   const { user, loading } = useAuth();
   const { alerta, confirmar } = useAlerta();
+  const navigate = useNavigate();
   const [solicitudes, setSolicitudes] = useState(null);
   const [error, setError] = useState("");
 
@@ -53,18 +58,27 @@ export default function MisSolicitudes() {
   if (!user) return <Navigate to="/login" replace />;
 
   return (
-    <div className="ms-page">
+    <div className="talleres-page ms-page">
       <Navbar />
-      <div className="ms-hero">
+
+      <div className="detalle-esquina">
+        <button
+          type="button"
+          className="detalle-volver"
+          aria-label="Volver a talleres"
+          title="Volver a talleres"
+          onClick={() => navigate("/talleres")}
+        >
+          <Icono icon={ArrowLeft} size={18} />
+        </button>
+      </div>
+
+      <div className="talleres-hero">
         <h1>Mis solicitudes</h1>
         <p>Revisa el estado de tus solicitudes de arriendo.</p>
       </div>
 
       <main className="ms-main">
-        <Link to="/talleres" className="ms-volver">
-          ← Volver a talleres
-        </Link>
-
         {!solicitudes && !error && <p className="ms-msg">Cargando tus solicitudes...</p>}
         {error && <p className="ms-msg ms-error">{error}</p>}
         {solicitudes && solicitudes.length === 0 && (

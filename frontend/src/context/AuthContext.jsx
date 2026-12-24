@@ -57,6 +57,14 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener("focus", alVolver);
   }, [refrescarSesion]);
 
+  useEffect(() => {
+    if (!user) return undefined;
+    const latido = setInterval(() => {
+      if (document.visibilityState === "visible") refrescarSesion();
+    }, 120000);
+    return () => clearInterval(latido);
+  }, [user, refrescarSesion]);
+
   const login = async (email, password, recordarme = false) => {
     const data = await loginService({ email, contraseña: password });
     limpiarSesion();

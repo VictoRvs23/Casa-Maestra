@@ -15,7 +15,7 @@ import Taller0 from "./pages/Taller0.jsx";
 import Taller0Agenda from "./pages/Taller0Agenda.jsx";
 import Taller0Horarios from "./pages/Taller0Horarios.jsx";
 import TallerDetalle from "./pages/TallerDetalle.jsx";
-import MisSolicitudes from "./pages/MisSolicitudes.jsx";
+import Solicitudes from "./pages/Solicitudes.jsx";
 import MiAgenda from "./pages/MiAgenda.jsx";
 import OlvideClave from "./pages/OlvideClave.jsx";
 import RestablecerClave from "./pages/RestablecerClave.jsx";
@@ -24,6 +24,8 @@ import Eventos from "./pages/Eventos.jsx";
 import EventoDetalle from "./pages/EventoDetalle.jsx";
 import EventosAdmin from "./pages/EventosAdmin.jsx";
 import MisSolicitudesEvento from "./pages/MisSolicitudesEvento.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import DashboardActividad from "./pages/DashboardActividad.jsx";
 
 function App() {
   return (
@@ -60,7 +62,7 @@ function App() {
         {/* Rutas de Talleres */}
         <Route path="/talleres" element={<Taller />} />
         <Route path="/talleres/arriendos" element={<Navigate to="/pagos" replace />} />
-        <Route path="/talleres/solicitudes" element={<MisSolicitudes />} />
+        <Route path="/talleres/solicitudes" element={<Solicitudes />} />
         <Route path="/talleres/:id_taller" element={<TallerDetalle />} />
 
         {/* Rutas de Taller 0 */}
@@ -80,6 +82,10 @@ function App() {
         <Route path="/eventos/solicitudes" element={<MisSolicitudesEvento />} />
         <Route path="/eventos/gestionar" element={<EventosAdmin />} />
         <Route path="/eventos/:id_evento" element={<EventoDetalle />} />
+
+        {/* Rutas del Dashboard */}
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard/actividad" element={<DashboardActividad />} />
 
         {/* Ruta de Pagos */}
         <Route path="/pagos" element={<Pagos />} />

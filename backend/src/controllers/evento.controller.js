@@ -1,5 +1,6 @@
 "use strict";
 import * as eventos from "../services/evento.services.js";
+import { registrarActividad } from "../services/actividad.services.js";
 import { borrarImagenEvento } from "../upload/evento.upload.js";
 import {
     EventoValidation,
@@ -38,6 +39,7 @@ export const crearEvento = manejar("crearEvento", "Error interno al crear el eve
         return res.status(400).json({ message: error.details[0].message });
     }
     const evento = await eventos.crearEventoService(value, req.file);
+    registrarActividad({ tipo: "eventos", descripcion: `Creó el evento «${evento?.titulo ?? value.titulo}»`, req });
     res.status(201).json({ message: "Evento creado", evento });
 });
 
@@ -48,11 +50,23 @@ export const actualizarEvento = manejar("actualizarEvento", "Error interno al ac
         return res.status(400).json({ message: error.details[0].message });
     }
     const evento = await eventos.actualizarEventoService(req.params.id_evento, value, req.file);
+    registrarActividad({
+        tipo: "eventos",
+        descripcion: `Editó el evento «${evento?.titulo ?? value.titulo}»${value.avisar ? " y avisó por correo" : ""}`,
+        req,
+    });
     res.status(200).json({ message: "Evento actualizado", evento });
 });
 
 export const eliminarEvento = manejar("eliminarEvento", "Error interno al eliminar el evento", async (req, res) => {
+    let titulo = "";
+    try {
+        titulo = (await eventos.getEventoService(req.params.id_evento))?.titulo ?? "";
+    } catch {
+        titulo = "";
+    }
     await eventos.eliminarEventoService(req.params.id_evento);
+    registrarActividad({ tipo: "eventos", descripcion: `Eliminó el evento ${titulo ? `«${titulo}»` : `#${req.params.id_evento}`}`, req });
     res.status(200).json({ message: "Evento eliminado" });
 });
 
@@ -72,6 +86,7 @@ export const crearSolicitudExpositor = manejar("crearSolicitudExpositor", "Error
     const { error, value } = SolicitudExpositorValidation.validate(req.body);
     if (error) return res.status(400).json({ message: error.details[0].message });
     const solicitud = await eventos.crearSolicitudExpositorService(req.usuario.id_usuario, value);
+    registrarActividad({ tipo: "eventos", descripcion: "Solicitó ser expositor/a en un evento", req });
     res.status(201).json({ message: "Solicitud enviada", solicitud });
 });
 
@@ -88,7 +103,13 @@ export const getSolicitudesExpositor = manejar("getSolicitudesExpositor", "Error
 export const resolverSolicitudExpositor = manejar("resolverSolicitudExpositor", "Error interno al revisar la solicitud", async (req, res) => {
     const { error, value } = ResolverSolicitudExpositorValidation.validate(req.body);
     if (error) return res.status(400).json({ message: error.details[0].message });
-    res.status(200).json(await eventos.resolverSolicitudExpositorService(req.params.id_solicitud, value));
+    const resultado = await eventos.resolverSolicitudExpositorService(req.params.id_solicitud, value);
+    registrarActividad({
+        tipo: "eventos",
+        descripcion: `${value.accion === "aprobar" ? "Aprobó" : "Rechazó"} la solicitud de expositor #${req.params.id_solicitud}`,
+        req,
+    });
+    res.status(200).json(resultado);
 });
 
 export const cancelarSolicitudExpositor = manejar("cancelarSolicitudExpositor", "Error interno al cancelar la solicitud", async (req, res) => {

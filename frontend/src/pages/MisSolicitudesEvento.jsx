@@ -1,11 +1,15 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { ArrowLeft } from "@sketchicon/lucide";
+import Icono from "../components/Icono.jsx";
 import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import { useAuth } from "../context/AuthContext";
 import { useAlerta } from "../context/AlertaContext.jsx";
 import { getMisSolicitudesExpositor, cancelarSolicitudExpositor } from "../services/evento.services.js";
-import "../styles/MisSolicitudes.css";
+import "../styles/Taller.css";
+import "../styles/TallerDetalle.css";
+import "../styles/Solicitudes.css";
 
 const ESTADOS = {
   pendiente: ["En revisión", "pendiente"],
@@ -17,6 +21,7 @@ const ESTADOS = {
 export default function MisSolicitudesEvento() {
   const { user, loading } = useAuth();
   const { alerta, confirmar } = useAlerta();
+  const navigate = useNavigate();
   const [solicitudes, setSolicitudes] = useState(null);
   const [error, setError] = useState("");
 
@@ -50,18 +55,27 @@ export default function MisSolicitudesEvento() {
   if (!user) return <Navigate to="/login" replace />;
 
   return (
-    <div className="ms-page">
+    <div className="talleres-page ms-page">
       <Navbar />
-      <div className="ms-hero">
+
+      <div className="detalle-esquina">
+        <button
+          type="button"
+          className="detalle-volver"
+          aria-label="Volver a eventos"
+          title="Volver a eventos"
+          onClick={() => navigate("/eventos")}
+        >
+          <Icono icon={ArrowLeft} size={18} />
+        </button>
+      </div>
+
+      <div className="talleres-hero">
         <h1>Mis solicitudes</h1>
         <p>Revisa el estado de tus solicitudes para ser expositor.</p>
       </div>
 
       <main className="ms-main">
-        <Link to="/eventos" className="ms-volver">
-          ← Volver a eventos
-        </Link>
-
         {!solicitudes && !error && <p className="ms-msg">Cargando tus solicitudes...</p>}
         {error && <p className="ms-msg ms-error">{error}</p>}
         {solicitudes && solicitudes.length === 0 && (
