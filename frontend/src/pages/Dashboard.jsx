@@ -62,7 +62,7 @@ export default function Dashboard() {
 
       <div className="talleres-hero">
         <h1>Dashboard</h1>
-        <p>Un vistazo a cómo va Casa Maestra. Solo lo ven Admin y Fundadores.</p>
+        <p>Un vistazo a cómo va Casa Maestra.</p>
       </div>
 
       <div className="talleres-wrap db-wrap">
@@ -224,7 +224,7 @@ export default function Dashboard() {
                 <ul className="db-pendientes">
                   {datos.pendientes.map((p) => (
                     <li key={p.clave}>
-                      <Link to={p.ruta} className={p.n > 0 ? "con-pendiente" : ""}>
+                      <Link to={p.ruta} state={{ desdeDashboard: true }} className={p.n > 0 ? "con-pendiente" : ""}>
                         <span className="db-cuenta">{p.n}</span>
                         <span className="db-lista-texto">
                           <strong>{p.titulo}</strong>
